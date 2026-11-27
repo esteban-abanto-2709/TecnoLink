@@ -1,6 +1,7 @@
 package com.tecnolink.tecnolink.catalog.application;
 
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Category;
+import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Listing;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Product;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.TechService;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.CategoryKind;
@@ -108,6 +109,14 @@ public class CatalogService {
         return productRepository.findById(id)
                 .map(Product::getName)
                 .or(() -> techServiceRepository.findById(id).map(TechService::getName));
+    }
+
+    public Optional<ListingSummary> findActiveListing(String id) {
+        return productRepository.findById(id)
+                .<Listing>map(product -> product)
+                .or(() -> techServiceRepository.findById(id))
+                .filter(listing -> listing.getStatus() == ListingStatus.ACTIVE)
+                .map(listing -> new ListingSummary(listing.getName(), listing.getPrice()));
     }
 
     public List<Product> getProductsBySupplier(String supplierId) {

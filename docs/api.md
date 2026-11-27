@@ -126,8 +126,20 @@ social; para cliente y administrador `supplierId` es `null`. Usuarios del seed (
 
 ## Pedidos (RM-024)
 
-Todavía sin endpoints: `orders` tiene dominio y persistencia JPA, pero no servicio ni controllers. El contrato
-previsto está en RM-024 de [`logbook/roadmap.md`](logbook/roadmap.md).
+| Endpoint | Reemplaza en el front | Diferencias |
+|---|---|---|
+| `GET /api/v1/users/{userId}/orders` | `/orders` | Responde `OrderView[]`, del pedido más reciente al más antiguo; sin pedidos da lista vacía |
+| `POST /api/v1/users/{userId}/orders` | checkout (compra simulada) | Body `{ paymentMethod, lines: [{ itemId, quantity }] }` → `201 OrderView`. El front no envía nombres, precios ni total. El checkout manda el `paymentMethod` elegido: `transfer` → `TRANSFER`, `cash` → `CASH`, `card` → `CARD` |
+
+`OrderView` = `{ id, date, paymentMethod, lines: [{ itemId, name, quantity, price }], total, pointsEarned }`.
+
+Reglas: el nombre y el precio salen del catálogo; solo se compran productos o servicios `ACTIVE`; `id` es el código
+`TL-AAAA-####`; el total se redondea a 2 decimales; el pedido suma `floor(total / 10)` puntos con el movimiento
+`Compra {id}` (ninguno si el total es menor que 10).
+
+Errores: un `userId` que no es de un cliente da `404 {"error": "Client X not found"}`. Dan `400`: un ítem inexistente,
+no disponible o repetido (`{"error": "..."}`); una cantidad menor que 1, un pedido sin líneas o sin `paymentMethod`
+(`{"errors": [...]}`); y un `paymentMethod` inválido (`{"error": "Malformed request body"}`).
 
 ## Contratos entre módulos (servicios de aplicación)
 
@@ -139,9 +151,10 @@ Además de estos servicios, `catalog` y `quotes` usan el estilo CQRS del profeso
 | `shared` | `NotFoundException` | `new NotFoundException(mensaje)` → 404 |
 | `suppliers` | `SupplierService` | `getSuppliers()` · `getSupplier(id)` (404 si no existe) · `getProducts(supplierId)` · `getServices(supplierId)` · `publishProduct(...)` · `editProduct(supplierId, productId, ...)` · `publishService(...)` · `editService(supplierId, serviceId, ...)` · `reviewSupplier(id, status, note)` · `registerSupplier(id, firstName, lastName, email, password, phone, businessName, ruc, district, description)` (lo usa `iam`; la contraseña llega hasheada y el proveedor nace `PENDING`) · `findSupplierName(id)` → `Optional` (lo usa `reviews`). Publicar o editar con un proveedor suspendido da 400 |
 | `iam` | `AuthService` | `isClient(userId)` (lo usa `quotes` para validar al cliente) · `register(...)`, `login(email, password)`, `getUser(userId)` (los usan sus controllers) |
-| `loyalty` | `LoyaltyService` | Valida que el usuario sea cliente con `AuthService` (404 si no) · `getBenefits()` · `getSummary(userId)` → `PointsSummary(balance, movements, usedBenefits)` · `redeem(userId, benefitId)` · `awardPoints(userId, points, description)` (solo suma, puntos > 0; lo usa `reviews`) |
+| `loyalty` | `LoyaltyService` | Valida que el usuario sea cliente con `AuthService` (404 si no) · `getBenefits()` · `getSummary(userId)` → `PointsSummary(balance, movements, usedBenefits)` · `redeem(userId, benefitId)` · `awardPoints(userId, points, description)` (solo suma, puntos > 0; lo usan `reviews` y `orders`) |
 | `reviews` | `ReviewService` | `getReviews(targetId)` → `TargetReviews(reviews, average)` · `publish(clientId, targetId, rating, comment)` (valida cliente con `AuthService` y destino con `CatalogService` o `SupplierService`, y suma puntos con `LoyaltyService`) |
-| `catalog` | `CatalogService` | `getCategories()` (solo activas) · `getAllCategories()` · `getCategory(id)` · `createCategory(name, kind)` · `renameCategory(id, name)` · `setCategoryActive(id, active)` · `createProduct(supplierId, name, brand, categoryId, price, description)` · `updateProduct(id, name, brand, price, description)` · `createService(supplierId, name, categoryId, price, pricing, description, coverage)` · `updateService(id, name, price, pricing, description, coverage)` · `getProduct(id)` · `getProductsBySupplier(supplierId)` · `getServicesBySupplier(supplierId)` · `getService(id)` · `findListingName(id)` → `Optional`, nombre del producto o servicio (lo usa `reviews`) · `search(query, categoryId, kind, minPrice, maxPrice, supplierNames)` (el controller arma `supplierNames` con `SupplierService`) |
+| `orders` | `OrderService` | `place(clientId, items, paymentMethod)` · `getOrders(clientId)` (valida cliente con `AuthService`, precio con `CatalogService`, suma puntos con `LoyaltyService`) |
+| `catalog` | `CatalogService` | `getCategories()` (solo activas) · `getAllCategories()` · `getCategory(id)` · `createCategory(name, kind)` · `renameCategory(id, name)` · `setCategoryActive(id, active)` · `createProduct(supplierId, name, brand, categoryId, price, description)` · `updateProduct(id, name, brand, price, description)` · `createService(supplierId, name, categoryId, price, pricing, description, coverage)` · `updateService(id, name, price, pricing, description, coverage)` · `getProduct(id)` · `getProductsBySupplier(supplierId)` · `getServicesBySupplier(supplierId)` · `getService(id)` · `findListingName(id)` → `Optional`, nombre del producto o servicio (lo usa `reviews`) · `findActiveListing(id)` → `Optional<ListingSummary(name, price)>`, solo `ACTIVE` (lo usa `orders`) · `search(query, categoryId, kind, minPrice, maxPrice, supplierNames)` (el controller arma `supplierNames` con `SupplierService`) |
 
 `createProduct`/`createService` validan que la categoría exista, esté activa y sea del tipo correcto, y generan el id como slug único del nombre. **No validan que el proveedor exista**: eso lo hace el módulo `suppliers` antes de llamarlos. En `update...`, `brand`, `pricing` y `coverage` en `null` conservan el valor anterior.
 
