@@ -18,7 +18,7 @@ Según el diagrama de clases del equipo. Las entidades del diagrama están en es
 
 | Integrante | Módulo | Paquete | Entidades del diagrama → clase en el código |
 |---|---|---|---|
-| **Naragio Chávez, Leyla Viviana** (U24219412) | Compra simulada | `orders` | `Pedido` → `Order` · `DetallePedido` → `OrderDetail` · `Carrito` → `Cart` · `ItemCarrito` → `CartItem` |
+| **Naragio Chávez, Leyla Viviana** (U24219412) | Compra simulada | `orders` | `Pedido` → `Order` · `DetallePedido` → `OrderDetail` · `Carrito` e `ItemCarrito` no se implementan: el carrito vive en el front |
 | **Abanto García, Wilder Esteban** (U23310744) | Cotizaciones y comparador | `quotes` | `SolicitudCotizacion` → `QuoteRequest` · `Cotizacion` → `Quote` · `Comparacion` → `Comparison` · `Especificacion` → `Specification` |
 | **Condori Zegovia, Carlos Alberto** (U23328458) | Catálogo | `catalog` | `Publicacion` → `Listing` · `Producto` → `Product` · `Servicio` → `TechService` · `Categoria` → `Category` |
 | **Machado Ninapaytan, Esperanza** (U23269478) | Proveedor, reseñas y fidelización | `suppliers`, `reviews`, `loyalty` | `Proveedor` → `Supplier` · `Resena` → `Review` · `CuentaFidelizacion` → `PointsSummary` (saldo calculado de los movimientos) · `MovimientoPuntos` → `PointsMovement` (además `Benefit`) |

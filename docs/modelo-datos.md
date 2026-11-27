@@ -182,14 +182,11 @@ erDiagram
 
 ## Compra simulada (`orders`, Leyla)
 
-Cada cliente tiene un solo carrito. Al comprar, cada ítem del carrito pasa a ser un detalle del pedido con el
-precio de ese momento. El pago es simulado: no hay pasarela.
+El carrito vive en el front. Al comprar, cada línea pasa a ser un detalle del pedido con el nombre y el precio de
+ese momento. El pago es simulado: no hay pasarela.
 
 ```mermaid
 erDiagram
-    clients ||--|| carts : "tiene"
-    carts ||--o{ cart_items : "contiene"
-    listings ||--o{ cart_items : ""
     clients ||--o{ orders : "realiza"
     orders ||--|{ order_details : "contiene"
     listings ||--o{ order_details : ""
@@ -200,29 +197,18 @@ erDiagram
     listings {
         varchar id PK
     }
-    carts {
-        bigint id PK
-        varchar client_id FK "único"
-    }
-    cart_items {
-        bigint id PK
-        bigint cart_id FK
-        varchar listing_id FK
-        int quantity
-        double unit_price
-    }
     orders {
         bigint id PK
         varchar client_id FK
         date order_date
         double total "suma de los subtotales"
-        varchar status "PENDING, PAID, CONFIRMED"
-        varchar simulated_payment_method
+        varchar payment_method "TRANSFER, CASH, CARD"
     }
     order_details {
         bigint id PK
         bigint order_id FK
         varchar listing_id FK
+        varchar name "nombre al comprar"
         int quantity
         double unit_price
         double subtotal
@@ -231,8 +217,6 @@ erDiagram
 
 | Clase (dominio) | Tipo | Tabla | Persistencia |
 |---|---|---|---|
-| `Cart` | Aggregate | `carts` | `CartRepositoryAdapter` |
-| `CartItem` | Entity dentro del carrito | `cart_items` | Se guarda con su carrito (`cascade`) |
 | `Order` | Aggregate | `orders` | `OrderRepositoryAdapter` |
 | `OrderDetail` | Entity dentro del pedido | `order_details` | Se guarda con su pedido (`cascade`) |
 

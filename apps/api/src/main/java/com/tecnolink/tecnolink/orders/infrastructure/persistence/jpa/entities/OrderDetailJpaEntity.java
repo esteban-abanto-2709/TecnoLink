@@ -27,6 +27,9 @@ public class OrderDetailJpaEntity {
     private ListingJpaEntity listing;
 
     @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
     private int quantity;
 
     @Column(name = "unit_price", nullable = false)
@@ -38,8 +41,9 @@ public class OrderDetailJpaEntity {
     protected OrderDetailJpaEntity() {
     }
 
-    public OrderDetailJpaEntity(String listingId, int quantity, double unitPrice, double subtotal) {
+    public OrderDetailJpaEntity(String listingId, String name, int quantity, double unitPrice, double subtotal) {
         this.listingId = listingId;
+        this.name = name;
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.subtotal = subtotal;
@@ -51,6 +55,10 @@ public class OrderDetailJpaEntity {
 
     public String getListingId() {
         return listingId;
+    }
+
+    public String getName() {
+        return name;
     }
 
     public int getQuantity() {

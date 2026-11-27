@@ -1,7 +1,7 @@
 package com.tecnolink.tecnolink.orders.domain.model.aggregates;
 
 import com.tecnolink.tecnolink.orders.domain.model.entities.OrderDetail;
-import com.tecnolink.tecnolink.orders.domain.model.enums.OrderStatus;
+import com.tecnolink.tecnolink.orders.domain.model.enums.PaymentMethod;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -13,12 +13,11 @@ public class Order {
     private final String clientId;
     private final LocalDate date;
     private final double total;
-    private final OrderStatus status;
-    private final String simulatedPaymentMethod;
+    private final PaymentMethod paymentMethod;
     private final List<OrderDetail> details;
 
-    public Order(Long id, String clientId, LocalDate date, double total, OrderStatus status,
-                 String simulatedPaymentMethod, List<OrderDetail> details) {
+    public Order(Long id, String clientId, LocalDate date, double total, PaymentMethod paymentMethod,
+                 List<OrderDetail> details) {
         if (clientId == null || clientId.isBlank()) {
             throw new IllegalArgumentException("Order client is required");
         }
@@ -28,8 +27,8 @@ public class Order {
         if (total < 0) {
             throw new IllegalArgumentException("Order total cannot be negative");
         }
-        if (status == null) {
-            throw new IllegalArgumentException("Order status is required");
+        if (paymentMethod == null) {
+            throw new IllegalArgumentException("Order payment method is required");
         }
         if (details == null || details.isEmpty()) {
             throw new IllegalArgumentException("Order must have at least one detail");
@@ -38,8 +37,7 @@ public class Order {
         this.clientId = clientId;
         this.date = date;
         this.total = total;
-        this.status = status;
-        this.simulatedPaymentMethod = simulatedPaymentMethod;
+        this.paymentMethod = paymentMethod;
         this.details = new ArrayList<>(details);
     }
 
@@ -59,12 +57,8 @@ public class Order {
         return total;
     }
 
-    public OrderStatus getStatus() {
-        return status;
-    }
-
-    public String getSimulatedPaymentMethod() {
-        return simulatedPaymentMethod;
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
     }
 
     public List<OrderDetail> getDetails() {

@@ -2,13 +2,17 @@ package com.tecnolink.tecnolink.orders.domain.model.entities;
 
 public class OrderDetail {
     private final String listingId;
+    private final String name;
     private final int quantity;
     private final double unitPrice;
     private final double subtotal;
 
-    public OrderDetail(String listingId, int quantity, double unitPrice, double subtotal) {
+    public OrderDetail(String listingId, String name, int quantity, double unitPrice, double subtotal) {
         if (listingId == null || listingId.isBlank()) {
             throw new IllegalArgumentException("Order detail listing is required");
+        }
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Order detail name is required");
         }
         if (quantity <= 0) {
             throw new IllegalArgumentException("Order detail quantity must be greater than zero");
@@ -17,6 +21,7 @@ public class OrderDetail {
             throw new IllegalArgumentException("Order detail amounts cannot be negative");
         }
         this.listingId = listingId;
+        this.name = name;
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.subtotal = subtotal;
@@ -24,6 +29,10 @@ public class OrderDetail {
 
     public String getListingId() {
         return listingId;
+    }
+
+    public String getName() {
+        return name;
     }
 
     public int getQuantity() {

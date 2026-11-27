@@ -6,6 +6,7 @@ import com.tecnolink.tecnolink.orders.infrastructure.persistence.jpa.mappers.Ord
 import com.tecnolink.tecnolink.orders.infrastructure.persistence.jpa.repositories.OrderJpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -20,6 +21,13 @@ public class OrderRepositoryAdapter implements OrderRepository {
     @Override
     public Optional<Order> findById(Long id) {
         return jpaRepository.findById(id).map(OrderPersistenceMapper::toDomain);
+    }
+
+    @Override
+    public List<Order> findByClientId(String clientId) {
+        return jpaRepository.findByClientIdOrderByDateDescIdDesc(clientId).stream()
+                .map(OrderPersistenceMapper::toDomain)
+                .toList();
     }
 
     @Override

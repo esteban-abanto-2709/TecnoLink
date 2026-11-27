@@ -57,7 +57,7 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 | 7.1 | `suppliers` (Esperanza) | Reputación del proveedor tomada de sus reseñas (se borra la guardada) | RM-038 | Hecho |
 | 7.2 | `suppliers`, `loyalty` (Esperanza) | Calidad al nivel de `quotes`: Swagger, tests, usuario validado y sin código muerto | RM-039 | Hecho |
 | 8 | `quotes` (Esteban) | Cotizaciones y comparador | RM-023 | Hecho |
-| 9 | `orders` (Leyla) | Compra simulada (+ puntos) | RM-024 | Parcial: dominio y JPA; faltan servicio y endpoints |
+| 9 | `orders` (Leyla) | Compra simulada (+ puntos) | RM-024 | En progreso |
 | 10 | `iam` (Benjamin) | Registro e inicio de sesión | RM-028 | Hecho |
 | 11 | Front (Esteban) | Conectar `apps/web` a la API, aplicando [`api.md`](../api.md), y CORS con `@CrossOrigin` | — | Pendiente |
 
@@ -73,13 +73,13 @@ un cliente da `404`.
 
   | Método | Ruta | Body / Respuesta |
   |---|---|---|
-  | POST | `/api/v1/orders` | `{ lines: [{ itemId, quantity }] }` → `201 Order` (`id, date, lines[{itemId, name, quantity, price}], total, pointsEarned`) |
-  | GET | `/api/v1/orders` | `Order[]` del cliente actual, del más reciente al más antiguo |
+  | POST | `/api/v1/users/{userId}/orders` | `{ paymentMethod, lines: [{ itemId, quantity }] }` → `201 Order` (`id, date, paymentMethod, lines[{itemId, name, quantity, price}], total, pointsEarned`) |
+  | GET | `/api/v1/users/{userId}/orders` | `Order[]` del cliente, del más reciente al más antiguo |
 
   El **servidor** toma nombre y precio del catálogo (no confía en el precio que manda el cliente), calcula `total`,
-  `pointsEarned = floor(total / 10)` (`pointsFor`) y genera el código `TL-AAAA-####`.
+  `pointsEarned = floor(total / 10)` (`pointsFor`) y arma el código `TL-AAAA-####` con el id del pedido.
 - **Hecho cuando:** un pedido creado aparece en `/orders` con el total y los puntos correctos, y un `itemId` inexistente da 400.
-- **Fecha:** 2026-10-02 · **Estado:** Abierto
+- **Fecha:** 2026-10-02 · **Estado:** En progreso
 
 ## [RM-029] Persistencia en MySQL (APF3)
 - **Objetivo:** pasar los repositorios en memoria a Spring Data JPA + MySQL con las 4 piezas del profesor

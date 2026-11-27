@@ -1,7 +1,7 @@
 package com.tecnolink.tecnolink.orders.infrastructure.persistence.jpa.entities;
 
 import com.tecnolink.tecnolink.iam.infrastructure.persistence.jpa.entities.ClientJpaEntity;
-import com.tecnolink.tecnolink.orders.domain.model.enums.OrderStatus;
+import com.tecnolink.tecnolink.orders.domain.model.enums.PaymentMethod;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -42,11 +42,8 @@ public class OrderJpaEntity {
     private double total;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private OrderStatus status;
-
-    @Column(name = "simulated_payment_method")
-    private String simulatedPaymentMethod;
+    @Column(name = "payment_method", nullable = false)
+    private PaymentMethod paymentMethod;
 
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JoinColumn(name = "order_id")
@@ -55,14 +52,13 @@ public class OrderJpaEntity {
     protected OrderJpaEntity() {
     }
 
-    public OrderJpaEntity(Long id, String clientId, LocalDate date, double total, OrderStatus status,
-                          String simulatedPaymentMethod, List<OrderDetailJpaEntity> details) {
+    public OrderJpaEntity(Long id, String clientId, LocalDate date, double total, PaymentMethod paymentMethod,
+                          List<OrderDetailJpaEntity> details) {
         this.id = id;
         this.clientId = clientId;
         this.date = date;
         this.total = total;
-        this.status = status;
-        this.simulatedPaymentMethod = simulatedPaymentMethod;
+        this.paymentMethod = paymentMethod;
         this.details = new ArrayList<>(details);
     }
 
@@ -82,12 +78,8 @@ public class OrderJpaEntity {
         return total;
     }
 
-    public OrderStatus getStatus() {
-        return status;
-    }
-
-    public String getSimulatedPaymentMethod() {
-        return simulatedPaymentMethod;
+    public PaymentMethod getPaymentMethod() {
+        return paymentMethod;
     }
 
     public List<OrderDetailJpaEntity> getDetails() {
