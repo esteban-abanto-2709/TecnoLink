@@ -6,6 +6,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.UnsatisfiedServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -44,8 +46,8 @@ public class RestExceptionHandler {
         return ResponseEntity.badRequest().body(ApiError.of("Invalid value for parameter " + ex.getName()));
     }
 
-    @ExceptionHandler(UnsatisfiedServletRequestParameterException.class)
-    public ResponseEntity<ApiError> handleMissingFilter(UnsatisfiedServletRequestParameterException ex) {
+    @ExceptionHandler({UnsatisfiedServletRequestParameterException.class, MissingServletRequestParameterException.class})
+    public ResponseEntity<ApiError> handleMissingFilter(ServletRequestBindingException ex) {
         return ResponseEntity.badRequest().body(ApiError.of("Required query parameter is missing"));
     }
 

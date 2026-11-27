@@ -34,7 +34,7 @@ nuevo agrega sus diferencias aquí. Al final están los contratos entre módulos
 | `POST /api/v1/admin/categories` | `createCategory(name, kind)` | Body `{ name, kind }` con `kind` en mayúsculas. Duplicado da `400 {"error": "Category X already exists"}`. El front puede dejar de validar con `isDuplicateCategory` o mantenerlo como aviso previo |
 | `PATCH /api/v1/admin/categories/{id}` | `renameCategory(id, name)` | Body `{ name }`. Misma regla de duplicado |
 | `PATCH /api/v1/admin/categories/{id}/status` | `toggleCategory(id)` | El front alterna; la API recibe el estado final `{ "active": true\|false }` |
-| — | `ratingFor`, `reviewsFor` | Salen del módulo de reseñas (RM-022) |
+| — | `ratingFor`, `reviewsFor` | Salen de `GET /api/v1/reviews` (ver "Reseñas (RM-022)") |
 
 ## Proveedores (RM-021)
 
@@ -112,10 +112,20 @@ rutas `/users/{userId}/...` en vez de `demo-client`. Para un proveedor `supplier
 social; para cliente y administrador `supplierId` es `null`. Usuarios del seed (contraseña `demo1234`):
 `cliente@tecnolink.pe`, `ventas@techperu.pe`, `admin@tecnolink.pe`.
 
-## Reseñas y pedidos (RM-022, RM-024)
+## Reseñas (RM-022)
 
-Todavía sin endpoints: `reviews` y `orders` tienen dominio y persistencia JPA, pero no servicio ni
-controllers. El contrato previsto está en cada RM de [`logbook/roadmap.md`](logbook/roadmap.md).
+| Endpoint | Reemplaza en el front | Diferencias |
+|---|---|---|
+| `GET /api/v1/reviews?targetId={id}` | `reviewsFor`, `ratingFor`, `useReviewsFor`, `averageOf` | Responde `{ reviews, average }`: reseñas de la más nueva a la más antigua y promedio redondeado a 1 decimal (`null` sin reseñas). `targetId` es un producto, un servicio o un proveedor; uno sin reseñas da lista vacía, no `404`. Ya no hay reseñas propias que fusionar (`reviewsWith`) |
+| `POST /api/v1/reviews` | `addReview` (`ReviewDialog`, `SupplierReviewDialog`) | Body `{ clientId, targetId, rating, comment? }`, con `rating` de 1 a 5 y `comment` de hasta 1000 caracteres. Responde `201 Review`. Un autor que no es cliente o un destino inexistente da `400`; reseñar dos veces lo mismo da `409`. Suma 50 puntos al cliente con el movimiento `Reseña de {nombre}`: el front ya no los deriva de su store |
+
+`Review` = `{ id, targetId, clientId, author, rating, comment, date }`. `id` es numérico (el mock usa `"rev-01"`),
+`clientId` es nuevo y `author` es el nombre del cliente.
+
+## Pedidos (RM-024)
+
+Todavía sin endpoints: `orders` tiene dominio y persistencia JPA, pero no servicio ni controllers. El contrato
+previsto está en RM-024 de [`logbook/roadmap.md`](logbook/roadmap.md).
 
 ## Contratos entre módulos (servicios de aplicación)
 
@@ -125,10 +135,11 @@ Además de estos servicios, `catalog` y `quotes` usan el estilo CQRS del profeso
 | Módulo | Clase | Métodos públicos |
 |---|---|---|
 | `shared` | `NotFoundException` | `new NotFoundException(mensaje)` → 404 |
-| `suppliers` | `SupplierService` | `getSuppliers()` · `getSupplier(id)` (404 si no existe) · `getProducts(supplierId)` · `getServices(supplierId)` · `publishProduct(...)` · `editProduct(supplierId, productId, ...)` · `publishService(...)` · `editService(supplierId, serviceId, ...)` · `reviewSupplier(id, status, note)` · `registerSupplier(id, firstName, lastName, email, password, phone, businessName, ruc, district, description)` (lo usa `iam`; la contraseña llega hasheada y el proveedor nace `PENDING`). Publicar o editar con un proveedor suspendido da 400 |
+| `suppliers` | `SupplierService` | `getSuppliers()` · `getSupplier(id)` (404 si no existe) · `getProducts(supplierId)` · `getServices(supplierId)` · `publishProduct(...)` · `editProduct(supplierId, productId, ...)` · `publishService(...)` · `editService(supplierId, serviceId, ...)` · `reviewSupplier(id, status, note)` · `registerSupplier(id, firstName, lastName, email, password, phone, businessName, ruc, district, description)` (lo usa `iam`; la contraseña llega hasheada y el proveedor nace `PENDING`) · `findSupplierName(id)` → `Optional` (lo usa `reviews`). Publicar o editar con un proveedor suspendido da 400 |
 | `iam` | `AuthService` | `isClient(userId)` (lo usa `quotes` para validar al cliente) · `register(...)`, `login(email, password)`, `getUser(userId)` (los usan sus controllers) |
-| `loyalty` | `LoyaltyService` | `getBenefits()` · `getSummary(userId)` → `PointsSummary(balance, movements, usedBenefits)` · `redeem(userId, benefitId)` · `awardPoints(userId, points, description)` (solo suma, puntos > 0) |
-| `catalog` | `CatalogService` | `getCategories()` (solo activas) · `getAllCategories()` · `getCategory(id)` · `createCategory(name, kind)` · `renameCategory(id, name)` · `setCategoryActive(id, active)` · `createProduct(supplierId, name, brand, categoryId, price, description)` · `updateProduct(id, name, brand, price, description)` · `createService(supplierId, name, categoryId, price, pricing, description, coverage)` · `updateService(id, name, price, pricing, description, coverage)` · `getProduct(id)` · `getProductsBySupplier(supplierId)` · `getServicesBySupplier(supplierId)` · `getService(id)` · `search(query, categoryId, kind, minPrice, maxPrice, supplierNames)` (el controller arma `supplierNames` con `SupplierService`) |
+| `loyalty` | `LoyaltyService` | `getBenefits()` · `getSummary(userId)` → `PointsSummary(balance, movements, usedBenefits)` · `redeem(userId, benefitId)` · `awardPoints(userId, points, description)` (solo suma, puntos > 0; lo usa `reviews`) |
+| `reviews` | `ReviewService` | `getReviews(targetId)` → `TargetReviews(reviews, average)` · `publish(clientId, targetId, rating, comment)` (valida cliente con `AuthService` y destino con `CatalogService` o `SupplierService`, y suma puntos con `LoyaltyService`) |
+| `catalog` | `CatalogService` | `getCategories()` (solo activas) · `getAllCategories()` · `getCategory(id)` · `createCategory(name, kind)` · `renameCategory(id, name)` · `setCategoryActive(id, active)` · `createProduct(supplierId, name, brand, categoryId, price, description)` · `updateProduct(id, name, brand, price, description)` · `createService(supplierId, name, categoryId, price, pricing, description, coverage)` · `updateService(id, name, price, pricing, description, coverage)` · `getProduct(id)` · `getProductsBySupplier(supplierId)` · `getServicesBySupplier(supplierId)` · `getService(id)` · `findListingName(id)` → `Optional`, nombre del producto o servicio (lo usa `reviews`) · `search(query, categoryId, kind, minPrice, maxPrice, supplierNames)` (el controller arma `supplierNames` con `SupplierService`) |
 
 `createProduct`/`createService` validan que la categoría exista, esté activa y sea del tipo correcto, y generan el id como slug único del nombre. **No validan que el proveedor exista**: eso lo hace el módulo `suppliers` antes de llamarlos. En `update...`, `brand`, `pricing` y `coverage` en `null` conservan el valor anterior.
 
