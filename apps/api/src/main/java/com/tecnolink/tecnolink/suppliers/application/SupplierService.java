@@ -10,6 +10,8 @@ import com.tecnolink.tecnolink.suppliers.domain.model.enums.SupplierStatus;
 import com.tecnolink.tecnolink.suppliers.domain.repositories.SupplierRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.Year;
 import java.util.List;
 
 @Service
@@ -30,6 +32,14 @@ public class SupplierService {
     public Supplier getSupplier(String id) {
         return supplierRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Supplier " + id + " not found"));
+    }
+
+    public Supplier registerSupplier(String id, String firstName, String lastName, String email, String password,
+                                     String phone, String businessName, String ruc, String district,
+                                     String description) {
+        return supplierRepository.save(new Supplier(id, firstName, lastName, email, password, phone, LocalDate.now(),
+                true, ruc, businessName, "Lima", district, description, Year.now().getValue(), 0,
+                SupplierStatus.PENDING, null, null));
     }
 
     public List<Product> getProducts(String supplierId) {

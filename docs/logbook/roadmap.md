@@ -56,7 +56,7 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 | 7 | `reviews` (Esperanza) | Reseñas (+50 puntos) | RM-022 | Parcial: dominio y JPA; faltan servicio y endpoints |
 | 8 | `quotes` (Esteban) | Cotizaciones y comparador | RM-023 | Hecho |
 | 9 | `orders` (Leyla) | Compra simulada (+ puntos) | RM-024 | Parcial: dominio y JPA; faltan servicio y endpoints |
-| 10 | `iam` (Benjamin) | Registro e inicio de sesión | RM-028 | En progreso: registro de cliente; faltan proveedor y login |
+| 10 | `iam` (Benjamin) | Registro e inicio de sesión | RM-028 | En progreso: registro de cliente y proveedor; falta login |
 | 11 | Front (Esteban) | Conectar `apps/web` a la API, aplicando [`api.md`](../api.md), y CORS con `@CrossOrigin` | — | Pendiente |
 
 Fuera de este plan: RM-029 (MySQL, APF3; en progreso) y RM-030 (Spring Security, entrega final).

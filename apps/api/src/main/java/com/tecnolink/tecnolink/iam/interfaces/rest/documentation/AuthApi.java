@@ -10,11 +10,11 @@ import org.springframework.http.ResponseEntity;
 
 @Tag(name = "Auth", description = "Registro e inicio de sesion")
 public interface AuthApi {
-    @Operation(summary = "Registrar cuenta", description = "Registra un cliente y devuelve su sesion.")
+    @Operation(summary = "Registrar cuenta", description = "Registra un cliente o un proveedor y devuelve su sesion. El proveedor nace pendiente de verificacion.")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Operacion exitosa"),
         @ApiResponse(responseCode = "400", description = "Solicitud invalida"),
-        @ApiResponse(responseCode = "409", description = "El correo ya esta registrado"),
+        @ApiResponse(responseCode = "409", description = "El correo o el RUC ya estan registrados"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     ResponseEntity<Session> register(RegisterRequest r);

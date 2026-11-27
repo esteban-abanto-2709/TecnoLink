@@ -3,10 +3,15 @@ package com.tecnolink.tecnolink.iam.application;
 import com.tecnolink.tecnolink.iam.domain.model.aggregates.Client;
 import com.tecnolink.tecnolink.iam.domain.model.enums.Role;
 import com.tecnolink.tecnolink.iam.domain.repositories.ClientRepository;
+import com.tecnolink.tecnolink.suppliers.application.SupplierService;
+import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
+import com.tecnolink.tecnolink.suppliers.domain.model.enums.SupplierStatus;
+import com.tecnolink.tecnolink.suppliers.domain.repositories.SupplierRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -15,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 
 class AuthServiceTest {
     private final Map<String, Client> saved = new HashMap<>();
+    private final Map<String, Supplier> savedSuppliers = new HashMap<>();
     private final AuthService service = new AuthService(new ClientRepository() {
         @Override
         public Optional<Client> findById(String id) {
@@ -26,10 +32,31 @@ class AuthServiceTest {
             saved.put(client.getId(), client);
             return client;
         }
-    });
+    }, new SupplierService(new SupplierRepository() {
+        @Override
+        public List<Supplier> findAll() {
+            return List.copyOf(savedSuppliers.values());
+        }
+
+        @Override
+        public Optional<Supplier> findById(String id) {
+            return Optional.ofNullable(savedSuppliers.get(id));
+        }
+
+        @Override
+        public Supplier save(Supplier supplier) {
+            savedSuppliers.put(supplier.getId(), supplier);
+            return supplier;
+        }
+    }, null));
 
     private Session register(Role role) {
-        return service.register("Nombre", "Apellido", " Ana@Example.COM ", "secret-password", null, role);
+        return register(role, null, null);
+    }
+
+    private Session register(Role role, String businessName, String ruc) {
+        return service.register("Nombre", "Apellido", " Ana@Example.COM ", "secret-password", null, role,
+                businessName, ruc, null, null);
     }
 
     @Test
@@ -52,8 +79,29 @@ class AuthServiceTest {
     }
 
     @Test
-    void onlyRegistersClients() {
-        assertThatIllegalArgumentException().isThrownBy(() -> register(Role.SUPPLIER));
+    void doesNotRegisterAdmins() {
+        assertThatIllegalArgumentException().isThrownBy(() -> register(Role.ADMIN));
         assertThat(saved).isEmpty();
+        assertThat(savedSuppliers).isEmpty();
+    }
+
+    @Test
+    void registersAPendingSupplier() {
+        Session session = register(Role.SUPPLIER, "TechNova SAC", "20123456789");
+        Supplier supplier = savedSuppliers.get(session.userId());
+
+        assertThat(session.role()).isEqualTo(Role.SUPPLIER);
+        assertThat(session.name()).isEqualTo("TechNova SAC");
+        assertThat(session.supplierId()).isEqualTo(session.userId());
+        assertThat(supplier.getStatus()).isEqualTo(SupplierStatus.PENDING);
+        assertThat(supplier.isActive()).isTrue();
+        assertThat(new BCryptPasswordEncoder().matches("secret-password", supplier.getPassword())).isTrue();
+    }
+
+    @Test
+    void requiresABusinessNameForSuppliers() {
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> register(Role.SUPPLIER, null, "20123456789"));
+        assertThat(savedSuppliers).isEmpty();
     }
 }

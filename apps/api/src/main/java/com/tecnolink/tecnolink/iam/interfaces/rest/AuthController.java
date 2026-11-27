@@ -25,6 +25,7 @@ public class AuthController implements AuthApi {
     @PostMapping("/register")
     public ResponseEntity<Session> register(@Valid @RequestBody RegisterRequest r) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(
-                r.firstName(), r.lastName(), r.email(), r.password(), r.phone(), r.role()));
+                r.firstName(), r.lastName(), r.email(), r.password(), r.phone(), r.role(),
+                r.businessName(), r.ruc(), r.district(), r.description()));
     }
 }

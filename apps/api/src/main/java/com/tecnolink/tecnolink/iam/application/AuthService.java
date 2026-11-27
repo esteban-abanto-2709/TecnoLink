@@ -3,6 +3,8 @@ package com.tecnolink.tecnolink.iam.application;
 import com.tecnolink.tecnolink.iam.domain.model.aggregates.Client;
 import com.tecnolink.tecnolink.iam.domain.model.enums.Role;
 import com.tecnolink.tecnolink.iam.domain.repositories.ClientRepository;
+import com.tecnolink.tecnolink.suppliers.application.SupplierService;
+import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -14,20 +16,34 @@ import java.util.UUID;
 @Service
 public class AuthService {
     private final ClientRepository clientRepository;
+    private final SupplierService supplierService;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public AuthService(ClientRepository clientRepository) {
+    public AuthService(ClientRepository clientRepository, SupplierService supplierService) {
         this.clientRepository = clientRepository;
+        this.supplierService = supplierService;
     }
 
-    public Session register(String firstName, String lastName, String email, String password, String phone, Role role) {
-        if (role != Role.CLIENT) {
-            throw new IllegalArgumentException("Only client accounts can be registered");
-        }
-        Client client = clientRepository.save(new Client(UUID.randomUUID().toString(), firstName.trim(),
-                lastName.trim(), email.trim().toLowerCase(Locale.ROOT), passwordEncoder.encode(password), phone,
-                LocalDate.now(), true, null, null, null));
-        return new Session(client.getId(), client.getFirstName() + " " + client.getLastName(), client.getEmail(),
-                Role.CLIENT, null);
+    public Session register(String firstName, String lastName, String email, String password, String phone, Role role,
+                            String businessName, String ruc, String district, String description) {
+        String id = UUID.randomUUID().toString();
+        String trimmedFirstName = firstName.trim();
+        String trimmedLastName = lastName.trim();
+        String normalizedEmail = email.trim().toLowerCase(Locale.ROOT);
+        String hashedPassword = passwordEncoder.encode(password);
+        return switch (role) {
+            case CLIENT -> {
+                Client client = clientRepository.save(new Client(id, trimmedFirstName, trimmedLastName,
+                        normalizedEmail, hashedPassword, phone, LocalDate.now(), true, null, null, null));
+                yield new Session(client.getId(), client.getFirstName() + " " + client.getLastName(),
+                        client.getEmail(), Role.CLIENT, null);
+            }
+            case SUPPLIER -> {
+                Supplier supplier = supplierService.registerSupplier(id, trimmedFirstName, trimmedLastName,
+                        normalizedEmail, hashedPassword, phone, businessName, ruc, district, description);
+                yield new Session(id, supplier.getName(), normalizedEmail, Role.SUPPLIER, id);
+            }
+            default -> throw new IllegalArgumentException("Only client and supplier accounts can be registered");
+        };
     }
 }
