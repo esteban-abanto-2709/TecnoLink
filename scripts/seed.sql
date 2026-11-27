@@ -52,3 +52,15 @@ INSERT IGNORE INTO reviews (client_id, target_id, rating, comment, review_date) 
   ('client-jhon-a', 'laptop-lenovo-ideapad', 5, 'El proveedor respondió rápido las dudas antes de comprar.', '2026-06-11'),
   ('client-carlos-b', 'techperu', 5, 'Tres compras y ningún problema. Respetan la garantía.', '2026-08-20'),
   ('client-milagros-h', 'techperu', 4, 'Precios competitivos, la tienda es pequeña pero atienden bien.', '2026-06-15');
+
+INSERT IGNORE INTO orders (id, client_id, order_date, total, payment_method) VALUES
+  (1, 'demo-client', '2026-08-18', 2899.90, 'TRANSFER'),
+  (2, 'demo-client', '2026-10-05', 3499.00, 'CARD');
+
+INSERT IGNORE INTO order_details (id, order_id, listing_id, name, quantity, unit_price, subtotal) VALUES
+  (1, 1, 'laptop-lenovo-ideapad', 'Lenovo IdeaPad 5', 1, 2899.90, 2899.90),
+  (2, 2, 'laptop-hp-victus', 'HP Victus 15', 1, 3499.00, 3499.00);
+
+INSERT IGNORE INTO points_movements (id, user_id, movement_date, description, points, type, benefit_id) VALUES
+  ('pts-001', 'demo-client', '2026-08-18', 'Compra TL-2026-0001', 289, 'EARN', NULL),
+  ('pts-002', 'demo-client', '2026-10-05', 'Compra TL-2026-0002', 349, 'EARN', NULL);

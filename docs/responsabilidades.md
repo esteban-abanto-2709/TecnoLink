@@ -153,3 +153,27 @@ cómo están organizadas sus capas. Esteban abre con la arquitectura general y l
 
 Lo del curso es la base, no el límite. Se puede agregar lo que no salió en clase, siempre que quien lo agrega lo
 entienda: el profesor puede pedir que lo expliquen.
+
+## Clases de orders (para la exposición)
+
+Qué hace cada clase del módulo `orders`, por capa, para que Leyla pueda explicarlo de punta a punta.
+
+| Clase | Capa | Qué hace |
+|---|---|---|
+| `Order` | domain | Pedido de un cliente: exige cliente, fecha, total no negativo, método de pago y al menos un detalle. |
+| `OrderDetail` | domain | Línea del pedido: guarda el ítem, su nombre y precio al momento de comprar, la cantidad (mayor que cero) y el subtotal. |
+| `PaymentMethod` | domain | Enum del método de pago simulado: `TRANSFER`, `CASH` y `CARD`, las tres opciones del checkout. |
+| `OrderRepository` | domain | Puerto para guardar un pedido y listar los de un cliente, del más reciente al más antiguo. |
+| `OrderService` | application | Valida que el usuario sea cliente (`404` si no), rechaza ítems repetidos, toma nombre y precio del catálogo (solo ítems `ACTIVE`), calcula el total y suma `floor(total / 10)` puntos con `LoyaltyService`, todo en una transacción. |
+| `OrderItem` | application | Ítem y cantidad que pide el cliente, sin precio: el precio lo pone el servidor. |
+| `OrderView` | application | Pedido que devuelve la API: código `TL-AAAA-####`, fecha, método de pago, líneas, total y puntos ganados. |
+| `OrderLineView` | application | Línea de `OrderView`: ítem, nombre, cantidad y precio unitario. |
+| `OrderJpaEntity` | infrastructure | Entidad de la tabla `orders`, con FK al cliente y sus detalles en cascada. |
+| `OrderDetailJpaEntity` | infrastructure | Entidad de la tabla `order_details`, con FK al ítem del catálogo. |
+| `OrderJpaRepository` | infrastructure | Repositorio de Spring Data sobre `orders`, con búsqueda por cliente ordenada por fecha. |
+| `OrderPersistenceMapper` | infrastructure | Convierte entre `Order` y `OrderJpaEntity` en ambos sentidos. |
+| `OrderRepositoryAdapter` | infrastructure | Implementa `OrderRepository` con JPA y el mapper. |
+| `OrderController` | interfaces | `GET` y `POST /api/v1/users/{userId}/orders`; el `POST` responde `201`. |
+| `OrderApi` | interfaces | Documentación Swagger de los dos endpoints. |
+| `CreateOrderRequest` | interfaces | Body del pedido: método de pago obligatorio y al menos una línea. |
+| `OrderLineRequest` | interfaces | Línea del body: `itemId` obligatorio y cantidad mínima 1. |

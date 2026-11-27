@@ -16,7 +16,7 @@ Canvas y las 20 historias de usuario. Es el punto de partida, no un anexo.
 
 **Etapa actual.** El front (`apps/web`) es un prototipo completo, navegable de
 punta a punta con datos mock y sin pasarela de pago. La API (`apps/api`) ya
-persiste en MySQL; le faltan los endpoints de pedidos (ver el
+persiste en MySQL y tiene todos sus módulos (ver el
 macro plan de [`docs/logbook/roadmap.md`](docs/logbook/roadmap.md)). Conectar
 ambos es el plan 11 de ese macro plan. No hay app móvil.
 

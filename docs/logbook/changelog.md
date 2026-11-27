@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-024] Pedidos: compra simulada (2026-11-27 16:36)
+`POST` y `GET /api/v1/users/{userId}/orders`: el servidor pone nombre y precio del catálogo, el pedido suma
+`floor(total / 10)` puntos y su código es `TL-AAAA-####`. Sin carrito ni estado en la API; seed con 2 pedidos.
+
 ## [RM-039] Calidad de `suppliers` y `loyalty` (2026-11-27 16:19)
 Swagger en todos sus endpoints, tests de dominio y servicio, `loyalty` solo atiende a clientes (`404` si no) y sin
 código muerto. Tablas de clases de `suppliers`, `reviews` y `loyalty` en `responsabilidades.md` para la exposición.
