@@ -70,7 +70,7 @@ changelog y se borra de aquí.
   tabla `specifications` (`quotes`).
 - **Impacto futuro:** al conectar el front no queda claro qué ruta usar, y una especificación cargada por un camino
   no aparece en el otro (el cuadro comparativo solo lee `specifications`). Hay que elegir una de cada par.
-- **Fecha:** 2026-11-07 · **Estado:** Abierto
+- **Fecha:** 2026-11-07 · **Estado:** En progreso
 
 ## [TD-006] Estructura del repo distinta a la que pide la rúbrica
 - **Ubicación:** `apps/api/`, `apps/web/`, `apps/api/src/main/java/com/tecnolink/tecnolink/`

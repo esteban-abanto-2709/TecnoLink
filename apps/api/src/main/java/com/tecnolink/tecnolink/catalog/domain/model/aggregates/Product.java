@@ -6,13 +6,16 @@ import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.Specification;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 public class Product extends Listing {
     private String brand;
     private final String model;
     private final int stock;
-    private final List<Specification> specs;
+    private List<Specification> specs;
 
     public Product(String id, String name, String brand, String model, String categoryId, String supplierId,
                    double price, String description, List<String> images, LocalDate publishedOn,
@@ -24,14 +27,16 @@ public class Product extends Listing {
         this.brand = brand == null ? null : brand.trim();
         this.model = model;
         this.stock = stock;
-        this.specs = new ArrayList<>(specs == null ? List.of() : specs);
+        this.specs = copyOf(specs == null ? List.of() : specs);
     }
 
-    public void update(String name, String brand, double price, String description) {
+    public void update(String name, String brand, double price, String description, List<Specification> specs) {
+        List<Specification> newSpecs = specs == null ? this.specs : copyOf(specs);
         updateListing(name, price, description);
         if (brand != null) {
             this.brand = brand.trim();
         }
+        this.specs = newSpecs;
     }
 
     public String getBrand() {
@@ -48,5 +53,15 @@ public class Product extends Listing {
 
     public List<Specification> getSpecs() {
         return Collections.unmodifiableList(specs);
+    }
+
+    private static List<Specification> copyOf(List<Specification> specs) {
+        Set<String> names = new HashSet<>();
+        for (Specification spec : specs) {
+            if (!names.add(spec.name().trim().toLowerCase(Locale.ROOT))) {
+                throw new IllegalArgumentException("Specification " + spec.name() + " is repeated");
+            }
+        }
+        return new ArrayList<>(specs);
     }
 }

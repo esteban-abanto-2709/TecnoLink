@@ -21,7 +21,6 @@ public class ProductJpaEntity extends ListingJpaEntity {
     @Column(nullable = false)
     private String brand;
 
-    @Column(nullable = false)
     private String model;
 
     @Column(nullable = false)

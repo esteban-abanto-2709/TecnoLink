@@ -15,10 +15,10 @@ import org.springframework.http.ResponseEntity;
 
 @Tag(name = "Supplier listings", description = "Publicaciones del proveedor")
 public interface SupplierListingApi {
-    @Operation(summary = "Publicar producto", description = "Publica un producto a nombre del proveedor.")
+    @Operation(summary = "Publicar producto", description = "Publica un producto a nombre del proveedor. Las especificaciones son opcionales.")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Operacion exitosa"),
-        @ApiResponse(responseCode = "400", description = "Solicitud invalida, categoria inactiva o de otro tipo, o proveedor suspendido"),
+        @ApiResponse(responseCode = "400", description = "Body invalido o especificacion repetida, categoria inactiva o de otro tipo, o proveedor suspendido"),
         @ApiResponse(responseCode = "404", description = "Proveedor o categoria inexistente"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
@@ -26,10 +26,10 @@ public interface SupplierListingApi {
             @Parameter(description = "Identificador del proveedor", required = true, example = "techperu") String supplierId,
             PublishProductRequest request);
 
-    @Operation(summary = "Editar producto", description = "Actualiza un producto del proveedor.")
+    @Operation(summary = "Editar producto", description = "Actualiza un producto del proveedor. Las especificaciones son opcionales; al editar, si no se envian, se conservan las actuales.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Operacion exitosa"),
-        @ApiResponse(responseCode = "400", description = "Solicitud invalida o proveedor suspendido"),
+        @ApiResponse(responseCode = "400", description = "Body invalido o especificacion repetida, o proveedor suspendido"),
         @ApiResponse(responseCode = "404", description = "Proveedor o publicacion inexistente, o publicacion de otro proveedor"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })

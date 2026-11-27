@@ -2,6 +2,7 @@ package com.tecnolink.tecnolink.suppliers.application;
 
 import com.tecnolink.tecnolink.catalog.application.CatalogService;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Product;
+import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.Specification;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
 import com.tecnolink.tecnolink.suppliers.domain.model.enums.SupplierStatus;
@@ -13,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -44,10 +46,21 @@ class SupplierServiceTest {
         when(supplierRepository.findById("techperu")).thenReturn(Optional.of(supplier(SupplierStatus.SUSPENDED)));
 
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> service.publishProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva"))
+                .isThrownBy(() -> service.publishProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva",
+                        null))
                 .withMessage("Supplier techperu is suspended");
 
-        verify(catalogService, never()).createProduct(any(), any(), any(), any(), anyDouble(), any());
+        verify(catalogService, never()).createProduct(any(), any(), any(), any(), anyDouble(), any(), any());
+    }
+
+    @Test
+    void publishPassesTheSpecificationsToTheCatalog() {
+        List<Specification> specs = List.of(new Specification("RAM", "16", "GB"));
+        when(supplierRepository.findById("techperu")).thenReturn(Optional.of(supplier(SupplierStatus.VERIFIED)));
+
+        service.publishProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva", specs);
+
+        verify(catalogService).createProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva", specs);
     }
 
     @Test
@@ -58,9 +71,9 @@ class SupplierServiceTest {
         when(catalogService.getProduct("lenovo-ideapad-3")).thenReturn(product);
 
         assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> service.editProduct(
-                "techperu", "lenovo-ideapad-3", "Laptop", "Lenovo", 100, "nueva"));
+                "techperu", "lenovo-ideapad-3", "Laptop", "Lenovo", 100, "nueva", null));
 
-        verify(catalogService, never()).updateProduct(any(), any(), any(), anyDouble(), any());
+        verify(catalogService, never()).updateProduct(any(), any(), any(), anyDouble(), any(), any());
     }
 
     @Test

@@ -52,9 +52,9 @@ El proveedor no trae `reputation`: su valoración es el `average` de `GET /api/v
 
 | Endpoint | Reemplaza en el front | Diferencias |
 |---|---|---|
-| `POST /api/v1/suppliers/{id}/products` | `createProduct(...)` | Body `{ name, brand, categoryId, price, description }`. Responde `201` con el producto y su `id` generado |
+| `POST /api/v1/suppliers/{id}/products` | `createProduct(...)` | Body `{ name, brand, categoryId, price, description }`. Responde `201` con el producto y su `id` generado. Acepta `specs: [{ name, value, unit }]`, opcional (máx. 30; un nombre repetido da `400`). En el mock `specs` es `Record<string, string>`: se manda como `{ name, value, unit: null }` |
 | `POST /api/v1/suppliers/{id}/services` | `createService(...)` | Body `{ name, categoryId, price, pricing, description, coverage }`, con `pricing` en mayúsculas |
-| `PUT /api/v1/suppliers/{id}/products/{productId}` | `editListing(id, edit)` para productos | **Ruta distinta al roadmap original**: lleva el proveedor para revisar que el producto sea suyo (si no, 404). Body `{ name, brand, price, description }`, todos obligatorios |
+| `PUT /api/v1/suppliers/{id}/products/{productId}` | `editListing(id, edit)` para productos | **Ruta distinta al roadmap original**: lleva el proveedor para revisar que el producto sea suyo (si no, 404). Body `{ name, brand, price, description }`, todos obligatorios. Acepta `specs: [{ name, value, unit }]`, opcional (máx. 30; un nombre repetido da `400`). En el mock `specs` es `Record<string, string>`: se manda como `{ name, value, unit: null }`. Al editar, sin `specs` se conservan las actuales |
 | `PUT /api/v1/suppliers/{id}/services/{serviceId}` | `editListing(id, edit)` para servicios | Igual. Body `{ name, price, pricing, description, coverage }`, todos obligatorios |
 | — | `useSupplierListings`, `useListing` | Se leen con `GET /suppliers/{id}/products` y `/services`. Ya no hay ediciones locales que fusionar (`edits`) |
 

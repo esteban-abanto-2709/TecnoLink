@@ -60,7 +60,8 @@ public class ProductCommandHandler {
                 command.name(),
                 command.brand(),
                 command.price(),
-                command.description()
+                command.description(),
+                null
         );
 
         Product updatedProduct = productRepository.save(product);

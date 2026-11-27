@@ -8,6 +8,7 @@ import com.tecnolink.tecnolink.catalog.domain.model.enums.CategoryKind;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ListingStatus;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ServicePricing;
 import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.CatalogItem;
+import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.Specification;
 import com.tecnolink.tecnolink.catalog.domain.repositories.CategoryRepository;
 import com.tecnolink.tecnolink.catalog.domain.repositories.ProductRepository;
 import com.tecnolink.tecnolink.catalog.domain.repositories.TechServiceRepository;
@@ -136,16 +137,17 @@ public class CatalogService {
     }
 
     public Product createProduct(String supplierId, String name, String brand, String categoryId,
-                                 double price, String description) {
+                                 double price, String description, List<Specification> specs) {
         checkCategoryAccepts(categoryId, CategoryKind.PRODUCT);
         Product product = new Product(uniqueListingId(name), name, brand, null, categoryId, supplierId,
-                price, description, List.of(), LocalDate.now(), ListingStatus.ACTIVE, 0, List.of());
+                price, description, List.of(), LocalDate.now(), ListingStatus.ACTIVE, 0, specs);
         return productRepository.save(product);
     }
 
-    public Product updateProduct(String id, String name, String brand, double price, String description) {
+    public Product updateProduct(String id, String name, String brand, double price, String description,
+                                 List<Specification> specs) {
         Product product = getProduct(id);
-        product.update(name, brand, price, description);
+        product.update(name, brand, price, description, specs);
         return productRepository.save(product);
     }
 

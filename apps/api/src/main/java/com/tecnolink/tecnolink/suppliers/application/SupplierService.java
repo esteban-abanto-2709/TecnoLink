@@ -4,6 +4,7 @@ import com.tecnolink.tecnolink.catalog.application.CatalogService;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Product;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.TechService;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ServicePricing;
+import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.Specification;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
 import com.tecnolink.tecnolink.suppliers.domain.model.enums.SupplierStatus;
@@ -58,19 +59,19 @@ public class SupplierService {
     }
 
     public Product publishProduct(String supplierId, String name, String brand, String categoryId,
-                                  double price, String description) {
+                                  double price, String description, List<Specification> specs) {
         getSupplierAllowedToPublish(supplierId);
-        return catalogService.createProduct(supplierId, name, brand, categoryId, price, description);
+        return catalogService.createProduct(supplierId, name, brand, categoryId, price, description, specs);
     }
 
     public Product editProduct(String supplierId, String productId, String name, String brand,
-                               double price, String description) {
+                               double price, String description, List<Specification> specs) {
         getSupplierAllowedToPublish(supplierId);
         Product product = catalogService.getProduct(productId);
         if (!product.getSupplierId().equals(supplierId)) {
             throw new NotFoundException("Product " + productId + " not found for supplier " + supplierId);
         }
-        return catalogService.updateProduct(productId, name, brand, price, description);
+        return catalogService.updateProduct(productId, name, brand, price, description, specs);
     }
 
     public TechService publishService(String supplierId, String name, String categoryId, double price,
