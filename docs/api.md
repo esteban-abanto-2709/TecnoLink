@@ -12,7 +12,7 @@ nuevo agrega sus diferencias aquí. Al final están los contratos entre módulos
 | Origen de los datos | Endpoints REST en `/api/v1` | Funciones síncronas de `src/data/catalog.ts` (`getProduct(id)` devuelve el objeto directo) | Reemplazar la capa `src/data` por funciones `async` con `fetch`. Las pantallas servidor pasan a `await`. Es el cambio más grande: hoy las páginas llaman a esas funciones sin esperar |
 | URL base | `http://localhost:8080` en local | — | Variable de entorno (por ejemplo `NEXT_PUBLIC_API_URL`) |
 | Enums | En mayúsculas: `PRODUCT`, `SERVICE`, `FIXED`, `FROM`, `HOURLY` | En minúsculas: `"product"`, `"fixed"`... | Pasar a minúsculas al leer y a mayúsculas al enviar, en la capa `src/data`. Los tipos de `types.ts` no cambian |
-| Errores | `404 {"error": "..."}` · `400 {"error": "..."}` · validación `400 {"errors": ["campo: mensaje"]}` · conflicto de estado `409 {"error": "..."}` | No maneja errores: los mocks no fallan | Leer `error` / `errors` y mostrarlos en español en la UI |
+| Errores | `404 {"error": "..."}` · `400 {"error": "..."}` · validación `400 {"errors": ["campo: mensaje"]}` · conflicto de estado `409 {"error": "..."}` · `401 {"error": "..."}` (credenciales incorrectas en login) | No maneja errores: los mocks no fallan | Leer `error` / `errors` y mostrarlos en español en la UI |
 | Precios | `double`: `1899.0` | `number` | Ninguno |
 | Ids | Los mismos slugs del mock | Igual | Ninguno |
 | CORS | Se agrega en el plan 11 con `@CrossOrigin` para `localhost:3000` y `tecno-link.vercel.app` | — | Ninguno |
@@ -99,9 +99,22 @@ Contrato definido por el backend (recurso por agregado y filtros con `?param=`).
 
 `status` va en mayúsculas (`SENT`, `ANSWERED`, `EXPIRED`); una cotización respondida se muestra `EXPIRED` desde el día siguiente a `validUntil`. Las fechas usan la hora de Lima. Las respuestas de error usan el formato general: `404`/`400`/`409` con `{"error": "..."}`. Los campos inválidos del body dan `400` con `{"errors": ["campo: mensaje", ...]}`, todos a la vez.
 
-## Reseñas, pedidos y usuarios (RM-022, RM-024, RM-028)
+## Usuarios y acceso (RM-028)
 
-Todavía sin endpoints: `reviews`, `orders` e `iam` tienen dominio y persistencia JPA, pero no servicio ni
+| Endpoint | Reemplaza en el front | Diferencias |
+|---|---|---|
+| `POST /api/v1/auth/register` | `/register` (`signIn`, `registerSupplier`) | Body `{ firstName, lastName, email, password, phone?, role, businessName?, ruc?, district?, description? }`. El front hoy pide un solo `name`: para cliente se parte en nombre y apellido; para proveedor `name` pasa a `businessName` y se agregan nombre y apellido del contacto. `role` en mayúsculas y solo `CLIENT` o `SUPPLIER`. Contraseña de 8 a 72 caracteres. Responde `201 Session`. Correo o RUC repetido da `409`. El proveedor nace `PENDING` (sin sello de verificado) |
+| `POST /api/v1/auth/login` | `/login` (`signIn`) | Body `{ email, password }` → `Session`. **La API valida la contraseña**: si no coincide, `401 {"error": "Invalid email or password"}` (el front hoy deja entrar con cualquier clave). El correo no distingue mayúsculas |
+| `GET /api/v1/users/{userId}` | — | Devuelve la `Session` del usuario (para recuperar la sesión al recargar). `404` si no existe. Reemplaza a `/auth/me` hasta RM-030 |
+
+`Session` = `{ userId, name, email, role, supplierId }`. El front agrega `userId` a su tipo `Session` y lo usa en las
+rutas `/users/{userId}/...` en vez de `demo-client`. Para un proveedor `supplierId` = `userId` y `name` es la razón
+social; para cliente y administrador `supplierId` es `null`. Usuarios del seed (contraseña `demo1234`):
+`cliente@tecnolink.pe`, `ventas@techperu.pe`, `admin@tecnolink.pe`.
+
+## Reseñas y pedidos (RM-022, RM-024)
+
+Todavía sin endpoints: `reviews` y `orders` tienen dominio y persistencia JPA, pero no servicio ni
 controllers. El contrato previsto está en cada RM de [`logbook/roadmap.md`](logbook/roadmap.md).
 
 ## Contratos entre módulos (servicios de aplicación)
@@ -112,7 +125,7 @@ Además de estos servicios, `catalog` y `quotes` usan el estilo CQRS del profeso
 | Módulo | Clase | Métodos públicos |
 |---|---|---|
 | `shared` | `NotFoundException` | `new NotFoundException(mensaje)` → 404 |
-| `suppliers` | `SupplierService` | `getSuppliers()` · `getSupplier(id)` (404 si no existe) · `getProducts(supplierId)` · `getServices(supplierId)` · `publishProduct(...)` · `editProduct(supplierId, productId, ...)` · `publishService(...)` · `editService(supplierId, serviceId, ...)` · `reviewSupplier(id, status, note)`. Publicar o editar con un proveedor suspendido da 400 |
+| `suppliers` | `SupplierService` | `getSuppliers()` · `getSupplier(id)` (404 si no existe) · `getProducts(supplierId)` · `getServices(supplierId)` · `publishProduct(...)` · `editProduct(supplierId, productId, ...)` · `publishService(...)` · `editService(supplierId, serviceId, ...)` · `reviewSupplier(id, status, note)` · `registerSupplier(id, firstName, lastName, email, password, phone, businessName, ruc, district, description)` (lo usa `iam`; la contraseña llega hasheada y el proveedor nace `PENDING`). Publicar o editar con un proveedor suspendido da 400 |
 | `loyalty` | `LoyaltyService` | `getBenefits()` · `getSummary(userId)` → `PointsSummary(balance, movements, usedBenefits)` · `redeem(userId, benefitId)` · `awardPoints(userId, points, description)` (solo suma, puntos > 0) |
 | `catalog` | `CatalogService` | `getCategories()` (solo activas) · `getAllCategories()` · `getCategory(id)` · `createCategory(name, kind)` · `renameCategory(id, name)` · `setCategoryActive(id, active)` · `createProduct(supplierId, name, brand, categoryId, price, description)` · `updateProduct(id, name, brand, price, description)` · `createService(supplierId, name, categoryId, price, pricing, description, coverage)` · `updateService(id, name, price, pricing, description, coverage)` · `getProduct(id)` · `getProductsBySupplier(supplierId)` · `getServicesBySupplier(supplierId)` · `getService(id)` · `search(query, categoryId, kind, minPrice, maxPrice, supplierNames)` (el controller arma `supplierNames` con `SupplierService`) |
 

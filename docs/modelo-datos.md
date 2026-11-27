@@ -25,14 +25,14 @@ erDiagram
         varchar first_name
         varchar last_name
         varchar email "con @"
-        varchar password "8 caracteres o más"
+        varchar password "hash BCrypt"
         varchar phone
         date registered_on
         boolean active
     }
     clients {
         varchar id PK, FK
-        varchar dni "8 dígitos"
+        varchar dni "8 dígitos, opcional"
         varchar address
         varchar region
     }
@@ -50,6 +50,7 @@ erDiagram
 | `User` | Aggregate abstracto | `users` | — |
 | `Client` | Hereda de `User` | `users` + `clients` | `ClientRepositoryAdapter` |
 | `Administrator` | Hereda de `User` | `users` + `administrators` | `AdministratorRepositoryAdapter` |
+| `Account` | Record de lectura para login y consulta | `users` (+ subtabla para el rol) | `AccountRepositoryAdapter` |
 
 ## Catálogo (`catalog`, Carlos)
 

@@ -25,6 +25,11 @@ public class AccountRepositoryAdapter implements AccountRepository {
         return jpaRepository.findByEmail(email).map(this::toAccount);
     }
 
+    @Override
+    public Optional<Account> findById(String id) {
+        return jpaRepository.findById(id).map(this::toAccount);
+    }
+
     private Account toAccount(UserJpaEntity entity) {
         Role role = switch (entity) {
             case ClientJpaEntity client -> Role.CLIENT;

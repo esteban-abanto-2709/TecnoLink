@@ -33,7 +33,7 @@ Todas las rutas llevan el prefijo `/api/v1`. El estado de cada módulo está en 
 | Provee | Qué expone | Lo usan |
 |---|---|---|
 | `catalog` (Carlos) | `CatalogService`: consultar producto o servicio por id; crear y editar publicaciones | `suppliers` (publicaciones del proveedor). Previsto: `orders` y `reviews` (ítem válido) |
-| `suppliers` (Esperanza) | `SupplierService`: consultar proveedor por id | `catalog` (búsqueda por nombre del proveedor) |
+| `suppliers` (Esperanza) | `SupplierService`: consultar proveedor por id; registrar proveedor | `catalog` (búsqueda por nombre del proveedor) · `iam` (registro de proveedores y nombre en la sesión) |
 | `loyalty` (Esperanza) | `LoyaltyService.awardPoints`: sumar puntos a un usuario | Previsto: `orders` (puntos por compra) y `reviews` (puntos por reseña) |
 | `iam` (Benjamin) | Tablas `users`, `clients`, `administrators` | Las tablas de `quotes`, `orders`, `reviews` y `loyalty` tienen FK a `clients` |
 | `shared` (Esteban) | `NotFoundException`, `RestExceptionHandler`, eventos de dominio | Todos |

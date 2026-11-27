@@ -5,6 +5,7 @@ import com.tecnolink.tecnolink.iam.domain.model.aggregates.Client;
 import com.tecnolink.tecnolink.iam.domain.model.enums.Role;
 import com.tecnolink.tecnolink.iam.domain.repositories.AccountRepository;
 import com.tecnolink.tecnolink.iam.domain.repositories.ClientRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.UnauthorizedException;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
 import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
@@ -58,6 +59,12 @@ public class AuthService {
                 .filter(account -> account.active() && passwordEncoder.matches(password, account.password()))
                 .map(this::toSession)
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
+    }
+
+    public Session getUser(String userId) {
+        return accountRepository.findById(userId)
+                .map(this::toSession)
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
     }
 
     private Session toSession(Account account) {

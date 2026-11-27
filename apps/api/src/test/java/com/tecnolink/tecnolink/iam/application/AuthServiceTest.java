@@ -3,7 +3,9 @@ package com.tecnolink.tecnolink.iam.application;
 import com.tecnolink.tecnolink.iam.domain.model.Account;
 import com.tecnolink.tecnolink.iam.domain.model.aggregates.Client;
 import com.tecnolink.tecnolink.iam.domain.model.enums.Role;
+import com.tecnolink.tecnolink.iam.domain.repositories.AccountRepository;
 import com.tecnolink.tecnolink.iam.domain.repositories.ClientRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.UnauthorizedException;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
 import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
@@ -52,7 +54,17 @@ class AuthServiceTest {
             savedSuppliers.put(supplier.getId(), supplier);
             return supplier;
         }
-    }, null), email -> Optional.ofNullable(accounts.get(email)));
+    }, null), new AccountRepository() {
+        @Override
+        public Optional<Account> findByEmail(String email) {
+            return Optional.ofNullable(accounts.get(email));
+        }
+
+        @Override
+        public Optional<Account> findById(String id) {
+            return accounts.values().stream().filter(account -> account.id().equals(id)).findFirst();
+        }
+    });
 
     private Session register(Role role) {
         return register(role, null, null);
@@ -164,5 +176,29 @@ class AuthServiceTest {
         Session session = service.login("ana@example.com", "secret-password");
 
         assertThat(session).isEqualTo(new Session(id, "TechNova SAC", "ana@example.com", Role.SUPPLIER, id));
+    }
+
+    @Test
+    void readsAClientById() {
+        storeAccount("client-id", Role.CLIENT, true);
+
+        assertThat(service.getUser("client-id")).isEqualTo(
+                new Session("client-id", "Nombre Apellido", "ana@example.com", Role.CLIENT, null));
+    }
+
+    @Test
+    void readsASupplierByIdWithItsBusinessName() {
+        String id = register(Role.SUPPLIER, "TechNova SAC", "20123456789").userId();
+        storeAccount(id, Role.SUPPLIER, true);
+
+        assertThat(service.getUser(id))
+                .isEqualTo(new Session(id, "TechNova SAC", "ana@example.com", Role.SUPPLIER, id));
+    }
+
+    @Test
+    void failsOnAnUnknownUserId() {
+        assertThatExceptionOfType(NotFoundException.class)
+                .isThrownBy(() -> service.getUser("missing"))
+                .withMessage("User missing not found");
     }
 }

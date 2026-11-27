@@ -14,6 +14,16 @@ changelog y se borra de aquí.
 
 ---
 
+## [TD-015] Consultar puntos da 500 para cualquier usuario
+- **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/loyalty/application/LoyaltyService.java:33`
+- **Riesgo:** 8/10
+- **Problema:** `getSummary` ordena con `sort` la lista que devuelve el repositorio, que es inmutable
+  (`toList()`), y lanza `UnsupportedOperationException`. `GET /api/v1/users/{userId}/points` responde 500 con
+  cualquier `userId`, incluso los del seed.
+- **Impacto futuro:** la pantalla `/points` (HU-13, HU-14) no puede conectarse a la API. Se corrige copiando la
+  lista (`new ArrayList<>(...)`) antes de ordenarla.
+- **Fecha:** 2026-11-27 · **Estado:** Abierto
+
 ## [TD-014] `quotes` valida al cliente con el puerto de repositorio de `iam`
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/quotes/infrastructure/acl/QuoteReferencesAdapter.java`
 - **Riesgo:** 2/10
@@ -69,14 +79,6 @@ changelog y se borra de aquí.
 - **Impacto futuro:** al conectar el front no queda claro qué ruta usar, y una especificación cargada por un camino
   no aparece en el otro (el cuadro comparativo solo lee `specifications`). Hay que elegir una de cada par.
 - **Fecha:** 2026-11-07 · **Estado:** Abierto
-
-## [TD-007] Contraseñas en texto plano en el dominio de usuarios
-- **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/iam/domain/model/aggregates/User.java`
-- **Riesgo:** 7/10
-- **Problema:** `User` guarda la contraseña tal cual y así llega a la columna `users.password` de MySQL.
-- **Impacto futuro:** cualquiera con acceso a la base ve las contraseñas. Se corrige en RM-030 con el
-  `PasswordEncoder` de Spring Security.
-- **Fecha:** 2026-10-05 · **Estado:** Abierto
 
 ## [TD-006] Estructura del repo distinta a la que pide la rúbrica
 - **Ubicación:** `apps/api/`, `apps/web/`, `apps/api/src/main/java/com/tecnolink/tecnolink/`

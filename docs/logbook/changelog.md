@@ -13,6 +13,13 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-028] Registro e inicio de sesión (2026-11-27 15:27)
+Módulo `iam` con un solo `AuthService`: registro de cliente y proveedor (vía `SupplierService`), login con `401` y
+`GET /users/{userId}`. Contraseñas con BCrypt; seed con cliente, proveedor y administrador.
+
+## [TD-007] Contraseñas en texto plano en el dominio de usuarios (2026-11-27 15:27)
+Las contraseñas se guardan con BCrypt (`spring-security-crypto`) desde el registro, y el seed usa el hash de `demo1234`.
+
 ## [RM-037] Calidad técnica del módulo `quotes` (2026-11-09 00:46)
 Errores consistentes, reglas entre módulos en el puerto `QuoteReferences`, consultas por agregado y dominio completo:
 `QuoteAmounts`, vencimiento por fecha, `notes` (HU-09), hora de Lima, eventos con id y 25 tests que corren sin MySQL.
