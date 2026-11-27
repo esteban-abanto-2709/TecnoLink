@@ -32,7 +32,7 @@ Criterios de toda la API:
   `400 {"errors": [...]}`, reglas de dominio (`IllegalArgumentException`) → `400 {"error": ...}`, y conflictos de
   estado (`IllegalStateException`) → `409 {"error": ...}`, agregado con el módulo `quotes`.
 - El usuario va **en la ruta**: `/api/v1/users/{userId}/...` (puntos, compras, cotizaciones del cliente).
-  Los datos de ejemplo son del usuario `demo-client`. Hasta RM-028 cualquier `userId` es válido.
+  Los datos de ejemplo son del usuario `demo-client`. Un `userId` que no es de un cliente da `404`.
 - CORS se agrega al conectar el front, con `@CrossOrigin` en los controllers.
 - Se quedan en el cliente (`localStorage`), sin endpoint: **carrito** (`lib/cart.ts`) y el cambio de rol del menú
   (`switchRole`, propio del prototipo). El comparador sí tiene API: `/comparisons` del módulo `quotes` (RM-023).
@@ -64,8 +64,8 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 Fuera de este plan: RM-029 (MySQL, APF3; en progreso) y RM-030 (Spring Security, entrega final).
 
 Usuario de cada petición (decidido en el plan 6): va en la ruta, `/api/v1/users/{userId}/...`, leído con
-`@PathVariable`. Los datos de ejemplo (movimientos, compras) son del usuario `demo-client`. Hasta RM-028 cualquier
-`userId` es válido (uno desconocido tiene 0 puntos y nada registrado).
+`@PathVariable`. Los datos de ejemplo (movimientos, compras) son del usuario `demo-client`. Un `userId` que no es de
+un cliente da `404`.
 
 ## [RM-039] Calidad de `suppliers` y `loyalty`
 - **Objetivo:** dejar ambos módulos al nivel de `quotes` e `iam`: interfaces de Swagger, tests de dominio y servicio,

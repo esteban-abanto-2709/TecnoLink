@@ -1,57 +1,133 @@
 package com.tecnolink.tecnolink.loyalty.application;
 
+import com.tecnolink.tecnolink.iam.application.AuthService;
 import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.Benefit;
 import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsMovement;
 import com.tecnolink.tecnolink.loyalty.domain.model.valueobjects.PointsSummary;
 import com.tecnolink.tecnolink.loyalty.domain.repositories.BenefitRepository;
 import com.tecnolink.tecnolink.loyalty.domain.repositories.PointsMovementRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
+@ExtendWith(MockitoExtension.class)
 class LoyaltyServiceTest {
     private static final PointsMovement OLDER =
-            new PointsMovement("m1", "user", LocalDate.of(2026, 11, 1), "Compra", 200, null);
+            new PointsMovement("m1", "demo-client", LocalDate.of(2026, 11, 1), "Compra", 200, null);
     private static final PointsMovement NEWER =
-            new PointsMovement("m2", "user", LocalDate.of(2026, 11, 20), "Canje", -100, "discount");
+            new PointsMovement("m2", "demo-client", LocalDate.of(2026, 11, 20), "Canje", -100, "discount");
 
-    private final LoyaltyService service = new LoyaltyService(new BenefitRepository() {
-        @Override
-        public List<Benefit> findAll() {
-            return List.of();
-        }
+    @Mock
+    private BenefitRepository benefitRepository;
+    @Mock
+    private PointsMovementRepository movementRepository;
+    @Mock
+    private AuthService authService;
+    @InjectMocks
+    private LoyaltyService service;
 
-        @Override
-        public Optional<Benefit> findById(String id) {
-            return Optional.empty();
-        }
-    }, new PointsMovementRepository() {
-        @Override
-        public List<PointsMovement> findByUserId(String userId) {
-            return List.of(OLDER, NEWER);
-        }
+    private void givenAClient() {
+        when(authService.isClient("demo-client")).thenReturn(true);
+    }
 
-        @Override
-        public PointsMovement save(PointsMovement movement) {
-            return movement;
-        }
+    private void givenMovements(PointsMovement... movements) {
+        when(movementRepository.findByUserId("demo-client")).thenReturn(List.of(movements));
+    }
 
-        @Override
-        public String nextId() {
-            return "next";
-        }
-    });
+    private void givenABenefit(String id, int cost) {
+        when(benefitRepository.findById(id))
+                .thenReturn(Optional.of(new Benefit(id, "Envio gratis", "Un envio sin costo", cost)));
+    }
 
     @Test
     void summarizesTheImmutableListTheRepositoryReturns() {
-        PointsSummary summary = service.getSummary("user");
+        givenAClient();
+        givenMovements(OLDER, NEWER);
+
+        PointsSummary summary = service.getSummary("demo-client");
 
         assertThat(summary.movements()).containsExactly(NEWER, OLDER);
         assertThat(summary.balance()).isEqualTo(100);
         assertThat(summary.usedBenefits()).containsExactly("discount");
+    }
+
+    @Test
+    void rejectsAUserThatIsNotAClient() {
+        assertThatThrownBy(() -> service.getSummary("someone")).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.awardPoints("someone", 50, "Compra")).isInstanceOf(NotFoundException.class);
+
+        verifyNoInteractions(benefitRepository, movementRepository);
+    }
+
+    @Test
+    void redeemsWhenTheBalanceIsEnough() {
+        givenAClient();
+        givenABenefit("shipping", 200);
+        givenMovements(OLDER);
+        when(movementRepository.nextId()).thenReturn("next");
+
+        service.redeem("demo-client", "shipping");
+
+        ArgumentCaptor<PointsMovement> saved = ArgumentCaptor.forClass(PointsMovement.class);
+        verify(movementRepository).save(saved.capture());
+        assertThat(saved.getValue().getPoints()).isEqualTo(-200);
+        assertThat(saved.getValue().getBenefitId()).isEqualTo("shipping");
+        assertThat(saved.getValue().getDescription()).isEqualTo("Canje: Envio gratis");
+    }
+
+    @Test
+    void rejectsRedeemingWithoutEnoughPoints() {
+        givenAClient();
+        givenABenefit("shipping", 201);
+        givenMovements(OLDER);
+
+        assertThatIllegalArgumentException().isThrownBy(() -> service.redeem("demo-client", "shipping"));
+
+        verify(movementRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectsRedeemingTheSameBenefitTwice() {
+        givenAClient();
+        givenABenefit("discount", 50);
+        givenMovements(OLDER, NEWER);
+
+        assertThatIllegalArgumentException().isThrownBy(() -> service.redeem("demo-client", "discount"));
+
+        verify(movementRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectsAnUnknownBenefit() {
+        givenAClient();
+
+        assertThatThrownBy(() -> service.redeem("demo-client", "missing")).isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void rejectsAwardingZeroOrNegativePoints() {
+        givenAClient();
+
+        assertThatIllegalArgumentException().isThrownBy(() -> service.awardPoints("demo-client", 0, "Compra"));
+        assertThatIllegalArgumentException().isThrownBy(() -> service.awardPoints("demo-client", -5, "Compra"));
+
+        verify(movementRepository, never()).save(any());
     }
 }

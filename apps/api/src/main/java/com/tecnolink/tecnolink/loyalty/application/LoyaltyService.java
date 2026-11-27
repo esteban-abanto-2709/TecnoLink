@@ -1,5 +1,6 @@
 package com.tecnolink.tecnolink.loyalty.application;
 
+import com.tecnolink.tecnolink.iam.application.AuthService;
 import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.Benefit;
 import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsMovement;
 import com.tecnolink.tecnolink.loyalty.domain.model.valueobjects.PointsSummary;
@@ -19,9 +20,13 @@ public class LoyaltyService {
     private final BenefitRepository benefitRepository;
     private final PointsMovementRepository movementRepository;
 
-    public LoyaltyService(BenefitRepository benefitRepository, PointsMovementRepository movementRepository) {
+    private final AuthService authService;
+
+    public LoyaltyService(BenefitRepository benefitRepository, PointsMovementRepository movementRepository,
+                          AuthService authService) {
         this.benefitRepository = benefitRepository;
         this.movementRepository = movementRepository;
+        this.authService = authService;
     }
 
     public List<Benefit> getBenefits() {
@@ -29,6 +34,7 @@ public class LoyaltyService {
     }
 
     public PointsSummary getSummary(String userId) {
+        requireClient(userId);
         List<PointsMovement> movements = new ArrayList<>(movementRepository.findByUserId(userId));
         movements.sort(Comparator.comparing(PointsMovement::getDate).reversed());
 
@@ -44,6 +50,7 @@ public class LoyaltyService {
     }
 
     public PointsMovement redeem(String userId, String benefitId) {
+        requireClient(userId);
         Benefit benefit = benefitRepository.findById(benefitId)
                 .orElseThrow(() -> new NotFoundException("Benefit " + benefitId + " not found"));
         PointsSummary summary = getSummary(userId);
@@ -60,11 +67,18 @@ public class LoyaltyService {
     }
 
     public PointsMovement awardPoints(String userId, int points, String description) {
+        requireClient(userId);
         if (points <= 0) {
             throw new IllegalArgumentException("Awarded points must be greater than zero");
         }
         PointsMovement movement = new PointsMovement(movementRepository.nextId(), userId, LocalDate.now(),
                 description, points, null);
         return movementRepository.save(movement);
+    }
+
+    private void requireClient(String userId) {
+        if (!authService.isClient(userId)) {
+            throw new NotFoundException("Client " + userId + " not found");
+        }
     }
 }
