@@ -1,5 +1,6 @@
 package com.tecnolink.tecnolink.quotes.domain.aggregates;
 
+import com.tecnolink.tecnolink.quotes.domain.valueobjects.ProductSpecification;
 import com.tecnolink.tecnolink.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
 
 import java.time.LocalDate;
@@ -41,14 +42,14 @@ public class Comparison extends AbstractDomainAggregateRoot<Comparison> {
             throw new IllegalArgumentException("Product " + productId + " is not in the comparison");
     }
 
-    public Map<String, List<String>> buildTable(List<Specification> specifications) {
+    public Map<String, List<String>> buildTable(List<ProductSpecification> specifications) {
         if (productIds.size() < MIN_PRODUCTS)
             throw new IllegalStateException("A comparison needs at least " + MIN_PRODUCTS + " products");
         Map<String, List<String>> table = new LinkedHashMap<>();
-        for (Specification specification : specifications) {
-            int column = productIds.indexOf(specification.getProductId());
+        for (ProductSpecification specification : specifications) {
+            int column = productIds.indexOf(specification.productId());
             if (column < 0) continue;
-            table.computeIfAbsent(specification.getName(), name -> new ArrayList<>(Collections.nCopies(productIds.size(), "-")))
+            table.computeIfAbsent(specification.name(), name -> new ArrayList<>(Collections.nCopies(productIds.size(), "-")))
                     .set(column, specification.text());
         }
         return table;

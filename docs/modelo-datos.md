@@ -227,7 +227,6 @@ erDiagram
     clients ||--o{ quote_requests : "envía"
     listings ||--o{ quote_requests : "sobre"
     quote_requests ||--o| quotes : "se responde con"
-    products ||--o{ specifications : "tiene"
     clients ||--o{ comparisons : "crea"
     comparisons ||--|{ comparison_products : "compara (2 a 4)"
 
@@ -251,13 +250,6 @@ erDiagram
         varchar conditions
         varchar notes "nulo si no hay observaciones"
     }
-    specifications {
-        bigint id PK
-        varchar product_id FK
-        varchar name "único por producto"
-        varchar spec_value
-        varchar unit "nulo si no aplica"
-    }
     comparisons {
         bigint id PK
         varchar client_id FK
@@ -275,5 +267,4 @@ erDiagram
 | `QuoteRequest` | Aggregate | `quote_requests` | `QuoteRequestRepositoryAdapter` |
 | `Quote` | Entity dentro de la solicitud | `quotes` | Se guarda con su solicitud (`cascade`) |
 | `QuoteAmounts` | Value object de `Quote` | Columnas `subtotal`, `igv` y `total` de `quotes` | Lo arma `QuoteRequestPersistenceMapper` |
-| `Specification` | Aggregate | `specifications` | `SpecificationRepositoryAdapter` |
 | `Comparison` | Aggregate | `comparisons` + `comparison_products` | `ComparisonRepositoryAdapter` |

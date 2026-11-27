@@ -24,13 +24,13 @@ INSERT IGNORE INTO products (id, brand, model, stock) VALUES
   ('laptop-lenovo-ideapad', 'Lenovo', 'IdeaPad 5', 10),
   ('laptop-hp-victus',      'HP',     'Victus 15', 5);
 
-INSERT IGNORE INTO specifications (product_id, name, spec_value, unit) VALUES
-  ('laptop-lenovo-ideapad', 'Procesador', 'Ryzen 5', NULL),
-  ('laptop-lenovo-ideapad', 'RAM', '16', 'GB'),
-  ('laptop-lenovo-ideapad', 'Almacenamiento', '512', 'GB'),
-  ('laptop-hp-victus', 'Procesador', 'Core i5', NULL),
-  ('laptop-hp-victus', 'RAM', '8', 'GB'),
-  ('laptop-hp-victus', 'Tarjeta grafica', 'RTX 3050', NULL);
+INSERT IGNORE INTO product_specifications (product_id, position, spec_name, spec_value, spec_unit) VALUES
+  ('laptop-lenovo-ideapad', 0, 'Procesador', 'Ryzen 5', NULL),
+  ('laptop-lenovo-ideapad', 1, 'RAM', '16', 'GB'),
+  ('laptop-lenovo-ideapad', 2, 'Almacenamiento', '512', 'GB'),
+  ('laptop-hp-victus', 0, 'Procesador', 'Core i5', NULL),
+  ('laptop-hp-victus', 1, 'RAM', '8', 'GB'),
+  ('laptop-hp-victus', 2, 'Tarjeta grafica', 'RTX 3050', NULL);
 
 INSERT IGNORE INTO users (id, active, email, first_name, last_name, password, phone, registered_on) VALUES
   ('client-marco-t', b'1', 'marco.t@tecnolink.pe', 'Marco', 'T.', '$2a$10$h5sdBvuql9u983B6YuULve0K4Nzns45Qy28tDgygW7k4GWl0D1Zdq', NULL, CURDATE()),

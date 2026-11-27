@@ -1,7 +1,7 @@
 package com.tecnolink.tecnolink.quotes.domain;
 
 import com.tecnolink.tecnolink.quotes.domain.aggregates.Comparison;
-import com.tecnolink.tecnolink.quotes.domain.aggregates.Specification;
+import com.tecnolink.tecnolink.quotes.domain.valueobjects.ProductSpecification;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -49,9 +49,9 @@ class ComparisonTest {
     @Test
     void tableFollowsTheProductOrderAndFillsMissingValues() {
         var table = of("a", "b").buildTable(List.of(
-                new Specification("b", "RAM", "8", "GB"),
-                new Specification("a", "RAM", "16", "GB"),
-                new Specification("a", "CPU", "R5", null)));
+                new ProductSpecification("b", "RAM", "8 GB"),
+                new ProductSpecification("a", "RAM", "16 GB"),
+                new ProductSpecification("a", "CPU", "R5")));
 
         assertThat(table).containsEntry("RAM", List.of("16 GB", "8 GB")).containsEntry("CPU", List.of("R5", "-"));
     }
