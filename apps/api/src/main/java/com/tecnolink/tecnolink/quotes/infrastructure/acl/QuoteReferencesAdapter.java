@@ -4,7 +4,7 @@ import com.tecnolink.tecnolink.catalog.application.CatalogService;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Listing;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Product;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ListingStatus;
-import com.tecnolink.tecnolink.iam.domain.repositories.ClientRepository;
+import com.tecnolink.tecnolink.iam.application.AuthService;
 import com.tecnolink.tecnolink.quotes.application.ports.QuoteReferences;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
@@ -15,19 +15,19 @@ import java.util.function.Supplier;
 
 @Component
 public class QuoteReferencesAdapter implements QuoteReferences {
-    private final ClientRepository clients;
+    private final AuthService auth;
     private final CatalogService catalog;
     private final SupplierService suppliers;
 
-    public QuoteReferencesAdapter(ClientRepository clients, CatalogService catalog, SupplierService suppliers) {
-        this.clients = clients;
+    public QuoteReferencesAdapter(AuthService auth, CatalogService catalog, SupplierService suppliers) {
+        this.auth = auth;
         this.catalog = catalog;
         this.suppliers = suppliers;
     }
 
     @Override
     public void requireClient(String clientId) {
-        if (clients.findById(clientId).isEmpty())
+        if (!auth.isClient(clientId))
             throw new IllegalArgumentException("Client not found: " + clientId);
     }
 

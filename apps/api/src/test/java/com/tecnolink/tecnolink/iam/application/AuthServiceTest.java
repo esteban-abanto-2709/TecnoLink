@@ -201,4 +201,23 @@ class AuthServiceTest {
                 .isThrownBy(() -> service.getUser("missing"))
                 .withMessage("User missing not found");
     }
+
+    @Test
+    void recognizesAClient() {
+        storeAccount("client-id", Role.CLIENT, true);
+
+        assertThat(service.isClient("client-id")).isTrue();
+    }
+
+    @Test
+    void doesNotTakeASupplierForAClient() {
+        storeAccount("supplier-id", Role.SUPPLIER, true);
+
+        assertThat(service.isClient("supplier-id")).isFalse();
+    }
+
+    @Test
+    void doesNotTakeAnUnknownIdForAClient() {
+        assertThat(service.isClient("missing")).isFalse();
+    }
 }

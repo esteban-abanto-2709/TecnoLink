@@ -67,6 +67,12 @@ public class AuthService {
                 .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
     }
 
+    public boolean isClient(String userId) {
+        return accountRepository.findById(userId)
+                .map(account -> account.role() == Role.CLIENT)
+                .orElse(false);
+    }
+
     private Session toSession(Account account) {
         if (account.role() == Role.SUPPLIER) {
             return new Session(account.id(), supplierService.getSupplier(account.id()).getName(), account.email(),

@@ -13,6 +13,9 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-014] `quotes` valida al cliente con el puerto de repositorio de `iam` (2026-11-27 15:31)
+`QuoteReferencesAdapter` le pregunta a `AuthService.isClient` en vez de usar `ClientRepository`; `iam` ya no tiene excepciones a la regla de servicios entre módulos.
+
 ## [RM-028] Registro e inicio de sesión (2026-11-27 15:27)
 Módulo `iam` con un solo `AuthService`: registro de cliente y proveedor (vía `SupplierService`), login con `401` y
 `GET /users/{userId}`. Contraseñas con BCrypt; seed con cliente, proveedor y administrador.
