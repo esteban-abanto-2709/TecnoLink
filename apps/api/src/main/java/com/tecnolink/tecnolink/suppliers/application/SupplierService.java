@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.time.Year;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class SupplierService {
@@ -32,6 +33,10 @@ public class SupplierService {
     public Supplier getSupplier(String id) {
         return supplierRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Supplier " + id + " not found"));
+    }
+
+    public Optional<String> findSupplierName(String id) {
+        return supplierRepository.findById(id).map(Supplier::getName);
     }
 
     public Supplier registerSupplier(String id, String firstName, String lastName, String email, String password,

@@ -23,11 +23,15 @@ public class Review {
         if (date == null) {
             throw new IllegalArgumentException("Review date is required");
         }
+        String trimmedComment = comment == null ? "" : comment.trim();
+        if (trimmedComment.length() > 1000) {
+            throw new IllegalArgumentException("Review comment must be at most 1000 characters");
+        }
         this.id = id;
         this.clientId = clientId;
         this.targetId = targetId;
         this.rating = rating;
-        this.comment = comment;
+        this.comment = trimmedComment;
         this.date = date;
     }
 

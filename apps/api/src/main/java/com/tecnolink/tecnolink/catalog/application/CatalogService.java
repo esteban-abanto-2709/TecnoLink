@@ -18,6 +18,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class CatalogService {
@@ -101,6 +102,12 @@ public class CatalogService {
     public TechService getService(String id) {
         return techServiceRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Service " + id + " not found"));
+    }
+
+    public Optional<String> findListingName(String id) {
+        return productRepository.findById(id)
+                .map(Product::getName)
+                .or(() -> techServiceRepository.findById(id).map(TechService::getName));
     }
 
     public List<Product> getProductsBySupplier(String supplierId) {

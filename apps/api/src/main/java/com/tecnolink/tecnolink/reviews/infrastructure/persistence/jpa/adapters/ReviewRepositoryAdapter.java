@@ -6,6 +6,7 @@ import com.tecnolink.tecnolink.reviews.infrastructure.persistence.jpa.mappers.Re
 import com.tecnolink.tecnolink.reviews.infrastructure.persistence.jpa.repositories.ReviewJpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -25,5 +26,12 @@ public class ReviewRepositoryAdapter implements ReviewRepository {
     @Override
     public Review save(Review review) {
         return ReviewPersistenceMapper.toDomain(jpaRepository.save(ReviewPersistenceMapper.toEntity(review)));
+    }
+
+    @Override
+    public List<Review> findByTargetId(String targetId) {
+        return jpaRepository.findByTargetIdOrderByDateDescIdDesc(targetId).stream()
+                .map(ReviewPersistenceMapper::toDomain)
+                .toList();
     }
 }

@@ -53,7 +53,9 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 | 4 | `suppliers` (Esperanza) | Proveedores: perfil, su oferta y el nombre del proveedor en la búsqueda | RM-021 | Hecho |
 | 5 | `suppliers` (Esperanza) | Publicaciones del proveedor y verificación por el admin | RM-026 + RM-027 (proveedores) | Hecho |
 | 6 | `loyalty` (Esperanza) | Puntos y beneficios. Antes que reseñas y compras, porque ambas suman puntos | RM-025 | Hecho |
-| 7 | `reviews` (Esperanza) | Reseñas (+50 puntos) | RM-022 | Parcial: dominio y JPA; faltan servicio y endpoints |
+| 7 | `reviews` (Esperanza) | Reseñas (+50 puntos) | RM-022 | En progreso |
+| 7.1 | `suppliers` (Esperanza) | Reputación del proveedor calculada de sus reseñas | RM-038 | Pendiente |
+| 7.2 | `suppliers`, `loyalty` (Esperanza) | Calidad al nivel de `quotes`: Swagger, tests, usuario validado y sin código muerto | RM-039 | Pendiente |
 | 8 | `quotes` (Esteban) | Cotizaciones y comparador | RM-023 | Hecho |
 | 9 | `orders` (Leyla) | Compra simulada (+ puntos) | RM-024 | Parcial: dominio y JPA; faltan servicio y endpoints |
 | 10 | `iam` (Benjamin) | Registro e inicio de sesión | RM-028 | Hecho |
@@ -74,9 +76,28 @@ Usuario de cada petición (decidido en el plan 6): va en la ruta, `/api/v1/users
   | GET | `/api/v1/reviews?targetId={id}` | `{ reviews: Review[], average: number \| null }`, con el promedio redondeado a 1 decimal |
   | POST | `/api/v1/reviews` | `{ targetId, rating, comment }` → `201 Review`. El autor es el usuario actual |
 
-  Regla: una reseña por usuario y por destino (`400` si repite). Publicar una reseña suma **50 puntos** (`REVIEW_POINTS`, ver RM-025).
+  Reglas: el autor va como `clientId` en el body y debe ser un cliente (`400` si no). El destino debe existir
+  (`400` si no). Una reseña por cliente y por destino, con restricción única en la base (`409` si repite). Cada
+  reseña trae `author`, el nombre del cliente, sacado de `AuthService`. Publicar una reseña suma **50 puntos**
+  (`REVIEW_POINTS`, ver RM-025) con la descripción `Reseña de {nombre del destino}`.
 - **Hecho cuando:** una reseña creada aparece en el GET de su destino, el promedio cambia y no se puede reseñar dos veces lo mismo.
-- **Fecha:** 2026-10-02 · **Estado:** Abierto
+- **Fecha:** 2026-10-02 · **Estado:** En progreso (2026-11-27)
+
+## [RM-038] Reputación del proveedor calculada de sus reseñas
+- **Objetivo:** que `Supplier.reputation` deje de ser un número guardado y sea el promedio de las reseñas del
+  proveedor (`ReviewService`), igual que `ratingFor` en el front. Una sola fuente de verdad.
+- **Prerequisito:** RM-022.
+- **Hecho cuando:** reseñar un proveedor cambia su reputación en `GET /suppliers/{id}`, y la columna `reputation` ya no existe.
+- **Fecha:** 2026-11-27 · **Estado:** Abierto
+
+## [RM-039] Calidad de `suppliers` y `loyalty`
+- **Objetivo:** dejar ambos módulos al nivel de `quotes` e `iam`: interfaces de Swagger, tests de dominio y servicio,
+  `loyalty` valida al usuario con `AuthService` (hoy acepta cualquier `userId`), se borran `LoyaltyAccount`,
+  `LoyaltyLevel` y los repositorios en memoria (TD-009), y queda la tabla de "qué hace cada clase" de los tres
+  módulos de Esperanza en `responsabilidades.md` (`CuentaFidelizacion` → `PointsSummary`).
+- **Prerequisito:** RM-038, para que la tabla incluya lo final.
+- **Hecho cuando:** Swagger documenta todos sus endpoints, un `userId` desconocido da `404` en puntos y no queda código sin uso.
+- **Fecha:** 2026-11-27 · **Estado:** Abierto
 
 ## [RM-024] Pedidos: compra simulada
 - **Objetivo:** reemplazar `placeOrder` y `useOrders` de `lib/orders.ts` (`/checkout`, `/orders`).
