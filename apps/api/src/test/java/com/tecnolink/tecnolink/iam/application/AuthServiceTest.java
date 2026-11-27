@@ -1,8 +1,10 @@
 package com.tecnolink.tecnolink.iam.application;
 
+import com.tecnolink.tecnolink.iam.domain.model.Account;
 import com.tecnolink.tecnolink.iam.domain.model.aggregates.Client;
 import com.tecnolink.tecnolink.iam.domain.model.enums.Role;
 import com.tecnolink.tecnolink.iam.domain.repositories.ClientRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.UnauthorizedException;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
 import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
 import com.tecnolink.tecnolink.suppliers.domain.model.enums.SupplierStatus;
@@ -16,11 +18,13 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 class AuthServiceTest {
     private final Map<String, Client> saved = new HashMap<>();
     private final Map<String, Supplier> savedSuppliers = new HashMap<>();
+    private final Map<String, Account> accounts = new HashMap<>();
     private final AuthService service = new AuthService(new ClientRepository() {
         @Override
         public Optional<Client> findById(String id) {
@@ -48,7 +52,7 @@ class AuthServiceTest {
             savedSuppliers.put(supplier.getId(), supplier);
             return supplier;
         }
-    }, null));
+    }, null), email -> Optional.ofNullable(accounts.get(email)));
 
     private Session register(Role role) {
         return register(role, null, null);
@@ -57,6 +61,17 @@ class AuthServiceTest {
     private Session register(Role role, String businessName, String ruc) {
         return service.register("Nombre", "Apellido", " Ana@Example.COM ", "secret-password", null, role,
                 businessName, ruc, null, null);
+    }
+
+    private void storeAccount(String id, Role role, boolean active) {
+        accounts.put("ana@example.com", new Account(id, "ana@example.com",
+                new BCryptPasswordEncoder().encode("secret-password"), role, "Nombre Apellido", active));
+    }
+
+    private void assertLoginRejected(String email, String password) {
+        assertThatExceptionOfType(UnauthorizedException.class)
+                .isThrownBy(() -> service.login(email, password))
+                .withMessage("Invalid email or password");
     }
 
     @Test
@@ -103,5 +118,51 @@ class AuthServiceTest {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> register(Role.SUPPLIER, null, "20123456789"));
         assertThat(savedSuppliers).isEmpty();
+    }
+
+    @Test
+    void signsInAClient() {
+        storeAccount("client-id", Role.CLIENT, true);
+
+        Session session = service.login("ana@example.com", "secret-password");
+
+        assertThat(session).isEqualTo(
+                new Session("client-id", "Nombre Apellido", "ana@example.com", Role.CLIENT, null));
+    }
+
+    @Test
+    void normalizesTheEmailOnLogin() {
+        storeAccount("client-id", Role.CLIENT, true);
+
+        assertThat(service.login(" ANA@Example.com ", "secret-password").userId()).isEqualTo("client-id");
+    }
+
+    @Test
+    void rejectsAWrongPassword() {
+        storeAccount("client-id", Role.CLIENT, true);
+
+        assertLoginRejected("ana@example.com", "wrong-password");
+    }
+
+    @Test
+    void rejectsAnUnknownEmail() {
+        assertLoginRejected("nobody@example.com", "secret-password");
+    }
+
+    @Test
+    void rejectsAnInactiveAccount() {
+        storeAccount("client-id", Role.CLIENT, false);
+
+        assertLoginRejected("ana@example.com", "secret-password");
+    }
+
+    @Test
+    void signsInASupplierWithItsBusinessName() {
+        String id = register(Role.SUPPLIER, "TechNova SAC", "20123456789").userId();
+        storeAccount(id, Role.SUPPLIER, true);
+
+        Session session = service.login("ana@example.com", "secret-password");
+
+        assertThat(session).isEqualTo(new Session(id, "TechNova SAC", "ana@example.com", Role.SUPPLIER, id));
     }
 }

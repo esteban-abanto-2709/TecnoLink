@@ -1,8 +1,11 @@
 package com.tecnolink.tecnolink.iam.application;
 
+import com.tecnolink.tecnolink.iam.domain.model.Account;
 import com.tecnolink.tecnolink.iam.domain.model.aggregates.Client;
 import com.tecnolink.tecnolink.iam.domain.model.enums.Role;
+import com.tecnolink.tecnolink.iam.domain.repositories.AccountRepository;
 import com.tecnolink.tecnolink.iam.domain.repositories.ClientRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.UnauthorizedException;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
 import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -17,11 +20,14 @@ import java.util.UUID;
 public class AuthService {
     private final ClientRepository clientRepository;
     private final SupplierService supplierService;
+    private final AccountRepository accountRepository;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public AuthService(ClientRepository clientRepository, SupplierService supplierService) {
+    public AuthService(ClientRepository clientRepository, SupplierService supplierService,
+                       AccountRepository accountRepository) {
         this.clientRepository = clientRepository;
         this.supplierService = supplierService;
+        this.accountRepository = accountRepository;
     }
 
     public Session register(String firstName, String lastName, String email, String password, String phone, Role role,
@@ -45,5 +51,20 @@ public class AuthService {
             }
             default -> throw new IllegalArgumentException("Only client and supplier accounts can be registered");
         };
+    }
+
+    public Session login(String email, String password) {
+        return accountRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT))
+                .filter(account -> account.active() && passwordEncoder.matches(password, account.password()))
+                .map(this::toSession)
+                .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
+    }
+
+    private Session toSession(Account account) {
+        if (account.role() == Role.SUPPLIER) {
+            return new Session(account.id(), supplierService.getSupplier(account.id()).getName(), account.email(),
+                    Role.SUPPLIER, account.id());
+        }
+        return new Session(account.id(), account.fullName(), account.email(), account.role(), null);
     }
 }

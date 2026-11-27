@@ -3,6 +3,7 @@ package com.tecnolink.tecnolink.iam.interfaces.rest;
 import com.tecnolink.tecnolink.iam.application.AuthService;
 import com.tecnolink.tecnolink.iam.application.Session;
 import com.tecnolink.tecnolink.iam.interfaces.rest.documentation.AuthApi;
+import com.tecnolink.tecnolink.iam.interfaces.rest.resources.LoginRequest;
 import com.tecnolink.tecnolink.iam.interfaces.rest.resources.RegisterRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -27,5 +28,11 @@ public class AuthController implements AuthApi {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(
                 r.firstName(), r.lastName(), r.email(), r.password(), r.phone(), r.role(),
                 r.businessName(), r.ruc(), r.district(), r.description()));
+    }
+
+    @Override
+    @PostMapping("/login")
+    public ResponseEntity<Session> login(@Valid @RequestBody LoginRequest r) {
+        return ResponseEntity.ok(authService.login(r.email(), r.password()));
     }
 }

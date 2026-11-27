@@ -1,9 +1,12 @@
 INSERT IGNORE INTO users (id, active, email, first_name, last_name, password, phone, registered_on) VALUES
-  ('demo-client', b'1', 'cliente@tecnolink.pe', 'Demo', 'Cliente', 'demo1234', '999111222', CURDATE()),
-  ('techperu',    b'1', 'ventas@techperu.pe',   'Tech', 'Peru',    'demo1234', '999333444', CURDATE());
+  ('demo-client', b'1', 'cliente@tecnolink.pe', 'Demo', 'Cliente', '$2a$10$h5sdBvuql9u983B6YuULve0K4Nzns45Qy28tDgygW7k4GWl0D1Zdq', '999111222', CURDATE()),
+  ('techperu',    b'1', 'ventas@techperu.pe',   'Tech', 'Peru',    '$2a$10$h5sdBvuql9u983B6YuULve0K4Nzns45Qy28tDgygW7k4GWl0D1Zdq', '999333444', CURDATE()),
+  ('demo-admin',  b'1', 'admin@tecnolink.pe',   'Demo', 'Admin',   '$2a$10$h5sdBvuql9u983B6YuULve0K4Nzns45Qy28tDgygW7k4GWl0D1Zdq', '999555666', CURDATE());
 
 INSERT IGNORE INTO clients (id, dni, address, region) VALUES
   ('demo-client', '12345678', 'Av. Arequipa 123', 'Lima');
+
+INSERT IGNORE INTO administrators (id, position) VALUES ('demo-admin', 'Moderador');
 
 INSERT IGNORE INTO suppliers (id, name, ruc, status, reputation, description, district, region, since_year) VALUES
   ('techperu', 'TechPeru SAC', '20123456789', 'VERIFIED', 4.5, 'Distribuidor de laptops', 'Miraflores', 'Lima', 2015);
