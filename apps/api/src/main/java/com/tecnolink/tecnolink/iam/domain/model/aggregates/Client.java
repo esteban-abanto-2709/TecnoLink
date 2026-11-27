@@ -10,7 +10,7 @@ public class Client extends User {
     public Client(String id, String firstName, String lastName, String email, String password, String phone,
                   LocalDate registeredOn, boolean active, String dni, String address, String region) {
         super(id, firstName, lastName, email, password, phone, registeredOn, active);
-        if (dni == null || !dni.matches("\\d{8}")) {
+        if (dni != null && !dni.matches("\\d{8}")) {
             throw new IllegalArgumentException("Client DNI must have 8 digits");
         }
         this.dni = dni;

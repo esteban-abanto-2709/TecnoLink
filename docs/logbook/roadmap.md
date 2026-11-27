@@ -56,7 +56,7 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 | 7 | `reviews` (Esperanza) | Reseñas (+50 puntos) | RM-022 | Parcial: dominio y JPA; faltan servicio y endpoints |
 | 8 | `quotes` (Esteban) | Cotizaciones y comparador | RM-023 | Hecho |
 | 9 | `orders` (Leyla) | Compra simulada (+ puntos) | RM-024 | Parcial: dominio y JPA; faltan servicio y endpoints |
-| 10 | `iam` (Benjamin) | Registro e inicio de sesión | RM-028 | Parcial: dominio y JPA; faltan servicio y endpoints |
+| 10 | `iam` (Benjamin) | Registro e inicio de sesión | RM-028 | En progreso: registro de cliente; faltan proveedor y login |
 | 11 | Front (Esteban) | Conectar `apps/web` a la API, aplicando [`api.md`](../api.md), y CORS con `@CrossOrigin` | — | Pendiente |
 
 Fuera de este plan: RM-029 (MySQL, APF3; en progreso) y RM-030 (Spring Security, entrega final).
@@ -97,14 +97,16 @@ Usuario de cada petición (decidido en el plan 6): va en la ruta, `/api/v1/users
 
   | Método | Ruta | Body / Respuesta |
   |---|---|---|
-  | POST | `/api/v1/auth/register` | `{ name, email, password, role }` y, si `role = "supplier"`, además `{ ruc, phone, district, description }` → `201 Session` |
-  | POST | `/api/v1/auth/login` | `{ email, password }` → `Session` (`name, email, role, supplierId?`). `401` si no coincide |
-  | GET | `/api/v1/auth/me` | `Session` del usuario actual |
+  | POST | `/api/v1/auth/register` | `{ firstName, lastName, email, password, phone?, role }` y, si `role = "SUPPLIER"`, además `{ businessName, ruc, district, description }` → `201 Session` |
+  | POST | `/api/v1/auth/login` | `{ email, password }` → `Session`. `401` si no coincide |
+  | GET | `/api/v1/users/{userId}` | Usuario (reemplaza a `/auth/me` hasta RM-030) |
 
-  `role` ∈ `client | supplier | admin`. Registrar un proveedor crea también su `Supplier` (`since` = año actual,
-  `verified = false`). Las contraseñas se guardan hasheadas. Los tokens y la protección por rol se hacen en RM-030.
-- **Hecho cuando:** se puede registrar una cuenta de cada rol, iniciar sesión con ella, y `me` devuelve la sesión.
-- **Fecha:** 2026-10-02 · **Estado:** Abierto
+  `role` ∈ `CLIENT | SUPPLIER`. `Session` = `{ userId, name, email, role, supplierId? }`. Las contraseñas se guardan
+  hasheadas con BCrypt (`spring-security-crypto`) y un correo repetido da `409`. Un solo `AuthService`, sin CQRS.
+  Registrar un proveedor se hace vía `SupplierService` (`verified = false`). Los tokens y la protección por rol se
+  hacen en RM-030.
+- **Hecho cuando:** se puede registrar un cliente y un proveedor, iniciar sesión con ellos, y `GET /api/v1/users/{userId}` devuelve el usuario.
+- **Fecha:** 2026-10-02 · **Estado:** En progreso (2026-11-27)
 
 ## [RM-029] Persistencia en MySQL (APF3)
 - **Objetivo:** pasar los repositorios en memoria a Spring Data JPA + MySQL con las 4 piezas del profesor

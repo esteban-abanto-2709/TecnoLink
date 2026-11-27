@@ -10,7 +10,7 @@ import java.time.LocalDate;
 @Table(name = "clients")
 public class ClientJpaEntity extends UserJpaEntity {
 
-    @Column(nullable = false, length = 8, unique = true)
+    @Column(length = 8, unique = true)
     private String dni;
 
     private String address;
