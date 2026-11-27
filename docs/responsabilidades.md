@@ -32,10 +32,10 @@ Todas las rutas llevan el prefijo `/api/v1`. El estado de cada módulo está en 
 
 | Provee | Qué expone | Lo usan |
 |---|---|---|
-| `catalog` (Carlos) | `CatalogService`: consultar producto o servicio por id; crear y editar publicaciones | `suppliers` (publicaciones del proveedor). Previsto: `orders` y `reviews` (ítem válido) |
-| `suppliers` (Esperanza) | `SupplierService`: consultar proveedor por id; registrar proveedor | `catalog` (búsqueda por nombre del proveedor) · `iam` (registro de proveedores y nombre en la sesión) |
-| `loyalty` (Esperanza) | `LoyaltyService.awardPoints`: sumar puntos a un usuario | Previsto: `orders` (puntos por compra) y `reviews` (puntos por reseña) |
-| `iam` (Benjamin) | `AuthService.isClient`: saber si un id es de un cliente; tablas `users`, `clients`, `administrators` | `quotes` (cliente válido al cotizar y comparar). Las tablas de `quotes`, `orders`, `reviews` y `loyalty` tienen FK a `clients` |
+| `catalog` (Carlos) | `CatalogService`: consultar producto o servicio por id; crear y editar publicaciones | `suppliers` (publicaciones del proveedor) · `reviews` (nombre del destino). Previsto: `orders` (ítem válido) |
+| `suppliers` (Esperanza) | `SupplierService`: consultar proveedor por id; registrar proveedor | `catalog` (búsqueda por nombre del proveedor) · `iam` (registro de proveedores y nombre en la sesión) · `reviews` (nombre del proveedor reseñado) |
+| `loyalty` (Esperanza) | `LoyaltyService.awardPoints`: sumar puntos a un usuario | `reviews` (50 puntos por reseña). Previsto: `orders` (puntos por compra) |
+| `iam` (Benjamin) | `AuthService.isClient`: saber si un id es de un cliente; `getUser`: consultar un usuario por id; tablas `users`, `clients`, `administrators` | `quotes` (cliente válido al cotizar y comparar) · `reviews` (autor cliente y su nombre). Las tablas de `quotes`, `orders`, `reviews` y `loyalty` tienen FK a `clients` |
 | `shared` (Esteban) | `NotFoundException`, `RestExceptionHandler`, eventos de dominio | Todos |
 
 ## Clases de iam (para la exposición)
@@ -71,6 +71,25 @@ Qué hace cada clase del módulo `iam`, por capa, para que Benjamin pueda explic
 | `UserApi` | interfaces | Interfaz con la documentación Swagger de la consulta de usuario. |
 | `RegisterRequest` | interfaces | Datos de entrada del registro, con las validaciones de formato y longitud (contraseña de 8 a 72, RUC de 11 dígitos). |
 | `LoginRequest` | interfaces | Datos de entrada del login: correo válido y contraseña, ambos obligatorios. |
+
+## Clases de reviews (para la exposición)
+
+Qué hace cada clase del módulo `reviews`, por capa, para que Esperanza pueda explicarlo de punta a punta.
+
+| Clase | Capa | Qué hace |
+|---|---|---|
+| `Review` | domain | Reseña de un cliente sobre un destino; exige cliente, destino y fecha, valida que el rating vaya de 1 a 5 y recorta el comentario, de hasta 1000 caracteres. |
+| `ReviewRepository` | domain | Puerto para buscar una reseña por id, guardarla y listar las de un destino. |
+| `ReviewService` | application | Lista las reseñas de un destino con su promedio a 1 decimal (`null` si no hay) y publica reseñas: el autor debe ser un cliente y el destino un producto, servicio o proveedor; fecha la reseña con el día de Lima y suma 50 puntos con la descripción `Reseña de {nombre}`. |
+| `ReviewView` | application | Respuesta de una reseña: id, destino, cliente, nombre del autor, rating, comentario y fecha. |
+| `TargetReviews` | application | Respuesta de la consulta por destino: la lista de reseñas y su promedio. |
+| `ReviewJpaEntity` | infrastructure | Entidad de la tabla `reviews`, con id autoincremental, FK a `clients` y restricción única por cliente y destino. |
+| `ReviewJpaRepository` | infrastructure | Repositorio de Spring Data sobre `reviews`, con búsqueda por destino de la más nueva a la más antigua. |
+| `ReviewPersistenceMapper` | infrastructure | Convierte entre `Review` y `ReviewJpaEntity` en ambos sentidos. |
+| `ReviewRepositoryAdapter` | infrastructure | Implementa `ReviewRepository` con JPA y el mapper de reseñas. |
+| `ReviewController` | interfaces | Expone `GET /api/v1/reviews?targetId=` (`200`) y `POST /api/v1/reviews` (`201`; `400` si los datos, el autor o el destino no valen; `409` si el cliente ya reseñó ese destino, por la restricción única). |
+| `ReviewApi` | interfaces | Interfaz con la documentación Swagger de la consulta y la publicación de reseñas. |
+| `CreateReviewRequest` | interfaces | Datos de entrada de una reseña: cliente y destino obligatorios, rating de 1 a 5 y comentario de hasta 1000 caracteres. |
 
 ## Exposición
 

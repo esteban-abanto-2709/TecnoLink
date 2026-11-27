@@ -1,3 +1,5 @@
+SET NAMES utf8mb4;
+
 INSERT IGNORE INTO users (id, active, email, first_name, last_name, password, phone, registered_on) VALUES
   ('demo-client', b'1', 'cliente@tecnolink.pe', 'Demo', 'Cliente', '$2a$10$h5sdBvuql9u983B6YuULve0K4Nzns45Qy28tDgygW7k4GWl0D1Zdq', '999111222', CURDATE()),
   ('techperu',    b'1', 'ventas@techperu.pe',   'Tech', 'Peru',    '$2a$10$h5sdBvuql9u983B6YuULve0K4Nzns45Qy28tDgygW7k4GWl0D1Zdq', '999333444', CURDATE()),
@@ -29,3 +31,24 @@ INSERT IGNORE INTO specifications (product_id, name, spec_value, unit) VALUES
   ('laptop-hp-victus', 'Procesador', 'Core i5', NULL),
   ('laptop-hp-victus', 'RAM', '8', 'GB'),
   ('laptop-hp-victus', 'Tarjeta grafica', 'RTX 3050', NULL);
+
+INSERT IGNORE INTO users (id, active, email, first_name, last_name, password, phone, registered_on) VALUES
+  ('client-marco-t', b'1', 'marco.t@tecnolink.pe', 'Marco', 'T.', '$2a$10$h5sdBvuql9u983B6YuULve0K4Nzns45Qy28tDgygW7k4GWl0D1Zdq', NULL, CURDATE()),
+  ('client-karina-p', b'1', 'karina.p@tecnolink.pe', 'Karina', 'P.', '$2a$10$h5sdBvuql9u983B6YuULve0K4Nzns45Qy28tDgygW7k4GWl0D1Zdq', NULL, CURDATE()),
+  ('client-jhon-a', b'1', 'jhon.a@tecnolink.pe', 'Jhon', 'A.', '$2a$10$h5sdBvuql9u983B6YuULve0K4Nzns45Qy28tDgygW7k4GWl0D1Zdq', NULL, CURDATE()),
+  ('client-carlos-b', b'1', 'carlos.b@tecnolink.pe', 'Carlos', 'B.', '$2a$10$h5sdBvuql9u983B6YuULve0K4Nzns45Qy28tDgygW7k4GWl0D1Zdq', NULL, CURDATE()),
+  ('client-milagros-h', b'1', 'milagros.h@tecnolink.pe', 'Milagros', 'H.', '$2a$10$h5sdBvuql9u983B6YuULve0K4Nzns45Qy28tDgygW7k4GWl0D1Zdq', NULL, CURDATE());
+
+INSERT IGNORE INTO clients (id, dni, address, region) VALUES
+  ('client-marco-t', NULL, NULL, 'Lima'),
+  ('client-karina-p', NULL, NULL, 'Lima'),
+  ('client-jhon-a', NULL, NULL, 'Lima'),
+  ('client-carlos-b', NULL, NULL, 'Lima'),
+  ('client-milagros-h', NULL, NULL, 'Lima');
+
+INSERT IGNORE INTO reviews (client_id, target_id, rating, comment, review_date) VALUES
+  ('client-marco-t', 'laptop-lenovo-ideapad', 5, 'Llegó sellada y con boleta. Va bien para trabajo de oficina.', '2026-07-14'),
+  ('client-karina-p', 'laptop-lenovo-ideapad', 4, 'Buena laptop, aunque con 8 GB se queda corta si abres mucho Chrome.', '2026-06-30'),
+  ('client-jhon-a', 'laptop-lenovo-ideapad', 5, 'El proveedor respondió rápido las dudas antes de comprar.', '2026-06-11'),
+  ('client-carlos-b', 'techperu', 5, 'Tres compras y ningún problema. Respetan la garantía.', '2026-08-20'),
+  ('client-milagros-h', 'techperu', 4, 'Precios competitivos, la tienda es pequeña pero atienden bien.', '2026-06-15');

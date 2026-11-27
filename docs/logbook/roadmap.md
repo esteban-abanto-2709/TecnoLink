@@ -53,7 +53,7 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 | 4 | `suppliers` (Esperanza) | Proveedores: perfil, su oferta y el nombre del proveedor en la búsqueda | RM-021 | Hecho |
 | 5 | `suppliers` (Esperanza) | Publicaciones del proveedor y verificación por el admin | RM-026 + RM-027 (proveedores) | Hecho |
 | 6 | `loyalty` (Esperanza) | Puntos y beneficios. Antes que reseñas y compras, porque ambas suman puntos | RM-025 | Hecho |
-| 7 | `reviews` (Esperanza) | Reseñas (+50 puntos) | RM-022 | En progreso |
+| 7 | `reviews` (Esperanza) | Reseñas (+50 puntos) | RM-022 | Hecho |
 | 7.1 | `suppliers` (Esperanza) | Reputación del proveedor calculada de sus reseñas | RM-038 | Pendiente |
 | 7.2 | `suppliers`, `loyalty` (Esperanza) | Calidad al nivel de `quotes`: Swagger, tests, usuario validado y sin código muerto | RM-039 | Pendiente |
 | 8 | `quotes` (Esteban) | Cotizaciones y comparador | RM-023 | Hecho |
@@ -66,22 +66,6 @@ Fuera de este plan: RM-029 (MySQL, APF3; en progreso) y RM-030 (Spring Security,
 Usuario de cada petición (decidido en el plan 6): va en la ruta, `/api/v1/users/{userId}/...`, leído con
 `@PathVariable`. Los datos de ejemplo (movimientos, compras) son del usuario `demo-client`. Hasta RM-028 cualquier
 `userId` es válido (uno desconocido tiene 0 puntos y nada registrado).
-
-## [RM-022] Reseñas y valoraciones
-- **Objetivo:** reemplazar `reviewsFor`, `ratingFor` y el store `lib/reviews.ts` (`ReviewList`, `Rating`,
-  `ReviewDialog`, `SupplierReviewDialog`). `targetId` puede ser un producto, un servicio o un proveedor.
-
-  | Método | Ruta | Body / Respuesta |
-  |---|---|---|
-  | GET | `/api/v1/reviews?targetId={id}` | `{ reviews: Review[], average: number \| null }`, con el promedio redondeado a 1 decimal |
-  | POST | `/api/v1/reviews` | `{ targetId, rating, comment }` → `201 Review`. El autor es el usuario actual |
-
-  Reglas: el autor va como `clientId` en el body y debe ser un cliente (`400` si no). El destino debe existir
-  (`400` si no). Una reseña por cliente y por destino, con restricción única en la base (`409` si repite). Cada
-  reseña trae `author`, el nombre del cliente, sacado de `AuthService`. Publicar una reseña suma **50 puntos**
-  (`REVIEW_POINTS`, ver RM-025) con la descripción `Reseña de {nombre del destino}`.
-- **Hecho cuando:** una reseña creada aparece en el GET de su destino, el promedio cambia y no se puede reseñar dos veces lo mismo.
-- **Fecha:** 2026-10-02 · **Estado:** En progreso (2026-11-27)
 
 ## [RM-038] Reputación del proveedor calculada de sus reseñas
 - **Objetivo:** que `Supplier.reputation` deje de ser un número guardado y sea el promedio de las reseñas del

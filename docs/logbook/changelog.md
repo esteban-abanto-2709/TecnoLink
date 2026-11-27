@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-022] Reseñas y valoraciones (2026-11-27 15:48)
+Módulo `reviews` con `ReviewService`: `GET /reviews?targetId=` con promedio a 1 decimal y `POST /reviews`, que valida
+autor cliente y destino, rechaza repetidas con `409` y suma 50 puntos. Seed con 5 reseñas del mock.
+
 ## [TD-015] Consultar puntos da 500 para cualquier usuario (2026-11-27 15:33)
 `LoyaltyService.getSummary` copia la lista del repositorio antes de ordenarla; `GET /users/{userId}/points` vuelve a
 responder, con un test que usa una lista inmutable.
