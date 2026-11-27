@@ -127,7 +127,6 @@ movimientos: `EARN` suma y `REDEEM` resta.
 erDiagram
     users ||--o| suppliers : "es"
     clients ||--o{ reviews : "escribe"
-    clients ||--|| loyalty_accounts : "posee"
     users ||--o{ points_movements : "registra"
     benefits |o--o{ points_movements : "se canjea en"
 
@@ -157,12 +156,6 @@ erDiagram
         varchar comment
         date review_date
     }
-    loyalty_accounts {
-        bigint id PK
-        varchar user_id FK "único"
-        int accumulated_points
-        varchar level "BRONZE, SILVER, GOLD"
-    }
     points_movements {
         varchar id PK
         varchar user_id FK
@@ -184,7 +177,6 @@ erDiagram
 |---|---|---|---|
 | `Supplier` | Hereda de `User` | `users` + `suppliers` | `SupplierRepositoryAdapter` |
 | `Review` | Aggregate | `reviews` | `ReviewRepositoryAdapter` |
-| `LoyaltyAccount` | Aggregate | `loyalty_accounts` | `LoyaltyAccountRepositoryAdapter` |
 | `PointsMovement` | Aggregate | `points_movements` | `PointsMovementRepositoryAdapter` |
 | `Benefit` | Aggregate | `benefits` | `BenefitRepositoryAdapter` |
 

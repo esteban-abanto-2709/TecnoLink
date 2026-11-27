@@ -55,7 +55,7 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 | 6 | `loyalty` (Esperanza) | Puntos y beneficios. Antes que reseñas y compras, porque ambas suman puntos | RM-025 | Hecho |
 | 7 | `reviews` (Esperanza) | Reseñas (+50 puntos) | RM-022 | Hecho |
 | 7.1 | `suppliers` (Esperanza) | Reputación del proveedor tomada de sus reseñas (se borra la guardada) | RM-038 | Hecho |
-| 7.2 | `suppliers`, `loyalty` (Esperanza) | Calidad al nivel de `quotes`: Swagger, tests, usuario validado y sin código muerto | RM-039 | Pendiente |
+| 7.2 | `suppliers`, `loyalty` (Esperanza) | Calidad al nivel de `quotes`: Swagger, tests, usuario validado y sin código muerto | RM-039 | En progreso |
 | 8 | `quotes` (Esteban) | Cotizaciones y comparador | RM-023 | Hecho |
 | 9 | `orders` (Leyla) | Compra simulada (+ puntos) | RM-024 | Parcial: dominio y JPA; faltan servicio y endpoints |
 | 10 | `iam` (Benjamin) | Registro e inicio de sesión | RM-028 | Hecho |
@@ -74,7 +74,7 @@ Usuario de cada petición (decidido en el plan 6): va en la ruta, `/api/v1/users
   módulos de Esperanza en `responsabilidades.md` (`CuentaFidelizacion` → `PointsSummary`).
 - **Prerequisito:** RM-038, para que la tabla incluya lo final.
 - **Hecho cuando:** Swagger documenta todos sus endpoints, un `userId` desconocido da `404` en puntos y no queda código sin uso.
-- **Fecha:** 2026-11-27 · **Estado:** Abierto
+- **Fecha:** 2026-11-27 · **Estado:** En progreso (2026-11-27)
 
 ## [RM-024] Pedidos: compra simulada
 - **Objetivo:** reemplazar `placeOrder` y `useOrders` de `lib/orders.ts` (`/checkout`, `/orders`).
@@ -96,8 +96,7 @@ Usuario de cada petición (decidido en el plan 6): va en la ruta, `/api/v1/users
   de creación y carga inicial en `/scripts`, como pide la rúbrica.
 - **Avance:** todos los módulos ya persisten con JPA en MySQL (las tablas las crea Hibernate con `ddl-auto=update`).
   MySQL se levanta con Docker Compose desde `apps/docker` y los datos de prueba están en `scripts/seed.sql`.
-  Faltan: el script de creación de las tablas en `/scripts` y borrar los repositorios en memoria que quedaron sin
-  uso (TD-009).
+  Falta el script de creación de las tablas en `/scripts`.
 - **Hecho cuando:** con MySQL levantado y los scripts aplicados, todos los endpoints de RM-020 a RM-028 responden igual que en memoria y los datos sobreviven a un reinicio.
 - **Fecha:** 2026-10-02 · **Estado:** En progreso
 
