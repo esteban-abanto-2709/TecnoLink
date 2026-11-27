@@ -29,7 +29,7 @@ public class LoyaltyService {
     }
 
     public PointsSummary getSummary(String userId) {
-        List<PointsMovement> movements = movementRepository.findByUserId(userId);
+        List<PointsMovement> movements = new ArrayList<>(movementRepository.findByUserId(userId));
         movements.sort(Comparator.comparing(PointsMovement::getDate).reversed());
 
         int balance = 0;

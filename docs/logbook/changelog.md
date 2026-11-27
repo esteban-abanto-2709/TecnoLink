@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-015] Consultar puntos da 500 para cualquier usuario (2026-11-27 15:33)
+`LoyaltyService.getSummary` copia la lista del repositorio antes de ordenarla; `GET /users/{userId}/points` vuelve a
+responder, con un test que usa una lista inmutable.
+
 ## [TD-014] `quotes` valida al cliente con el puerto de repositorio de `iam` (2026-11-27 15:31)
 `QuoteReferencesAdapter` le pregunta a `AuthService.isClient` en vez de usar `ClientRepository`; `iam` ya no tiene excepciones a la regla de servicios entre módulos.
 

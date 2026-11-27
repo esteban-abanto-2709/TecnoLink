@@ -14,16 +14,6 @@ changelog y se borra de aquí.
 
 ---
 
-## [TD-015] Consultar puntos da 500 para cualquier usuario
-- **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/loyalty/application/LoyaltyService.java:33`
-- **Riesgo:** 8/10
-- **Problema:** `getSummary` ordena con `sort` la lista que devuelve el repositorio, que es inmutable
-  (`toList()`), y lanza `UnsupportedOperationException`. `GET /api/v1/users/{userId}/points` responde 500 con
-  cualquier `userId`, incluso los del seed.
-- **Impacto futuro:** la pantalla `/points` (HU-13, HU-14) no puede conectarse a la API. Se corrige copiando la
-  lista (`new ArrayList<>(...)`) antes de ordenarla.
-- **Fecha:** 2026-11-27 · **Estado:** Abierto
-
 ## [TD-013] El handler global convierte cualquier excepción genérica de Java en respuesta de negocio
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/shared/interfaces/rest/RestExceptionHandler.java`
 - **Riesgo:** 3/10
