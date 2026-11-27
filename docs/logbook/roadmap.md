@@ -54,7 +54,7 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 | 5 | `suppliers` (Esperanza) | Publicaciones del proveedor y verificación por el admin | RM-026 + RM-027 (proveedores) | Hecho |
 | 6 | `loyalty` (Esperanza) | Puntos y beneficios. Antes que reseñas y compras, porque ambas suman puntos | RM-025 | Hecho |
 | 7 | `reviews` (Esperanza) | Reseñas (+50 puntos) | RM-022 | Hecho |
-| 7.1 | `suppliers` (Esperanza) | Reputación del proveedor calculada de sus reseñas | RM-038 | Pendiente |
+| 7.1 | `suppliers` (Esperanza) | Reputación del proveedor tomada de sus reseñas (se borra la guardada) | RM-038 | Hecho |
 | 7.2 | `suppliers`, `loyalty` (Esperanza) | Calidad al nivel de `quotes`: Swagger, tests, usuario validado y sin código muerto | RM-039 | Pendiente |
 | 8 | `quotes` (Esteban) | Cotizaciones y comparador | RM-023 | Hecho |
 | 9 | `orders` (Leyla) | Compra simulada (+ puntos) | RM-024 | Parcial: dominio y JPA; faltan servicio y endpoints |
@@ -66,13 +66,6 @@ Fuera de este plan: RM-029 (MySQL, APF3; en progreso) y RM-030 (Spring Security,
 Usuario de cada petición (decidido en el plan 6): va en la ruta, `/api/v1/users/{userId}/...`, leído con
 `@PathVariable`. Los datos de ejemplo (movimientos, compras) son del usuario `demo-client`. Hasta RM-028 cualquier
 `userId` es válido (uno desconocido tiene 0 puntos y nada registrado).
-
-## [RM-038] Reputación del proveedor calculada de sus reseñas
-- **Objetivo:** que `Supplier.reputation` deje de ser un número guardado y sea el promedio de las reseñas del
-  proveedor (`ReviewService`), igual que `ratingFor` en el front. Una sola fuente de verdad.
-- **Prerequisito:** RM-022.
-- **Hecho cuando:** reseñar un proveedor cambia su reputación en `GET /suppliers/{id}`, y la columna `reputation` ya no existe.
-- **Fecha:** 2026-11-27 · **Estado:** Abierto
 
 ## [RM-039] Calidad de `suppliers` y `loyalty`
 - **Objetivo:** dejar ambos módulos al nivel de `quotes` e `iam`: interfaces de Swagger, tests de dominio y servicio,

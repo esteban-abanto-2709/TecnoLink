@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-038] Reputación del proveedor calculada de sus reseñas (2026-11-27 15:56)
+Se borra `reputation` del proveedor (dominio, tabla y seed): su valoración es el promedio de
+`GET /reviews?targetId={supplierId}`, la misma fuente que usa el front. Calcularla en `SupplierService` era circular.
+
 ## [RM-022] Reseñas y valoraciones (2026-11-27 15:48)
 Módulo `reviews` con `ReviewService`: `GET /reviews?targetId=` con promedio a 1 decimal y `POST /reviews`, que valida
 autor cliente y destino, rechaza repetidas con `409` y suma 50 puntos. Seed con 5 reseñas del mock.

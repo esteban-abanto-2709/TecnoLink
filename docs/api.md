@@ -46,6 +46,8 @@ nuevo agrega sus diferencias aquí. Al final están los contratos entre módulos
 | `GET /api/v1/suppliers/{id}/services` | `servicesBySupplier(id)` | Igual que el anterior |
 | — | `isMockSupplier(id)` | Deja de tener sentido: con la API todos los proveedores tienen perfil público, también los registrados |
 
+El proveedor no trae `reputation`: su valoración es el `average` de `GET /api/v1/reviews?targetId={supplierId}`, igual que `ratingFor(supplierId)` en el front.
+
 ## Publicaciones del proveedor (RM-026)
 
 | Endpoint | Reemplaza en el front | Diferencias |

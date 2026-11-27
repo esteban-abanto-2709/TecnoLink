@@ -10,8 +10,8 @@ INSERT IGNORE INTO clients (id, dni, address, region) VALUES
 
 INSERT IGNORE INTO administrators (id, position) VALUES ('demo-admin', 'Moderador');
 
-INSERT IGNORE INTO suppliers (id, name, ruc, status, reputation, description, district, region, since_year) VALUES
-  ('techperu', 'TechPeru SAC', '20123456789', 'VERIFIED', 4.5, 'Distribuidor de laptops', 'Miraflores', 'Lima', 2015);
+INSERT IGNORE INTO suppliers (id, name, ruc, status, description, district, region, since_year) VALUES
+  ('techperu', 'TechPeru SAC', '20123456789', 'VERIFIED', 'Distribuidor de laptops', 'Miraflores', 'Lima', 2015);
 
 INSERT IGNORE INTO categories (id, active, description, kind, name) VALUES
   ('laptops', b'1', 'Laptops y notebooks', 'PRODUCT', 'Laptops');

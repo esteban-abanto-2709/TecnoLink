@@ -145,7 +145,6 @@ erDiagram
         varchar district
         varchar description
         int since_year
-        double reputation
         varchar status "VERIFIED, PENDING, SUSPENDED"
         varchar review_note
         date reviewed_on

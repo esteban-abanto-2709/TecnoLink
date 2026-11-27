@@ -12,7 +12,7 @@ public final class SupplierPersistenceMapper {
         return new SupplierJpaEntity(supplier.getId(), supplier.getFirstName(), supplier.getLastName(),
                 supplier.getEmail(), supplier.getPassword(), supplier.getPhone(), supplier.getRegisteredOn(),
                 supplier.isActive(), supplier.getRuc(), supplier.getName(), supplier.getRegion(),
-                supplier.getDistrict(), supplier.getDescription(), supplier.getSince(), supplier.getReputation(),
+                supplier.getDistrict(), supplier.getDescription(), supplier.getSince(),
                 supplier.getStatus(), supplier.getReviewNote(), supplier.getReviewedOn());
     }
 
@@ -20,7 +20,7 @@ public final class SupplierPersistenceMapper {
         return new Supplier(entity.getId(), entity.getFirstName(), entity.getLastName(), entity.getEmail(),
                 entity.getPassword(), entity.getPhone(), entity.getRegisteredOn(), entity.isActive(),
                 entity.getRuc(), entity.getName(), entity.getRegion(), entity.getDistrict(),
-                entity.getDescription(), entity.getSince(), entity.getReputation(), entity.getStatus(),
+                entity.getDescription(), entity.getSince(), entity.getStatus(),
                 entity.getReviewNote(), entity.getReviewedOn());
     }
 }

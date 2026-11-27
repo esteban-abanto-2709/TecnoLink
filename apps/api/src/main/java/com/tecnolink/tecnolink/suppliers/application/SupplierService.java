@@ -43,7 +43,7 @@ public class SupplierService {
                                      String phone, String businessName, String ruc, String district,
                                      String description) {
         return supplierRepository.save(new Supplier(id, firstName, lastName, email, password, phone, LocalDate.now(),
-                true, ruc, businessName, "Lima", district, description, Year.now().getValue(), 0,
+                true, ruc, businessName, "Lima", district, description, Year.now().getValue(),
                 SupplierStatus.PENDING, null, null));
     }
 

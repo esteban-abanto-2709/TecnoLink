@@ -30,9 +30,6 @@ public class SupplierJpaEntity extends UserJpaEntity {
     @Column(name = "since_year")
     private int since;
 
-    @Column(nullable = false)
-    private double reputation;
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private SupplierStatus status;
@@ -48,7 +45,7 @@ public class SupplierJpaEntity extends UserJpaEntity {
 
     public SupplierJpaEntity(String id, String firstName, String lastName, String email, String password,
                              String phone, LocalDate registeredOn, boolean active, String ruc, String name,
-                             String region, String district, String description, int since, double reputation,
+                             String region, String district, String description, int since,
                              SupplierStatus status, String reviewNote, LocalDate reviewedOn) {
         super(id, firstName, lastName, email, password, phone, registeredOn, active);
         this.ruc = ruc;
@@ -57,7 +54,6 @@ public class SupplierJpaEntity extends UserJpaEntity {
         this.district = district;
         this.description = description;
         this.since = since;
-        this.reputation = reputation;
         this.status = status;
         this.reviewNote = reviewNote;
         this.reviewedOn = reviewedOn;
@@ -85,10 +81,6 @@ public class SupplierJpaEntity extends UserJpaEntity {
 
     public int getSince() {
         return since;
-    }
-
-    public double getReputation() {
-        return reputation;
     }
 
     public SupplierStatus getStatus() {
