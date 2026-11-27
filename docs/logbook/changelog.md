@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-008] Catálogo con rutas y especificaciones duplicadas (2026-11-27 16:54)
+Las especificaciones viven solo en el producto del catálogo (las carga el proveedor y las lee el comparador). Se
+borraron el alta directa, `/tech-services`, `/products/search|filter|compare` y la tabla `specifications`.
+
 ## [RM-024] Pedidos: compra simulada (2026-11-27 16:36)
 `POST` y `GET /api/v1/users/{userId}/orders`: el servidor pone nombre y precio del catálogo, el pedido suma
 `floor(total / 10)` puntos y su código es `TL-AAAA-####`. Sin carrito ni estado en la API; seed con 2 pedidos.

@@ -45,34 +45,4 @@ public class ProductRepositoryAdapter implements ProductRepository {
                 .map(ProductPersistenceMapper::toDomain)
                 .toList();
     }
-
-    @Override
-    public List<Product> search(String keyword) {
-        return productJpaRepository
-                .findByNameContainingIgnoreCase(keyword)
-                .stream()
-                .map(ProductPersistenceMapper::toDomain)
-                .toList();
-    }
-
-    @Override
-    public List<Product> findByCategoryId(String categoryId) {
-        return productJpaRepository
-                .findByCategoryId(categoryId)
-                .stream()
-                .map(ProductPersistenceMapper::toDomain)
-                .toList();
-    }
-
-    @Override
-    public List<Product> findByPriceBetween(
-            double minPrice,
-            double maxPrice
-    ) {
-        return productJpaRepository
-                .findByPriceBetween(minPrice, maxPrice)
-                .stream()
-                .map(ProductPersistenceMapper::toDomain)
-                .toList();
-    }
 }

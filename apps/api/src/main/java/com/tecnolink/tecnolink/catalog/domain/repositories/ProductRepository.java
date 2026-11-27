@@ -12,10 +12,4 @@ public interface ProductRepository {
     Optional<Product> findById(String id);
 
     Product save(Product product);
-
-    List<Product> search(String keyword);
-
-    List<Product> findByCategoryId(String categoryId);
-
-    List<Product> findByPriceBetween(double minPrice, double maxPrice);
 }

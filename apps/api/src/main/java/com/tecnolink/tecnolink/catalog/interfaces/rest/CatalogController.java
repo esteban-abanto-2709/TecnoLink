@@ -2,7 +2,6 @@ package com.tecnolink.tecnolink.catalog.interfaces.rest;
 
 import com.tecnolink.tecnolink.catalog.application.CatalogService;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Category;
-import com.tecnolink.tecnolink.catalog.domain.model.aggregates.TechService;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.CategoryKind;
 import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.CatalogItem;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
@@ -11,7 +10,6 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -46,18 +44,6 @@ public class CatalogController {
     )
     public List<Category> categories() {
         return catalogService.getCategories();
-    }
-
-    @GetMapping("/services/{id}")
-    @Operation(
-            summary = "Consultar servicio",
-            description = "Obtiene el detalle de un servicio tecnológico mediante su identificador."
-    )
-    public TechService service(
-            @Parameter(description = "Identificador del servicio")
-            @PathVariable String id
-    ) {
-        return catalogService.getService(id);
     }
 
     @GetMapping("/catalog")

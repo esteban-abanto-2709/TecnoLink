@@ -23,11 +23,8 @@ nuevo agrega sus diferencias aquí. Al final están los contratos entre módulos
 |---|---|---|
 | `GET /api/v1/categories` | `categories`, `getCategory(id)` | Solo las activas. No hay endpoint por id: el front busca en la lista. Cada categoría trae además `active`. Ojo: los productos de una categoría desactivada siguen existiendo, así que en su detalle `getCategory` no la encuentra; el front debe tolerarlo (por ejemplo, no mostrar la categoría) |
 | `GET /api/v1/products/{id}` | `getProduct(id)` | Ahora lo atiende `ProductController` (Carlos) y devuelve `ProductDto`. Un id inexistente da 404. El front hoy recibe `undefined` |
-| `GET /api/v1/services/{id}` | `getService(id)` | Igual que el anterior. Duplicado con `GET /api/v1/tech-services/{id}` (TD-008) |
-| `GET /api/v1/products` · `GET /api/v1/tech-services` · `GET /api/v1/tech-services/{id}` | — | De `ProductController` y `TechServiceController` (Carlos): listan todo o leen por id |
-| `GET /api/v1/products/search?keyword=` · `GET /api/v1/products/filter?categoryId=&minPrice=&maxPrice=` | — | Búsqueda y filtro solo de productos. Para el buscador del front sigue sirviendo `GET /catalog`, que también trae servicios |
-| `GET /api/v1/products/compare?ids=a,b` | — | Devuelve los productos pedidos. El cuadro comparativo del front sale de `/comparisons/{id}/table` (RM-023) |
-| `POST /api/v1/products` · `PUT /api/v1/products/{id}` · `POST /api/v1/tech-services` · `PUT /api/v1/tech-services/{id}` | — | Alta y edición directa con `supplierId` en el body. Duplica las rutas de publicaciones del proveedor (TD-008): el front usa las de `/suppliers/{id}/...` |
+| `GET /api/v1/services/{id}` | `getService(id)` | Lo atiende `TechServiceController` (Carlos) y devuelve `TechServiceDto`. Un id inexistente da 404. El front hoy recibe `undefined` |
+| `GET /api/v1/products` · `GET /api/v1/services` | — | De `ProductController` y `TechServiceController` (Carlos): listan todo |
 | ~~`GET /api/v1/products?ids=a,b`~~ | `getProduct` en bucle dentro de `/compare` | **Eliminado**: chocaba con `GET /api/v1/products` de `ProductController`, que devuelve todos los productos. El comparador pasa al módulo `quotes` (RM-023) |
 | `GET /api/v1/catalog?query=&categoryId=&kind=&minPrice=&maxPrice=` | `searchCatalog(...)`, `catalogItems()` | Mismos nombres de parámetros. `kind` va en mayúsculas. En productos, `pricing` llega como `null` (no `undefined`): el `item.pricing ? ...` del front funciona igual. |
 | `GET /api/v1/admin/categories` | `useAdminCategories()` | Devuelve todas, con `active`. El front hoy fusiona el mock con su store local (`names`, `disabled`); con la API eso desaparece |

@@ -1,37 +1,27 @@
 package com.tecnolink.tecnolink.catalog.interfaces.rest;
 
 import com.tecnolink.tecnolink.catalog.application.dtos.TechServiceDto;
-import com.tecnolink.tecnolink.catalog.application.handlers.commands.TechServiceCommandHandler;
 import com.tecnolink.tecnolink.catalog.application.handlers.queries.TechServiceQueryHandler;
 import com.tecnolink.tecnolink.catalog.application.queries.GetTechServiceQuery;
 import com.tecnolink.tecnolink.catalog.application.queries.GetTechServicesQuery;
-import com.tecnolink.tecnolink.catalog.interfaces.rest.dto.CreateTechServiceRequest;
-import com.tecnolink.tecnolink.catalog.interfaces.rest.dto.UpdateTechServiceRequest;
-import com.tecnolink.tecnolink.catalog.interfaces.rest.mappers.TechServiceRestMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/tech-services")
+@RequestMapping("/api/v1/services")
 @Tag(
         name = "Tech Services",
         description = "Operaciones de gestión y consulta de servicios tecnológicos"
 )
 public class TechServiceController {
 
-    private final TechServiceCommandHandler techServiceCommandHandler;
     private final TechServiceQueryHandler techServiceQueryHandler;
 
-    public TechServiceController(
-            TechServiceCommandHandler techServiceCommandHandler,
-            TechServiceQueryHandler techServiceQueryHandler
-    ) {
-        this.techServiceCommandHandler = techServiceCommandHandler;
+    public TechServiceController(TechServiceQueryHandler techServiceQueryHandler) {
         this.techServiceQueryHandler = techServiceQueryHandler;
     }
 
@@ -57,35 +47,6 @@ public class TechServiceController {
     ) {
         return techServiceQueryHandler.handle(
                 new GetTechServiceQuery(id)
-        );
-    }
-
-    @PostMapping
-    @Operation(
-            summary = "Registrar servicio tecnológico",
-            description = "Registra un nuevo servicio tecnológico en el catálogo."
-    )
-    public TechServiceDto createTechService(
-            @Valid @RequestBody CreateTechServiceRequest request
-    ) {
-        return techServiceCommandHandler.handle(
-                TechServiceRestMapper.toCommand(request)
-        );
-    }
-
-    @PutMapping("/{id}")
-    @Operation(
-            summary = "Actualizar servicio tecnológico",
-            description = "Actualiza la información de un servicio tecnológico existente."
-    )
-    public TechServiceDto updateTechService(
-            @Parameter(description = "Identificador del servicio tecnológico")
-            @PathVariable String id,
-
-            @Valid @RequestBody UpdateTechServiceRequest request
-    ) {
-        return techServiceCommandHandler.handle(
-                TechServiceRestMapper.toCommand(id, request)
         );
     }
 }

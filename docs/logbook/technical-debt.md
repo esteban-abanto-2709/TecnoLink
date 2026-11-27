@@ -60,18 +60,6 @@ changelog y se borra de aquí.
   apagada. Antes de testear: `docker compose up -d` en `apps/docker`.
 - **Fecha:** 2026-11-07 · **Estado:** Abierto
 
-## [TD-008] Catálogo con rutas y especificaciones duplicadas
-- **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/catalog/interfaces/rest/`,
-  `catalog/infrastructure/persistence/jpa/entities/ProductJpaEntity.java`, `quotes/domain/aggregates/Specification.java`
-- **Riesgo:** 5/10
-- **Problema:** hay dos caminos para lo mismo. Un servicio se lee en `GET /services/{id}` (`CatalogController`) y en
-  `GET /tech-services/{id}` (`TechServiceController`); un producto se crea en `POST /products` y en
-  `POST /suppliers/{id}/products`; y las especificaciones viven en `product_specifications` (catálogo) y en la
-  tabla `specifications` (`quotes`).
-- **Impacto futuro:** al conectar el front no queda claro qué ruta usar, y una especificación cargada por un camino
-  no aparece en el otro (el cuadro comparativo solo lee `specifications`). Hay que elegir una de cada par.
-- **Fecha:** 2026-11-07 · **Estado:** En progreso
-
 ## [TD-006] Estructura del repo distinta a la que pide la rúbrica
 - **Ubicación:** `apps/api/`, `apps/web/`, `apps/api/src/main/java/com/tecnolink/tecnolink/`
 - **Riesgo:** 4/10
