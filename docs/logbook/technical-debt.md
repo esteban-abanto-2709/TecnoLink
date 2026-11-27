@@ -23,16 +23,6 @@ changelog y se borra de aquí.
   descuente y rechace la compra cuando no alcance.
 - **Fecha:** 2026-11-27 · **Estado:** Abierto
 
-## [TD-016] El seed no sigue el catálogo del mock del front
-- **Ubicación:** `scripts/seed.sql`
-- **Riesgo:** 5/10
-- **Problema:** el seed tiene 2 productos y 1 proveedor con slugs propios (`laptop-lenovo-ideapad`) en vez de los 20
-  ítems y 5 proveedores de `apps/web/src/data/catalog.ts` (`lenovo-ideapad-3`). Las reseñas del seed se limitaron a
-  esos destinos.
-- **Impacto futuro:** al conectar el front (plan 11), sus ids no existen en la API y las fichas, reseñas y cotizaciones
-  dan 404 o vacío. Hay que cargar el catálogo completo del mock antes del plan 11.
-- **Fecha:** 2026-11-27 · **Estado:** Abierto
-
 ## [TD-013] El handler global convierte cualquier excepción genérica de Java en respuesta de negocio
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/shared/interfaces/rest/RestExceptionHandler.java`
 - **Riesgo:** 3/10

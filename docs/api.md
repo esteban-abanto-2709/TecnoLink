@@ -108,7 +108,8 @@ Contrato definido por el backend (recurso por agregado y filtros con `?param=`).
 `Session` = `{ userId, name, email, role, supplierId }`. El front agrega `userId` a su tipo `Session` y lo usa en las
 rutas `/users/{userId}/...` en vez de `demo-client`. Para un proveedor `supplierId` = `userId` y `name` es la razón
 social; para cliente y administrador `supplierId` es `null`. Usuarios del seed (contraseña `demo1234`):
-`cliente@tecnolink.pe`, `ventas@techperu.pe`, `admin@tecnolink.pe`.
+`cliente@tecnolink.pe` (cliente), `admin@tecnolink.pe` (administrador) y `ventas@techperu.pe` (proveedor demo del
+front; los otros 4 proveedores siguen el patrón `ventas@<id>.pe`).
 
 ## Reseñas (RM-022)
 

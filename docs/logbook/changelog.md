@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-016] El seed no sigue el catálogo del mock del front (2026-11-27 16:59)
+`seed.sql` carga todo `catalog.ts` con sus ids: categorías, proveedores con su usuario, productos con
+especificaciones, servicios, reseñas, cotizaciones, pedidos, beneficios y puntos de `demo-client`.
+
 ## [TD-008] Catálogo con rutas y especificaciones duplicadas (2026-11-27 16:54)
 Las especificaciones viven solo en el producto del catálogo (las carga el proveedor y las lee el comparador). Se
 borraron el alta directa, `/tech-services`, `/products/search|filter|compare` y la tabla `specifications`.
