@@ -55,7 +55,7 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 | 6 | `loyalty` (Esperanza) | Puntos y beneficios. Antes que reseñas y compras, porque ambas suman puntos | RM-025 | Hecho |
 | 7 | `reviews` (Esperanza) | Reseñas (+50 puntos) | RM-022 | Hecho |
 | 7.1 | `suppliers` (Esperanza) | Reputación del proveedor tomada de sus reseñas (se borra la guardada) | RM-038 | Hecho |
-| 7.2 | `suppliers`, `loyalty` (Esperanza) | Calidad al nivel de `quotes`: Swagger, tests, usuario validado y sin código muerto | RM-039 | En progreso |
+| 7.2 | `suppliers`, `loyalty` (Esperanza) | Calidad al nivel de `quotes`: Swagger, tests, usuario validado y sin código muerto | RM-039 | Hecho |
 | 8 | `quotes` (Esteban) | Cotizaciones y comparador | RM-023 | Hecho |
 | 9 | `orders` (Leyla) | Compra simulada (+ puntos) | RM-024 | Parcial: dominio y JPA; faltan servicio y endpoints |
 | 10 | `iam` (Benjamin) | Registro e inicio de sesión | RM-028 | Hecho |
@@ -66,15 +66,6 @@ Fuera de este plan: RM-029 (MySQL, APF3; en progreso) y RM-030 (Spring Security,
 Usuario de cada petición (decidido en el plan 6): va en la ruta, `/api/v1/users/{userId}/...`, leído con
 `@PathVariable`. Los datos de ejemplo (movimientos, compras) son del usuario `demo-client`. Un `userId` que no es de
 un cliente da `404`.
-
-## [RM-039] Calidad de `suppliers` y `loyalty`
-- **Objetivo:** dejar ambos módulos al nivel de `quotes` e `iam`: interfaces de Swagger, tests de dominio y servicio,
-  `loyalty` valida al usuario con `AuthService` (hoy acepta cualquier `userId`), se borran `LoyaltyAccount`,
-  `LoyaltyLevel` y los repositorios en memoria (TD-009), y queda la tabla de "qué hace cada clase" de los tres
-  módulos de Esperanza en `responsabilidades.md` (`CuentaFidelizacion` → `PointsSummary`).
-- **Prerequisito:** RM-038, para que la tabla incluya lo final.
-- **Hecho cuando:** Swagger documenta todos sus endpoints, un `userId` desconocido da `404` en puntos y no queda código sin uso.
-- **Fecha:** 2026-11-27 · **Estado:** En progreso (2026-11-27)
 
 ## [RM-024] Pedidos: compra simulada
 - **Objetivo:** reemplazar `placeOrder` y `useOrders` de `lib/orders.ts` (`/checkout`, `/orders`).

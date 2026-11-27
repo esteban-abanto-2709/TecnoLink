@@ -3,6 +3,7 @@ package com.tecnolink.tecnolink.suppliers.interfaces.rest;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Product;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.TechService;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
+import com.tecnolink.tecnolink.suppliers.interfaces.rest.documentation.SupplierListingApi;
 import com.tecnolink.tecnolink.suppliers.interfaces.rest.dto.PublishProductRequest;
 import com.tecnolink.tecnolink.suppliers.interfaces.rest.dto.PublishServiceRequest;
 import com.tecnolink.tecnolink.suppliers.interfaces.rest.dto.UpdateProductRequest;
@@ -18,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/suppliers/{supplierId}")
-public class SupplierListingController {
+public class SupplierListingController implements SupplierListingApi {
 
     private final SupplierService supplierService;
 
@@ -26,6 +27,7 @@ public class SupplierListingController {
         this.supplierService = supplierService;
     }
 
+    @Override
     @PostMapping("/products")
     public ResponseEntity<Product> publishProduct(@PathVariable String supplierId,
                                                   @Valid @RequestBody PublishProductRequest request) {
@@ -34,6 +36,7 @@ public class SupplierListingController {
         return ResponseEntity.status(201).body(product);
     }
 
+    @Override
     @PutMapping("/products/{productId}")
     public Product editProduct(@PathVariable String supplierId, @PathVariable String productId,
                                @Valid @RequestBody UpdateProductRequest request) {
@@ -41,6 +44,7 @@ public class SupplierListingController {
                 request.price(), request.description());
     }
 
+    @Override
     @PostMapping("/services")
     public ResponseEntity<TechService> publishService(@PathVariable String supplierId,
                                                       @Valid @RequestBody PublishServiceRequest request) {
@@ -49,6 +53,7 @@ public class SupplierListingController {
         return ResponseEntity.status(201).body(service);
     }
 
+    @Override
     @PutMapping("/services/{serviceId}")
     public TechService editService(@PathVariable String supplierId, @PathVariable String serviceId,
                                    @Valid @RequestBody UpdateServiceRequest request) {

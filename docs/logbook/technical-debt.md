@@ -51,14 +51,6 @@ changelog y se borra de aquí.
   apagada. Antes de testear: `docker compose up -d` en `apps/docker`.
 - **Fecha:** 2026-11-07 · **Estado:** Abierto
 
-## [TD-009] Repositorios en memoria sin uso en `loyalty`
-- **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/loyalty/infrastructure/persistence/memory/`
-- **Riesgo:** 2/10
-- **Problema:** `InMemoryBenefitRepository` e `InMemoryPointsMovementRepository` quedaron del APF2. No son beans
-  ni los usa nadie: la persistencia real es la de `jpa/`.
-- **Impacto futuro:** confunden al leer el módulo o al exponerlo. Se borran al cerrar RM-029.
-- **Fecha:** 2026-11-07 · **Estado:** Abierto
-
 ## [TD-008] Catálogo con rutas y especificaciones duplicadas
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/catalog/interfaces/rest/`,
   `catalog/infrastructure/persistence/jpa/entities/ProductJpaEntity.java`, `quotes/domain/aggregates/Specification.java`

@@ -13,6 +13,14 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-039] Calidad de `suppliers` y `loyalty` (2026-11-27 16:19)
+Swagger en todos sus endpoints, tests de dominio y servicio, `loyalty` solo atiende a clientes (`404` si no) y sin
+código muerto. Tablas de clases de `suppliers`, `reviews` y `loyalty` en `responsabilidades.md` para la exposición.
+
+## [TD-009] Repositorios en memoria sin uso en `loyalty` (2026-11-27 16:19)
+Se borraron `InMemoryBenefitRepository` e `InMemoryPointsMovementRepository`, junto con `LoyaltyAccount` y
+`LoyaltyLevel`, que tampoco usaba nadie: el saldo se calcula de los movimientos.
+
 ## [RM-038] Reputación del proveedor calculada de sus reseñas (2026-11-27 15:56)
 Se borra `reputation` del proveedor (dominio, tabla y seed): su valoración es el promedio de
 `GET /reviews?targetId={supplierId}`, la misma fuente que usa el front. Calcularla en `SupplierService` era circular.

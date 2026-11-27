@@ -91,6 +91,59 @@ Qué hace cada clase del módulo `reviews`, por capa, para que Esperanza pueda e
 | `ReviewApi` | interfaces | Interfaz con la documentación Swagger de la consulta y la publicación de reseñas. |
 | `CreateReviewRequest` | interfaces | Datos de entrada de una reseña: cliente y destino obligatorios, rating de 1 a 5 y comentario de hasta 1000 caracteres. |
 
+## Clases de suppliers (para la exposición)
+
+Qué hace cada clase del módulo `suppliers`, por capa, para que Esperanza pueda explicarlo de punta a punta.
+
+| Clase | Capa | Qué hace |
+|---|---|---|
+| `Supplier` | domain | Proveedor: hereda de `User` (de `iam`) y añade RUC (11 dígitos), razón social, región, distrito, descripción, año de inicio y los datos de revisión (estado, nota y fecha); `verified` y `suspended` salen del estado. No guarda valoración (no hay `reputation`): sale de las reseñas. |
+| `SupplierStatus` | domain | Enum del estado de revisión: `VERIFIED`, `PENDING` y `SUSPENDED`. |
+| `SupplierRepository` | domain | Puerto para listar, buscar por id y guardar proveedores. |
+| `SupplierService` | application | Lista y consulta proveedores (`404` si no existe) y sus productos y servicios; publica y edita delegando en `CatalogService`, sin dejar publicar ni editar a un proveedor suspendido ni editar publicaciones de otro; aplica la revisión del administrador, y `registerSupplier`, que usa `iam`, crea el proveedor en `PENDING`. |
+| `SupplierJpaEntity` | infrastructure | Entidad de la tabla `suppliers`, que extiende `UserJpaEntity`, con RUC único. |
+| `SupplierJpaRepository` | infrastructure | Repositorio de Spring Data sobre `suppliers`. |
+| `SupplierPersistenceMapper` | infrastructure | Convierte entre `Supplier` y `SupplierJpaEntity` en ambos sentidos. |
+| `SupplierRepositoryAdapter` | infrastructure | Implementa `SupplierRepository` con JPA y el mapper de proveedores. |
+| `SupplierController` | interfaces | Expone `GET /api/v1/suppliers`, `/{id}`, `/{id}/products` y `/{id}/services` (`200`; `404` si el proveedor no existe). |
+| `SupplierListingController` | interfaces | Expone `POST` (`201`) y `PUT` (`200`) de `/api/v1/suppliers/{supplierId}/products` y `/services`; `400` si los datos no valen o el proveedor está suspendido, `404` si no existe el proveedor o la publicación, o es de otro. |
+| `AdminSupplierController` | interfaces | Expone `GET /api/v1/admin/suppliers` y `PATCH /api/v1/admin/suppliers/{id}/review` (`200`; `400` si los datos no valen; `404` si el proveedor no existe). |
+| `SupplierApi` | interfaces | Interfaz con la documentación Swagger de la consulta de proveedores y su oferta. |
+| `SupplierListingApi` | interfaces | Interfaz con la documentación Swagger de la publicación y edición. |
+| `AdminSupplierApi` | interfaces | Interfaz con la documentación Swagger de la revisión por el administrador. |
+| `PublishProductRequest` | interfaces | Datos para publicar un producto: nombre, marca, categoría, precio positivo y descripción de 20 a 1000 caracteres. |
+| `PublishServiceRequest` | interfaces | Datos para publicar un servicio: nombre, categoría, precio positivo, modalidad de precio, descripción de 20 a 1000 caracteres y cobertura. |
+| `UpdateProductRequest` | interfaces | Datos para editar un producto: los de publicación sin la categoría. |
+| `UpdateServiceRequest` | interfaces | Datos para editar un servicio: los de publicación sin la categoría. |
+| `ReviewSupplierRequest` | interfaces | Datos de la revisión: estado obligatorio y nota de hasta 300 caracteres. |
+
+## Clases de loyalty (para la exposición)
+
+Qué hace cada clase del módulo `loyalty`, por capa, para que Esperanza pueda explicarlo de punta a punta.
+
+| Clase | Capa | Qué hace |
+|---|---|---|
+| `Benefit` | domain | Beneficio canjeable: exige id, nombre y un costo en puntos mayor que cero. |
+| `PointsMovement` | domain | Movimiento de puntos de un cliente: exige id, cliente, fecha y puntos distintos de cero; `MovementType` sale del signo de los puntos. |
+| `MovementType` | domain | Enum del tipo de movimiento: `EARN` (suma) y `REDEEM` (canje). |
+| `PointsSummary` | domain | Saldo, movimientos y beneficios ya canjeados de un cliente; corresponde a `CuentaFidelizacion` del diagrama y no se guarda: se calcula de los movimientos. |
+| `BenefitRepository` | domain | Puerto para listar los beneficios y buscar uno por id. |
+| `PointsMovementRepository` | domain | Puerto para listar los movimientos de un cliente, guardarlos y generar el siguiente id. |
+| `LoyaltyService` | application | Lista beneficios y calcula el saldo sumando los movimientos, del más nuevo al más antiguo; solo los clientes tienen puntos (`404` si no); canjea si el saldo alcanza y una sola vez por beneficio; `awardPoints`, que usa `reviews`, suma puntos. |
+| `BenefitJpaEntity` | infrastructure | Entidad de la tabla `benefits`. |
+| `PointsMovementJpaEntity` | infrastructure | Entidad de la tabla `points_movements`, con FK al usuario y al beneficio canjeado. |
+| `BenefitJpaRepository` | infrastructure | Repositorio de Spring Data sobre `benefits`. |
+| `PointsMovementJpaRepository` | infrastructure | Repositorio de Spring Data sobre `points_movements`, con búsqueda por cliente. |
+| `BenefitPersistenceMapper` | infrastructure | Convierte entre `Benefit` y `BenefitJpaEntity` en ambos sentidos. |
+| `PointsMovementPersistenceMapper` | infrastructure | Convierte entre `PointsMovement` y `PointsMovementJpaEntity` en ambos sentidos. |
+| `BenefitRepositoryAdapter` | infrastructure | Implementa `BenefitRepository` con JPA y el mapper de beneficios. |
+| `PointsMovementRepositoryAdapter` | infrastructure | Implementa `PointsMovementRepository` con JPA; genera ids `pts-001` según cuántos movimientos hay. |
+| `BenefitController` | interfaces | Expone `GET /api/v1/benefits` (`200`). |
+| `PointsController` | interfaces | Expone `GET /api/v1/users/{userId}/points` (`200`) y `POST .../points/redemptions` (`201`; `400` si el saldo no alcanza, el beneficio ya se canjeó o el body no vale); `404` si el cliente o el beneficio no existe. |
+| `BenefitApi` | interfaces | Interfaz con la documentación Swagger de los beneficios. |
+| `PointsApi` | interfaces | Interfaz con la documentación Swagger de la consulta y el canje de puntos. |
+| `RedeemBenefitRequest` | interfaces | Datos de entrada del canje: el id del beneficio, obligatorio. |
+
 ## Exposición
 
 Cada integrante presenta su módulo con la misma estructura: qué problema resuelve, sus endpoints funcionando y
