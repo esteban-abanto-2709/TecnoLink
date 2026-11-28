@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-018] Las cotizaciones respondidas del seed ya vencieron (2026-11-28 12:08)
+Las fechas de cotizaciones del seed son relativas a `CURDATE()`: una respuesta queda vigente y otra vencida, y los
+conteos de los specs del proveedor se ajustaron.
+
 ## [RM-029] Persistencia en MySQL (APF3) (2026-11-28 12:30)
 Todos los módulos persisten con Spring Data JPA en MySQL. El esquema sale de `scripts/schema.sql`, que MySQL carga al
 crear el volumen junto con `seed.sql`, y la API lo valida con `ddl-auto=validate`.

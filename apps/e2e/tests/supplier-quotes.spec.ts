@@ -20,7 +20,7 @@ test("la bandeja muestra las solicitudes del seed", async ({ page }) => {
       has: page.getByRole("button", { name: "Responder" }),
     })
   ).toHaveCount(1);
-  await expect(articles.getByText("Vencida", { exact: true })).toHaveCount(2);
+  await expect(articles.getByText("Vencida", { exact: true })).toHaveCount(1);
 });
 
 test("el proveedor responde una cotización y el cliente la ve", async ({

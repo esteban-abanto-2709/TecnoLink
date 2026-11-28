@@ -14,7 +14,7 @@ test("el panel muestra el estado y los totales del seed", async ({ page }) => {
   const metrics = [
     { label: "Publicaciones activas", value: "4" },
     { label: "Cotizaciones por responder", value: "1" },
-    { label: "Cotizaciones respondidas", value: "0" },
+    { label: "Cotizaciones respondidas", value: "1" },
   ];
   for (const { label, value } of metrics) {
     await expect(

@@ -198,14 +198,14 @@ INSERT IGNORE INTO reviews (client_id, target_id, rating, comment, review_date) 
   ('client-sergio-n', 'digitalstore', 3, 'El equipo llegó bien, pero la comunicación fue lenta.', '2026-07-08');
 
 INSERT IGNORE INTO quote_requests (id, client_id, listing_id, request_date, quantity, requirement, status) VALUES
-  (1, 'demo-client', 'lenovo-ideapad-3', '2026-08-24', 5, 'Cinco equipos para el área administrativa, con factura.', 'ANSWERED'),
-  (2, 'demo-client', 'cableado-oficina', '2026-08-29', 1, 'Oficina de 120 m² en San Isidro, aproximadamente 14 puntos.', 'SENT'),
-  (3, 'demo-client', 'epson-l3250', '2026-08-30', 3, 'Tres impresoras para un estudio contable en Jesús María. Necesito factura y entrega esta semana.', 'SENT'),
-  (4, 'demo-client', 'epson-l3250', '2026-06-02', 2, 'Dos impresoras para sede secundaria.', 'ANSWERED');
+  (1, 'demo-client', 'lenovo-ideapad-3', CURDATE() - INTERVAL 6 DAY, 5, 'Cinco equipos para el área administrativa, con factura.', 'ANSWERED'),
+  (2, 'demo-client', 'cableado-oficina', CURDATE() - INTERVAL 1 DAY, 1, 'Oficina de 120 m² en San Isidro, aproximadamente 14 puntos.', 'SENT'),
+  (3, 'demo-client', 'epson-l3250', CURDATE(), 3, 'Tres impresoras para un estudio contable en Jesús María. Necesito factura y entrega esta semana.', 'SENT'),
+  (4, 'demo-client', 'epson-l3250', CURDATE() - INTERVAL 88 DAY, 2, 'Dos impresoras para sede secundaria.', 'ANSWERED');
 
 INSERT IGNORE INTO quotes (request_id, issue_date, validity_days, subtotal, igv, total, conditions, notes) VALUES
-  (1, '2026-08-24', 22, 7622.88, 1372.12, 8995, 'Entrega en 5 días hábiles. Garantía de 12 meses por equipo.', 'Incluye instalación de Office en los cinco equipos.'),
-  (4, '2026-06-02', 28, 1228.81, 221.19, 1450, 'Recojo en tienda. No incluye envío.', 'Precio sujeto a disponibilidad de stock.');
+  (1, CURDATE() - INTERVAL 6 DAY, 22, 7622.88, 1372.12, 8995, 'Entrega en 5 días hábiles. Garantía de 12 meses por equipo.', 'Incluye instalación de Office en los cinco equipos.'),
+  (4, CURDATE() - INTERVAL 88 DAY, 28, 1228.81, 221.19, 1450, 'Recojo en tienda. No incluye envío.', 'Precio sujeto a disponibilidad de stock.');
 
 INSERT IGNORE INTO orders (id, client_id, order_date, total, payment_method) VALUES
   (1, 'demo-client', '2026-08-18', 749, 'TRANSFER'),

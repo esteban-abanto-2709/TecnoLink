@@ -26,16 +26,6 @@ changelog y se borra de aquí.
   formularios con `required`, `min` o `minLength`.
 - **Fecha:** 2026-11-28 · **Estado:** Abierto
 
-## [TD-018] Las cotizaciones respondidas del seed ya vencieron
-- **Ubicación:** `scripts/seed.sql` (tablas `quote_requests` y `quotes`)
-- **Riesgo:** 3/10
-- **Problema:** las dos cotizaciones respondidas tienen fechas fijas de 2026 cuya vigencia ya pasó, y
-  `QuoteRequest.statusOn` las devuelve como `EXPIRED`. El proveedor demo muestra 0 cotizaciones respondidas y el
-  cliente no tiene ninguna respuesta vigente.
-- **Impacto futuro:** la demo de la sustentación no muestra una cotización respondida y vigente, y cada fecha fija del
-  seed envejece igual. Se corrige con fechas relativas (`CURDATE() - INTERVAL n DAY`); al hacerlo cambian los conteos
-  esperados en `apps/e2e/tests/supplier-panel.spec.ts` y `supplier-quotes.spec.ts`.
-- **Fecha:** 2026-11-28 · **Estado:** Abierto
 
 ## [TD-017] Comprar no descuenta el stock
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/orders/application/OrderService.java`
@@ -64,11 +54,12 @@ changelog y se borra de aquí.
 - **Impacto futuro:** solo ocurre si alguien escribe el id a mano; el front siempre manda los slugs tal cual.
 - **Fecha:** 2026-11-08 · **Estado:** Abierto
 
-## [TD-010] El único test de la API necesita MySQL levantado
+## [TD-010] El test de contexto de la API necesita MySQL levantado
 - **Ubicación:** `apps/api/src/test/java/com/tecnolink/tecnolink/TecnolinkApplicationTests.java`
 - **Riesgo:** 4/10
 - **Problema:** `contextLoads` arranca Spring completo y se conecta a `localhost:3306`. Sin el contenedor de
-  MySQL, `./mvnw test` falla con `Communications link failure` aunque el código esté bien.
+  MySQL, `./mvnw test` falla con `Communications link failure` aunque el código esté bien. Los tests unitarios de
+  dominio y servicios no lo necesitan, pero corren en el mismo `./mvnw test`.
 - **Impacto futuro:** "los tests pasan" depende de tener Docker corriendo; un error real se confunde con una base
   apagada. Antes de testear: `docker compose up -d` en `apps/docker`.
 - **Fecha:** 2026-11-07 · **Estado:** Abierto
