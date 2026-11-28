@@ -29,6 +29,7 @@ test("el proveedor publica un equipo con especificaciones", async ({
   await main.getByLabel("Marca").fill("Dell");
   await chooseCategory(page, "Laptops");
   await main.getByLabel("Precio (S/)").fill("2799");
+  await main.getByLabel("Stock (unidades)").fill("-1");
   await specs.getByLabel("Nombre").fill("Memoria RAM");
   await specs.getByLabel("Valor").fill("16");
   await specs.getByLabel("Unidad").fill("GB");
@@ -43,6 +44,12 @@ test("el proveedor publica un equipo con especificaciones", async ({
     .getByLabel("Descripción")
     .fill("Laptop de 15 pulgadas para trabajo de oficina y clases.");
   await main.getByRole("button", { name: "Publicar", exact: true }).click();
+  await expect(main.getByRole("alert")).toHaveText(
+    "El stock tiene que ser un número entero entre 0 y 9999."
+  );
+
+  await main.getByLabel("Stock (unidades)").fill("5");
+  await main.getByRole("button", { name: "Publicar", exact: true }).click();
   await expect(
     main.getByRole("heading", { name: "Publicación creada" })
   ).toBeVisible();
@@ -53,6 +60,7 @@ test("el proveedor publica un equipo con especificaciones", async ({
     page.getByRole("heading", { level: 1, name: "Laptop Dell Inspiron 15" })
   ).toBeVisible();
   await expect(main.getByText("Marca: Dell")).toBeVisible();
+  await expect(main.getByText("Quedan 5 unidades")).toBeVisible();
   await expect(
     main.getByText("Memoria RAM", { exact: true }).locator("+ dd")
   ).toHaveText("16 GB");
@@ -103,6 +111,7 @@ test("el proveedor edita el precio de una publicación", async ({ page }) => {
     .filter({ hasText: "Laptop HP Pavilion 14" })
     .getByRole("button", { name: "Editar" })
     .click();
+  await expect(main.getByLabel("Stock (unidades)")).toHaveValue("10");
   await main.getByLabel("Precio (S/)").fill("2299");
   await main.getByRole("button", { name: "Guardar cambios" }).click();
   await expect(

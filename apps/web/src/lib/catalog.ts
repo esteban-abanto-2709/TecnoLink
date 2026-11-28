@@ -132,6 +132,7 @@ export async function getProduct(id: string): Promise<Product | null> {
     categoryId: product.categoryId,
     supplierId: product.supplierId,
     price: product.price,
+    stock: product.stock,
     description: product.description,
     specs: Object.fromEntries(
       product.specs.map(({ name, value, unit }) => [

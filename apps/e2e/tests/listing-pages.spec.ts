@@ -10,6 +10,7 @@ test("la ficha de un equipo muestra sus datos", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "Laptop Lenovo IdeaPad 3 15" })
   ).toBeVisible();
   await expect(page.getByText("Marca: Lenovo")).toBeVisible();
+  await expect(page.getByText("Quedan 10 unidades")).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Especificaciones" })
   ).toBeVisible();

@@ -22,6 +22,9 @@ import { useClientId, useSession } from "@/lib/session";
 
 function errorMessage(error: unknown): string {
   const status = error instanceof ApiError ? error.status : null;
+  if (status === 409) {
+    return "Uno de los equipos no tiene stock suficiente. Revisa las cantidades del carrito.";
+  }
   if (status === 400) {
     return "Algún equipo o servicio de tu carrito ya no está disponible. Revisa el carrito e intenta de nuevo.";
   }

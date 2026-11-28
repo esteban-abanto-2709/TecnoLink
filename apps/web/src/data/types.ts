@@ -24,6 +24,7 @@ export type Product = {
   categoryId: string;
   supplierId: string;
   price: number;
+  stock: number;
   description: string;
   specs: Record<string, string>;
 };

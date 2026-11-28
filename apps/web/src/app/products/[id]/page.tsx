@@ -113,11 +113,25 @@ export default async function Page({ params }: PageProps<"/products/[id]">) {
             <p className="font-heading text-2xl font-semibold">
               {formatPrice(product.price)}
             </p>
+            <p
+              className={`text-sm ${
+                product.stock === 0
+                  ? "text-destructive"
+                  : "text-muted-foreground"
+              }`}
+            >
+              {product.stock === 0
+                ? "Agotado"
+                : product.stock === 1
+                  ? "Queda 1 unidad"
+                  : `Quedan ${product.stock} unidades`}
+            </p>
             <p className="text-sm text-muted-foreground">
               Precio referencial. La compra es simulada: no se cobra nada.
             </p>
             <div className="grid gap-2 pt-2">
               <AddToCartButton
+                disabled={product.stock === 0}
                 item={{
                   id: product.id,
                   kind: "product",

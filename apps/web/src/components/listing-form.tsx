@@ -135,6 +135,15 @@ export function ListingForm({
       return;
     }
 
+    const stock = Number(data.get("stock"));
+    if (
+      kind === "product" &&
+      (!Number.isInteger(stock) || stock < 0 || stock > 9999)
+    ) {
+      setError("El stock tiene que ser un número entero entre 0 y 9999.");
+      return;
+    }
+
     if (kind === "service" && coverage === "") {
       setError("Indica la zona de cobertura del servicio.");
       return;
@@ -168,6 +177,7 @@ export function ListingForm({
       name,
       brand,
       price,
+      stock,
       description,
       specs: filledSpecs,
     };
@@ -303,6 +313,21 @@ export function ListingForm({
           className="max-w-40"
         />
       </div>
+
+      {kind === "product" ? (
+        <div className="space-y-2">
+          <Label htmlFor="stock">Stock (unidades)</Label>
+          <Input
+            id="stock"
+            name="stock"
+            type="number"
+            step={1}
+            required
+            defaultValue={product?.stock}
+            className="max-w-40"
+          />
+        </div>
+      ) : null}
 
       {kind === "service" ? (
         <>

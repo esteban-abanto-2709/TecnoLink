@@ -10,12 +10,14 @@ type AddToCartButtonProps = {
   item: Omit<CartLine, "quantity">;
   label?: string;
   variant?: "default" | "secondary";
+  disabled?: boolean;
 };
 
 export function AddToCartButton({
   item,
   label = "Agregar al carrito",
   variant = "default",
+  disabled,
 }: AddToCartButtonProps) {
   const [added, setAdded] = useState(false);
 
@@ -26,9 +28,9 @@ export function AddToCartButton({
   }
 
   return (
-    <Button onClick={handleClick} variant={variant}>
+    <Button onClick={handleClick} variant={variant} disabled={disabled}>
       {added ? <Check /> : <ShoppingCart />}
-      {added ? "Agregado al carrito" : label}
+      {disabled ? "Agotado" : added ? "Agregado al carrito" : label}
     </Button>
   );
 }

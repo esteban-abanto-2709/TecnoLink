@@ -20,6 +20,7 @@ type ProductInput = {
   name: string;
   brand: string;
   price: number;
+  stock: number;
   description: string;
   specs: ListingSpec[];
 };
@@ -70,6 +71,7 @@ export async function getSupplierListings(
       categoryId: product.categoryId,
       supplierId: product.supplierId,
       price: product.price,
+      stock: product.stock,
       description: product.description,
       status: product.status,
       specs: product.specs.map(({ name, value, unit }) => ({
