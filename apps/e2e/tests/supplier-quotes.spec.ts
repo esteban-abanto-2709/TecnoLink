@@ -34,6 +34,12 @@ test("el proveedor responde una cotización y el cliente la ve", async ({
 
   await article.getByRole("button", { name: "Responder" }).click();
   const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Subtotal sin IGV (S/)").fill("0");
+  await dialog.getByRole("button", { name: "Enviar respuesta" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText(
+    "El subtotal tiene que ser mayor a cero."
+  );
+
   await dialog.getByLabel("Subtotal sin IGV (S/)").fill("2000");
   await dialog.getByLabel("Condiciones").fill("Corta");
   await dialog.getByRole("button", { name: "Enviar respuesta" }).click();

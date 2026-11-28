@@ -14,19 +14,6 @@ changelog y se borra de aquí.
 
 ---
 
-## [TD-019] La validación del navegador tapa los mensajes propios de algunos formularios
-- **Ubicación:** `apps/web/src/components/quote-answer-dialog.tsx:123` (y `:138`)
-- **Riesgo:** 2/10
-- **Problema:** los inputs de subtotal y vigencia tienen `min`, y el form no usa `noValidate`, así que el navegador
-  frena el envío antes de `handleSubmit`. Los mensajes "El subtotal tiene que ser mayor a cero." y "La vigencia tiene
-  que ser de al menos un día." nunca se ven: el usuario recibe el aviso nativo del navegador, que puede salir en otro
-  idioma y rompe la regla de mensajes propios en español.
-- **Impacto futuro:** código muerto que parece probado, y textos inconsistentes entre formularios. Se corrige con
-  `noValidate` en el form (o quitando `min`) para que valide el código; revisar el mismo patrón en los demás
-  formularios con `required`, `min` o `minLength`.
-- **Fecha:** 2026-11-28 · **Estado:** Abierto
-
-
 ## [TD-017] Comprar no descuenta el stock
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/orders/application/OrderService.java`
 - **Riesgo:** 3/10

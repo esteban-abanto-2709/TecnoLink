@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-019] La validación del navegador tapa los mensajes propios de algunos formularios (2026-11-28 12:13)
+El diálogo de respuesta ya no tiene `min` en subtotal y vigencia, así que muestra sus mensajes propios en español.
+Los `required` nativos de los formularios se mantienen para los campos vacíos.
+
 ## [TD-018] Las cotizaciones respondidas del seed ya vencieron (2026-11-28 12:08)
 Las fechas de cotizaciones del seed son relativas a `CURDATE()`: una respuesta queda vigente y otra vencida, y los
 conteos de los specs del proveedor se ajustaron.

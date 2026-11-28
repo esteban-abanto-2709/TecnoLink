@@ -120,7 +120,6 @@ export function QuoteAnswerDialog({
                   id={`subtotal-${quoteId}`}
                   name="subtotal"
                   type="number"
-                  min={0.01}
                   step={0.01}
                   max={9999999.99}
                   value={subtotal}
@@ -135,7 +134,6 @@ export function QuoteAnswerDialog({
                   id={`validity-${quoteId}`}
                   name="validityDays"
                   type="number"
-                  min={1}
                   step={1}
                   defaultValue={15}
                   required
