@@ -47,8 +47,6 @@ export const roleHome: Record<Role, string> = {
   admin: "/admin",
 };
 
-export const DEMO_SUPPLIER_ID = "techperu";
-
 export const DEMO_PASSWORD = "demo1234";
 
 export const DEMO_ACCOUNTS: Record<Role, string> = {
@@ -115,10 +113,6 @@ export function useSession(): Session | null {
 export function useClientId(): string | null {
   const session = useSession();
   return session?.role === "client" ? session.userId : null;
-}
-
-export function useActiveSupplierId(): string {
-  return useSession()?.supplierId ?? DEMO_SUPPLIER_ID;
 }
 
 export function useSupplierId(): string | null {

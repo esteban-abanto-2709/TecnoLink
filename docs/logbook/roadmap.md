@@ -83,16 +83,9 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 | 5 | RM-044 | Cotizaciones y comparador del cliente | RM-041, RM-042 | Hecho |
 | 6 | RM-045 | Pedidos | RM-041, RM-042 | Hecho |
 | 7 | RM-046 | Puntos y beneficios | RM-041 | Hecho |
-| 8 | RM-047 | Panel del proveedor | RM-041, RM-042, RM-044 | En progreso |
+| 8 | RM-047 | Panel del proveedor | RM-041, RM-042, RM-044 | Hecho |
 | 9 | RM-048 | Panel del administrador | RM-041 | Pendiente |
 | 10 | RM-049 | Limpieza del mock | RM-040 a RM-048 | Pendiente |
-
-## [RM-047] Panel del proveedor
-- **Objetivo:** el registro de proveedor, `/supplier/listings` (publicar y editar con especificaciones) y
-  `/supplier/quotes` (responder) usan las rutas de `suppliers` y `quotes`.
-- **Hecho cuando:** un producto publicado aparece en la búsqueda pública con su ficha, y una cotización respondida la
-  ve el cliente.
-- **Fecha:** 2026-11-27 · **Estado:** En progreso (2026-11-28)
 
 ## [RM-048] Panel del administrador
 - **Objetivo:** `/admin/categories` y `/admin/suppliers` usan `/admin/categories` y `/admin/suppliers`.

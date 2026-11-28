@@ -33,6 +33,18 @@ type ApiReview = Omit<Review, "id" | "comment"> & {
 
 export type ReviewSummary = { reviews: Review[]; average: number | null };
 
+export type SupplierStatus = "verified" | "pending" | "suspended";
+
+export type SupplierAccount = Supplier & {
+  status: SupplierStatus;
+  reviewNote: string;
+};
+
+type ApiSupplierAccount = Supplier & {
+  status: string;
+  reviewNote: string | null;
+};
+
 async function getOrNull<T>(path: string): Promise<T | null> {
   try {
     return await apiGet<T>(path);
@@ -83,6 +95,21 @@ export function getSuppliers(): Promise<Supplier[]> {
 
 export function getSupplier(id: string): Promise<Supplier | null> {
   return getOrNull<Supplier>(`/suppliers/${encodeURIComponent(id)}`);
+}
+
+export async function getSupplierAccount(
+  id: string
+): Promise<SupplierAccount | null> {
+  const supplier = await getOrNull<ApiSupplierAccount>(
+    `/suppliers/${encodeURIComponent(id)}`
+  );
+  return (
+    supplier && {
+      ...supplier,
+      status: fromApiEnum<SupplierStatus>(supplier.status),
+      reviewNote: supplier.reviewNote ?? "",
+    }
+  );
 }
 
 export async function getProduct(id: string): Promise<Product | null> {

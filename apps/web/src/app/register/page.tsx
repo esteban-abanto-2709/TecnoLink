@@ -18,7 +18,6 @@ import {
   type RegisterInput,
   type Role,
 } from "@/lib/session";
-import { registerSupplier } from "@/lib/suppliers";
 import { isValidRuc } from "@/lib/utils";
 
 const accountTypes: { id: Role; label: string; description: string }[] = [
@@ -61,16 +60,6 @@ export default function Page() {
     setPending(true);
     try {
       const session = await registerAccount(input);
-      if (input.role === "supplier") {
-        registerSupplier({
-          id: session.userId,
-          name: session.name,
-          ruc: input.ruc ?? "",
-          phone: input.phone ?? "",
-          district: input.district ?? "",
-          description: input.description ?? "",
-        });
-      }
       router.push(roleHome[session.role]);
     } catch (cause) {
       setError(errorMessage(cause));

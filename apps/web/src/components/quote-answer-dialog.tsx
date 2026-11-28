@@ -16,34 +16,59 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ApiError } from "@/lib/api";
+import { formatPrice } from "@/lib/format";
 import { answerQuote } from "@/lib/quotes";
 
 type QuoteAnswerDialogProps = {
-  quoteId: string;
+  quoteId: number;
   itemName: string;
   quantity: number;
-  suggestedPrice: number;
+  suggestedSubtotal: number;
+  onAnswered: () => void;
 };
+
+function errorMessage(status: number | undefined) {
+  if (status === 409) return "Esta cotización ya fue respondida.";
+  if (status === 400) {
+    return "Revisa el subtotal, la vigencia y las condiciones.";
+  }
+  if (status === 0) {
+    return "No pudimos conectar con el servidor. Intenta de nuevo.";
+  }
+  return "No pudimos enviar la respuesta. Intenta de nuevo.";
+}
 
 export function QuoteAnswerDialog({
   quoteId,
   itemName,
   quantity,
-  suggestedPrice,
+  suggestedSubtotal,
+  onAnswered,
 }: QuoteAnswerDialogProps) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const [subtotal, setSubtotal] = useState(() =>
+    String(Math.round(suggestedSubtotal * 100) / 100)
+  );
+  const igv = Math.round(Number(subtotal) * 18) / 100;
+  const total = Math.round((Number(subtotal) + igv) * 100) / 100;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const price = Number(data.get("price") ?? 0);
-    const validUntil = String(data.get("validUntil") ?? "");
+    const validityDays = Number(data.get("validityDays") ?? 0);
     const conditions = String(data.get("conditions") ?? "").trim();
     const notes = String(data.get("notes") ?? "").trim();
 
-    if (price <= 0) {
-      setError("El precio tiene que ser mayor a cero.");
+    if (Number(subtotal) <= 0) {
+      setError("El subtotal tiene que ser mayor a cero.");
+      return;
+    }
+
+    if (validityDays < 1) {
+      setError("La vigencia tiene que ser de al menos un día.");
       return;
     }
 
@@ -53,8 +78,22 @@ export function QuoteAnswerDialog({
     }
 
     setError("");
-    answerQuote(quoteId, { price, validUntil, conditions, notes });
-    setOpen(false);
+    setPending(true);
+    try {
+      await answerQuote(quoteId, {
+        validityDays,
+        subtotal: Number(subtotal),
+        conditions,
+        notes,
+      });
+      setOpen(false);
+      onAnswered();
+    } catch (cause) {
+      const status = cause instanceof ApiError ? cause.status : undefined;
+      setError(errorMessage(status));
+      setPending(false);
+      if (status === 409) onAnswered();
+    }
   }
 
   return (
@@ -74,28 +113,39 @@ export function QuoteAnswerDialog({
           <div className="space-y-4 py-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor={`price-${quoteId}`}>Precio total (S/)</Label>
+                <Label htmlFor={`subtotal-${quoteId}`}>
+                  Subtotal sin IGV (S/)
+                </Label>
                 <Input
-                  id={`price-${quoteId}`}
-                  name="price"
+                  id={`subtotal-${quoteId}`}
+                  name="subtotal"
                   type="number"
-                  min={1}
-                  step={1}
-                  defaultValue={suggestedPrice}
+                  min={0.01}
+                  step={0.01}
+                  max={9999999.99}
+                  value={subtotal}
+                  onChange={(event) => setSubtotal(event.target.value)}
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor={`valid-${quoteId}`}>Válida hasta</Label>
+                <Label htmlFor={`validity-${quoteId}`}>Vigencia (días)</Label>
                 <Input
-                  id={`valid-${quoteId}`}
-                  name="validUntil"
-                  type="date"
+                  id={`validity-${quoteId}`}
+                  name="validityDays"
+                  type="number"
+                  min={1}
+                  step={1}
+                  defaultValue={15}
                   required
                 />
               </div>
             </div>
+
+            <p className="text-sm text-muted-foreground">
+              IGV (18 %): {formatPrice(igv)} · Total: {formatPrice(total)}
+            </p>
 
             <div className="space-y-2">
               <Label htmlFor={`conditions-${quoteId}`}>Condiciones</Label>
@@ -132,7 +182,9 @@ export function QuoteAnswerDialog({
                 </Button>
               }
             />
-            <Button type="submit">Enviar respuesta</Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Enviando…" : "Enviar respuesta"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

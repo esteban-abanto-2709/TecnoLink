@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-047] Panel del proveedor (2026-11-28 01:17)
+Publicaciones, panel y bandeja del proveedor usan la API. La respuesta va con subtotal sin IGV y vigencia en días,
+y el panel avisa si la cuenta está suspendida.
+
 ## [TD-002] Lo que publica el proveedor no llega al catálogo público (2026-11-28 01:12)
 Las publicaciones del proveedor se crean y editan en la API, así que aparecen en la búsqueda y tienen ficha.
 Los equipos llevan especificaciones.

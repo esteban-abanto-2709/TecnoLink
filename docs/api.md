@@ -103,7 +103,8 @@ Contrato definido por el backend (recurso por agregado y filtros con `?param=`).
 `status` va en mayúsculas (`SENT`, `ANSWERED`, `EXPIRED`); una cotización respondida se muestra `EXPIRED` desde el día siguiente a `validUntil`. Las fechas usan la hora de Lima. Las respuestas de error usan el formato general: `404`/`400`/`409` con `{"error": "..."}`. Los campos inválidos del body dan `400` con `{"errors": ["campo: mensaje", ...]}`, todos a la vez.
 
 Sin sesión de cliente, `/quotes`, `/quotes/new` y `/compare` piden iniciar sesión, y el botón Comparar lleva a
-`/login`. La bandeja del proveedor (`/supplier/quotes`) sigue con el store local hasta RM-047.
+`/login`. La bandeja del proveedor (`/supplier/quotes`) lee de la API y responde con subtotal sin IGV y vigencia en
+días; sin sesión de proveedor pide iniciar sesión.
 
 ## Usuarios y acceso (RM-028)
 
@@ -118,7 +119,7 @@ rutas `/users/{userId}/...` en vez de `demo-client`. Para un proveedor `supplier
 social; para cliente y administrador `supplierId` es `null`. Usuarios del seed (contraseña `demo1234`):
 `cliente@tecnolink.pe` (cliente), `admin@tecnolink.pe` (administrador) y `ventas@techperu.pe` (proveedor demo del
 front; los otros 4 proveedores siguen el patrón `ventas@<id>.pe`).
-El proveedor registrado tiene un UUID como id; hasta RM-047 el panel lo lee del store local `src/lib/suppliers.ts`.
+El proveedor registrado tiene un UUID como id; el panel lo lee de la API, con su estado de verificación.
 
 ## Reseñas (RM-022)
 
