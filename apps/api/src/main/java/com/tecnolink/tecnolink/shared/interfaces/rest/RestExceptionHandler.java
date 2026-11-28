@@ -4,9 +4,12 @@ import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.ConflictException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.UnauthorizedException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.ServletRequestBindingException;
@@ -19,6 +22,8 @@ import java.util.List;
 
 @RestControllerAdvice
 public class RestExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(RestExceptionHandler.class);
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ApiError> handleNotFound(NotFoundException ex) {
@@ -68,13 +73,14 @@ public class RestExceptionHandler {
         return ResponseEntity.status(409).body(ApiError.of(ex.getMessage()));
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ApiError> handleIllegalArgument(IllegalArgumentException ex) {
-        return ResponseEntity.badRequest().body(ApiError.of(ex.getMessage()));
-    }
-
-    @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<ApiError> handleIllegalState(IllegalStateException ex) {
-        return ResponseEntity.status(409).body(ApiError.of(ex.getMessage()));
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiError> handleUnexpected(Exception ex) {
+        if (ex instanceof ErrorResponse errorResponse) {
+            String detail = errorResponse.getBody().getDetail();
+            return ResponseEntity.status(errorResponse.getStatusCode())
+                    .body(ApiError.of(detail == null ? "Request failed" : detail));
+        }
+        log.error("Unexpected error", ex);
+        return ResponseEntity.internalServerError().body(ApiError.of("Unexpected error"));
     }
 }

@@ -24,16 +24,6 @@ changelog y se borra de aquí.
   (bloqueo optimista, el conflicto da 409) o con un `UPDATE ... SET stock = stock - ? WHERE stock >= ?`.
 - **Fecha:** 2026-11-28 · **Estado:** Abierto
 
-## [TD-013] El handler global convierte cualquier excepción genérica de Java en respuesta de negocio
-- **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/shared/interfaces/rest/RestExceptionHandler.java`
-- **Riesgo:** 3/10
-- **Problema:** `IllegalArgumentException` → 400 e `IllegalStateException` → 409 también atrapan las que lanza el
-  framework, y su mensaje interno llega al cliente. Todos los módulos usan esas dos excepciones como reglas de dominio,
-  así que no se puede cambiar solo desde `quotes`.
-- **Impacto futuro:** un fallo técnico puede verse como un 409 con nombres de clases. Se corrige con excepciones de
-  dominio propias en todos los módulos.
-- **Fecha:** 2026-11-08 · **Estado:** En progreso (2026-11-28)
-
 ## [TD-012] MySQL ignora mayúsculas al validar ids
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/quotes/infrastructure/persistence/jpa/adapters/`
 - **Riesgo:** 2/10
