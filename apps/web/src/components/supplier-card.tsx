@@ -6,9 +6,10 @@ import type { Supplier } from "@/data/types";
 
 type SupplierCardProps = {
   supplier: Supplier;
+  rating: { average: number | null; count: number };
 };
 
-export function SupplierCard({ supplier }: SupplierCardProps) {
+export function SupplierCard({ supplier, rating }: SupplierCardProps) {
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <div className="flex items-start gap-3">
@@ -32,7 +33,7 @@ export function SupplierCard({ supplier }: SupplierCardProps) {
       </div>
 
       <div className="mt-4 flex items-center justify-between gap-3">
-        <Rating targetId={supplier.id} />
+        <Rating {...rating} />
         <ButtonLink
           href={`/suppliers/${supplier.id}`}
           variant="outline"

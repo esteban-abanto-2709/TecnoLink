@@ -6,6 +6,7 @@ import { Rating } from "@/components/rating";
 import { ReviewList } from "@/components/review-list";
 import {
   getCategories,
+  getReviews,
   getSupplier,
   getSupplierItems,
   getSuppliers,
@@ -13,7 +14,10 @@ import {
 
 export default async function Page({ params }: PageProps<"/suppliers/[id]">) {
   const { id } = await params;
-  const supplier = await getSupplier(id);
+  const [supplier, supplierReviews] = await Promise.all([
+    getSupplier(id),
+    getReviews(id),
+  ]);
 
   if (!supplier) notFound();
 
@@ -22,6 +26,15 @@ export default async function Page({ params }: PageProps<"/suppliers/[id]">) {
     getSuppliers(),
     getSupplierItems(id),
   ]);
+  const summaries = new Map(
+    await Promise.all(
+      items.map(async ({ id }) => [id, await getReviews(id)] as const)
+    )
+  );
+  const ratingOf = (id: string) => {
+    const { average, reviews } = summaries.get(id)!;
+    return { average, count: reviews.length };
+  };
 
   const products = items.filter((item) => item.kind === "product");
   const services = items.filter((item) => item.kind === "service");
@@ -47,7 +60,10 @@ export default async function Page({ params }: PageProps<"/suppliers/[id]">) {
               Proveedor verificado
             </span>
           ) : null}
-          <Rating targetId={supplier.id} />
+          <Rating
+            average={supplierReviews.average}
+            count={supplierReviews.reviews.length}
+          />
         </div>
 
         <p className="max-w-prose text-muted-foreground">
@@ -70,6 +86,7 @@ export default async function Page({ params }: PageProps<"/suppliers/[id]">) {
                 item={item}
                 category={categories.find(({ id }) => id === item.categoryId)}
                 supplier={suppliers.find(({ id }) => id === item.supplierId)}
+                rating={ratingOf(item.id)}
               />
             ))}
           </div>
@@ -91,6 +108,7 @@ export default async function Page({ params }: PageProps<"/suppliers/[id]">) {
                 item={item}
                 category={categories.find(({ id }) => id === item.categoryId)}
                 supplier={suppliers.find(({ id }) => id === item.supplierId)}
+                rating={ratingOf(item.id)}
               />
             ))}
           </div>
@@ -99,7 +117,7 @@ export default async function Page({ params }: PageProps<"/suppliers/[id]">) {
 
       <section className="mt-10 max-w-2xl space-y-5">
         <h2 className="text-xl font-semibold">Reseñas del proveedor</h2>
-        <ReviewList targetId={supplier.id} />
+        <ReviewList {...supplierReviews} />
       </section>
     </main>
   );

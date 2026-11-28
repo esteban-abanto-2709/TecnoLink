@@ -11,9 +11,15 @@ type ItemCardProps = {
   item: CatalogItem;
   category?: Category;
   supplier?: Supplier;
+  rating: { average: number | null; count: number };
 };
 
-export function ItemCard({ item, category, supplier }: ItemCardProps) {
+export function ItemCard({
+  item,
+  category,
+  supplier,
+  rating,
+}: ItemCardProps) {
   const href =
     item.kind === "product" ? `/products/${item.id}` : `/services/${item.id}`;
   const price = item.pricing
@@ -57,7 +63,7 @@ export function ItemCard({ item, category, supplier }: ItemCardProps) {
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           <span className="font-heading text-lg font-semibold">{price}</span>
-          <Rating targetId={item.id} />
+          <Rating {...rating} />
         </div>
         </div>
       </Link>

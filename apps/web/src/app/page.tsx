@@ -6,7 +6,12 @@ import { CategoryIcon } from "@/components/category-icon";
 import { ItemCard } from "@/components/item-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getCategories, getSuppliers, searchCatalog } from "@/lib/catalog";
+import {
+  getCategories,
+  getReviews,
+  getSuppliers,
+  searchCatalog,
+} from "@/lib/catalog";
 
 export default async function Page() {
   await connection();
@@ -21,6 +26,17 @@ export default async function Page() {
   const featuredServices = items
     .filter((item) => item.kind === "service")
     .slice(0, 3);
+  const summaries = new Map(
+    await Promise.all(
+      [...featuredProducts, ...featuredServices].map(
+        async ({ id }) => [id, await getReviews(id)] as const
+      )
+    )
+  );
+  const ratingOf = (id: string) => {
+    const { average, reviews } = summaries.get(id)!;
+    return { average, count: reviews.length };
+  };
 
   return (
     <main className="flex-1">
@@ -86,6 +102,7 @@ export default async function Page() {
                 item={item}
                 category={categories.find(({ id }) => id === item.categoryId)}
                 supplier={suppliers.find(({ id }) => id === item.supplierId)}
+                rating={ratingOf(item.id)}
               />
             ))}
           </div>
@@ -100,6 +117,7 @@ export default async function Page() {
                 item={item}
                 category={categories.find(({ id }) => id === item.categoryId)}
                 supplier={suppliers.find(({ id }) => id === item.supplierId)}
+                rating={ratingOf(item.id)}
               />
             ))}
           </div>

@@ -5,7 +5,12 @@ import { ButtonLink } from "@/components/button-link";
 import { ItemCard } from "@/components/item-card";
 import { Badge } from "@/components/ui/badge";
 import type { CategoryKind } from "@/data/types";
-import { getCategories, getSuppliers, searchCatalog } from "@/lib/catalog";
+import {
+  getCategories,
+  getReviews,
+  getSuppliers,
+  searchCatalog,
+} from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 type SearchState = {
@@ -106,6 +111,15 @@ export default async function Page({ searchParams }: PageProps<"/search">) {
     minPrice: range?.min,
     maxPrice: range?.max,
   });
+  const summaries = new Map(
+    await Promise.all(
+      results.map(async ({ id }) => [id, await getReviews(id)] as const)
+    )
+  );
+  const ratingOf = (id: string) => {
+    const { average, reviews } = summaries.get(id)!;
+    return { average, count: reviews.length };
+  };
 
   const filtered = Boolean(state.q || category || range || kind);
 
@@ -170,6 +184,7 @@ export default async function Page({ searchParams }: PageProps<"/search">) {
                 item={item}
                 category={categories.find(({ id }) => id === item.categoryId)}
                 supplier={suppliers.find(({ id }) => id === item.supplierId)}
+                rating={ratingOf(item.id)}
               />
             ))}
           </div>

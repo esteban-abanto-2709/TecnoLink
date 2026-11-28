@@ -10,20 +10,29 @@ import { Rating } from "@/components/rating";
 import { ReviewList } from "@/components/review-list";
 import { SupplierCard } from "@/components/supplier-card";
 import { Badge } from "@/components/ui/badge";
-import { getCategories, getProduct, getSupplier } from "@/lib/catalog";
+import {
+  getCategories,
+  getProduct,
+  getReviews,
+  getSupplier,
+} from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 
 export default async function Page({ params }: PageProps<"/products/[id]">) {
   const { id } = await params;
-  const [product, categories] = await Promise.all([
+  const [product, categories, summary] = await Promise.all([
     getProduct(id),
     getCategories(),
+    getReviews(id),
   ]);
 
   if (!product) notFound();
 
   const category = categories.find(({ id }) => id === product.categoryId);
-  const supplier = await getSupplier(product.supplierId);
+  const [supplier, supplierReviews] = await Promise.all([
+    getSupplier(product.supplierId),
+    getReviews(product.supplierId),
+  ]);
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
@@ -67,7 +76,10 @@ export default async function Page({ params }: PageProps<"/products/[id]">) {
               <p className="text-sm text-muted-foreground">
                 Marca: {product.brand}
               </p>
-              <Rating targetId={product.id} />
+              <Rating
+                average={summary.average}
+                count={summary.reviews.length}
+              />
               <p className="font-heading text-3xl font-semibold">
                 {formatPrice(product.price)}
               </p>
@@ -92,7 +104,7 @@ export default async function Page({ params }: PageProps<"/products/[id]">) {
 
           <section className="space-y-4">
             <h2 className="text-lg font-semibold">Reseñas</h2>
-            <ReviewList targetId={product.id} />
+            <ReviewList {...summary} />
           </section>
         </div>
 
@@ -124,7 +136,15 @@ export default async function Page({ params }: PageProps<"/products/[id]">) {
             </div>
           </div>
 
-          {supplier ? <SupplierCard supplier={supplier} /> : null}
+          {supplier ? (
+            <SupplierCard
+              supplier={supplier}
+              rating={{
+                average: supplierReviews.average,
+                count: supplierReviews.reviews.length,
+              }}
+            />
+          ) : null}
         </aside>
       </div>
     </main>

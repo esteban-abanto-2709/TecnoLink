@@ -3,6 +3,7 @@ import type {
   CatalogItem,
   Category,
   Product,
+  Review,
   Service,
   Supplier,
 } from "@/data/types";
@@ -24,6 +25,13 @@ type ApiService = Omit<Service, "pricing"> & {
   pricing: string;
   status: string;
 };
+
+type ApiReview = Omit<Review, "id" | "comment"> & {
+  id: number;
+  comment: string | null;
+};
+
+export type ReviewSummary = { reviews: Review[]; average: number | null };
 
 async function getOrNull<T>(path: string): Promise<T | null> {
   try {
@@ -113,6 +121,21 @@ export async function getService(id: string): Promise<Service | null> {
     pricing: fromApiEnum(service.pricing),
     description: service.description,
     coverage: service.coverage,
+  };
+}
+
+export async function getReviews(targetId: string): Promise<ReviewSummary> {
+  const { reviews, average } = await apiGet<{
+    reviews: ApiReview[];
+    average: number | null;
+  }>(`/reviews?targetId=${encodeURIComponent(targetId)}`);
+  return {
+    average,
+    reviews: reviews.map((review) => ({
+      ...review,
+      id: String(review.id),
+      comment: review.comment ?? "",
+    })),
   };
 }
 

@@ -1,16 +1,13 @@
-"use client";
-
 import { Stars } from "@/components/rating";
+import type { Review } from "@/data/types";
 import { formatDate } from "@/lib/format";
-import { useReviewsFor } from "@/lib/reviews";
 
 type ReviewListProps = {
-  targetId: string;
+  reviews: Review[];
+  average: number | null;
 };
 
-export function ReviewList({ targetId }: ReviewListProps) {
-  const { reviews, average } = useReviewsFor(targetId);
-
+export function ReviewList({ reviews, average }: ReviewListProps) {
   if (average === null) {
     return (
       <div className="rounded-xl border border-dashed border-border p-6 text-center">

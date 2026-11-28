@@ -55,6 +55,7 @@ export type CatalogItem = {
 export type Review = {
   id: string;
   targetId: string;
+  clientId?: string;
   author: string;
   rating: number;
   comment: string;

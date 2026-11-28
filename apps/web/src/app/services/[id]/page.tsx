@@ -9,7 +9,12 @@ import { Rating } from "@/components/rating";
 import { ReviewList } from "@/components/review-list";
 import { SupplierCard } from "@/components/supplier-card";
 import { Badge } from "@/components/ui/badge";
-import { getCategories, getService, getSupplier } from "@/lib/catalog";
+import {
+  getCategories,
+  getService,
+  getReviews,
+  getSupplier,
+} from "@/lib/catalog";
 import { formatServicePrice } from "@/lib/format";
 
 const pricingNotes = {
@@ -20,15 +25,19 @@ const pricingNotes = {
 
 export default async function Page({ params }: PageProps<"/services/[id]">) {
   const { id } = await params;
-  const [service, categories] = await Promise.all([
+  const [service, categories, summary] = await Promise.all([
     getService(id),
     getCategories(),
+    getReviews(id),
   ]);
 
   if (!service) notFound();
 
   const category = categories.find(({ id }) => id === service.categoryId);
-  const supplier = await getSupplier(service.supplierId);
+  const [supplier, supplierReviews] = await Promise.all([
+    getSupplier(service.supplierId),
+    getReviews(service.supplierId),
+  ]);
   const price = formatServicePrice(service.price, service.pricing);
 
   return (
@@ -70,7 +79,10 @@ export default async function Page({ params }: PageProps<"/services/[id]">) {
                 <Badge variant="secondary">{category.name}</Badge>
               ) : null}
               <h1 className="text-2xl font-semibold">{service.name}</h1>
-              <Rating targetId={service.id} />
+              <Rating
+                average={summary.average}
+                count={summary.reviews.length}
+              />
               <p className="font-heading text-3xl font-semibold">{price}</p>
               <p className="text-muted-foreground">{service.description}</p>
             </div>
@@ -101,7 +113,7 @@ export default async function Page({ params }: PageProps<"/services/[id]">) {
 
           <section className="space-y-4">
             <h2 className="text-lg font-semibold">Reseñas</h2>
-            <ReviewList targetId={service.id} />
+            <ReviewList {...summary} />
           </section>
         </div>
 
@@ -129,7 +141,15 @@ export default async function Page({ params }: PageProps<"/services/[id]">) {
             </div>
           </div>
 
-          {supplier ? <SupplierCard supplier={supplier} /> : null}
+          {supplier ? (
+            <SupplierCard
+              supplier={supplier}
+              rating={{
+                average: supplierReviews.average,
+                count: supplierReviews.reviews.length,
+              }}
+            />
+          ) : null}
         </aside>
       </div>
     </main>

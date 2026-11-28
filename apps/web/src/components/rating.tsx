@@ -1,8 +1,5 @@
-"use client";
-
 import { Star } from "lucide-react";
 
-import { useReviewsFor } from "@/lib/reviews";
 import { cn } from "@/lib/utils";
 
 type StarsProps = {
@@ -33,12 +30,11 @@ export function Stars({ value, className }: StarsProps) {
 }
 
 type RatingProps = {
-  targetId: string;
+  average: number | null;
+  count: number;
 };
 
-export function Rating({ targetId }: RatingProps) {
-  const { reviews, average } = useReviewsFor(targetId);
-
+export function Rating({ average, count }: RatingProps) {
   if (average === null) {
     return <span className="text-sm text-muted-foreground">Sin reseñas</span>;
   }
@@ -48,7 +44,7 @@ export function Rating({ targetId }: RatingProps) {
       <Star className="size-4 fill-accent text-accent" aria-hidden />
       <span className="font-medium">{average.toFixed(1)}</span>
       <span className="text-muted-foreground">
-        {reviews.length === 1 ? "1 reseña" : `${reviews.length} reseñas`}
+        {count === 1 ? "1 reseña" : `${count} reseñas`}
       </span>
     </span>
   );
