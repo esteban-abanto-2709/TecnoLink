@@ -56,7 +56,7 @@ export default function Page() {
 
     if (!isSupplier) {
       setError("");
-      signIn({ name, email, role });
+      signIn({ userId: "", name, email, role });
       router.push(roleHome.client);
       return;
     }
@@ -91,7 +91,7 @@ export default function Page() {
       district,
       description,
     });
-    signIn({ name, email, role, supplierId: supplier.id });
+    signIn({ userId: "", name, email, role, supplierId: supplier.id });
     router.push(roleHome.supplier);
   }
 

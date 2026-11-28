@@ -2,9 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 
+import { apiSend, fromApiEnum } from "@/lib/api";
+
 export type Role = "client" | "supplier" | "admin";
 
 export type Session = {
+  userId: string;
   name: string;
   email: string;
   role: Role;
@@ -25,6 +28,14 @@ export const roleHome: Record<Role, string> = {
 
 export const DEMO_SUPPLIER_ID = "techperu";
 
+export const DEMO_PASSWORD = "demo1234";
+
+export const DEMO_ACCOUNTS: Record<Role, string> = {
+  client: "cliente@tecnolink.pe",
+  supplier: "ventas@techperu.pe",
+  admin: "admin@tecnolink.pe",
+};
+
 const STORAGE_KEY = "tecnolink-session";
 
 let session: Session | null = null;
@@ -35,8 +46,15 @@ if (typeof window !== "undefined") {
   if (stored) {
     try {
       const parsed: unknown = JSON.parse(stored);
-      if (parsed && typeof parsed === "object" && "role" in parsed) {
+      if (
+        parsed &&
+        typeof parsed === "object" &&
+        "userId" in parsed &&
+        typeof parsed.userId === "string"
+      ) {
         session = parsed as Session;
+      } else {
+        window.localStorage.removeItem(STORAGE_KEY);
       }
     } catch {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -85,16 +103,26 @@ export function signOut() {
   update(null);
 }
 
-export function switchRole(role: Role) {
-  if (session) update({ ...session, role });
+export async function signInWithPassword(
+  email: string,
+  password: string
+): Promise<Session> {
+  const data = await apiSend<{
+    userId: string;
+    name: string;
+    email: string;
+    role: string;
+    supplierId: string | null;
+  }>("POST", "/auth/login", { email, password });
+  const next: Session = {
+    ...data,
+    role: fromApiEnum<Role>(data.role),
+    supplierId: data.supplierId ?? undefined,
+  };
+  signIn(next);
+  return next;
 }
 
-export function nameFromEmail(email: string): string {
-  const handle = email.split("@")[0] ?? "";
-  const clean = handle.replace(/[._-]+/g, " ").trim();
-  if (clean === "") return "Invitado";
-  return clean
-    .split(" ")
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
+export async function switchRole(role: Role): Promise<Session> {
+  return signInWithPassword(DEMO_ACCOUNTS[role], DEMO_PASSWORD);
 }

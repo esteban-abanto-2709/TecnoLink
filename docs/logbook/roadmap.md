@@ -77,7 +77,7 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 | # | RM | Funcionalidad | Depende de | Estado |
 |---|---|---|---|---|
 | 1 | RM-040 | Base: CORS, cliente `src/lib/api.ts` y el front en Docker | — | Hecho |
-| 2 | RM-041 | Sesión contra `iam` | RM-040 | Pendiente |
+| 2 | RM-041 | Sesión contra `iam` | RM-040 | En progreso |
 | 3 | RM-042 | Catálogo público | RM-040 | Pendiente |
 | 4 | RM-043 | Reseñas | RM-041, RM-042 | Pendiente |
 | 5 | RM-044 | Cotizaciones y comparador del cliente | RM-041, RM-042 | Pendiente |
@@ -93,7 +93,7 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
   `userId`, el rol y el `supplierId` reales.
 - **Hecho cuando:** entrar con `cliente@tecnolink.pe` / `demo1234` o cambiar de rol deja el `userId` real en la
   sesión, y unas credenciales malas muestran un error en español.
-- **Fecha:** 2026-11-27 · **Estado:** Abierto
+- **Fecha:** 2026-11-27 · **Estado:** En progreso (2026-11-28)
 
 ## [RM-042] Catálogo público
 - **Objetivo:** `/search`, `/products/[id]`, `/services/[id]`, `/suppliers/[id]` y las categorías leen de la API con

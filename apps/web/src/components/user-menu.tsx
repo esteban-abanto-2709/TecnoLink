@@ -59,9 +59,13 @@ export function UserMenu() {
     );
   }
 
-  function handleRoleChange(value: string) {
+  async function handleRoleChange(value: string) {
     const role = value as Role;
-    switchRole(role);
+    try {
+      await switchRole(role);
+    } catch {
+      return;
+    }
     router.push(roleHome[role]);
   }
 
