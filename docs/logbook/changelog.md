@@ -13,6 +13,9 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-055] Tests e2e del administrador (2026-11-28 11:19)
+Panel con los totales del seed, crear, renombrar, desactivar y reactivar categorías con su efecto en el catálogo, y verificar o suspender proveedores con lo que ve el suspendido.
+
 ## [RM-054] Tests e2e del proveedor (2026-11-28 10:51)
 Panel con los totales del seed, publicar un equipo con especificaciones y un servicio por hora, editar un precio, y responder una cotización que luego ve el cliente.
 
