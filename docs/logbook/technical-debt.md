@@ -14,6 +14,29 @@ changelog y se borra de aquí.
 
 ---
 
+## [TD-019] La validación del navegador tapa los mensajes propios de algunos formularios
+- **Ubicación:** `apps/web/src/components/quote-answer-dialog.tsx:123` (y `:138`)
+- **Riesgo:** 2/10
+- **Problema:** los inputs de subtotal y vigencia tienen `min`, y el form no usa `noValidate`, así que el navegador
+  frena el envío antes de `handleSubmit`. Los mensajes "El subtotal tiene que ser mayor a cero." y "La vigencia tiene
+  que ser de al menos un día." nunca se ven: el usuario recibe el aviso nativo del navegador, que puede salir en otro
+  idioma y rompe la regla de mensajes propios en español.
+- **Impacto futuro:** código muerto que parece probado, y textos inconsistentes entre formularios. Se corrige con
+  `noValidate` en el form (o quitando `min`) para que valide el código; revisar el mismo patrón en los demás
+  formularios con `required`, `min` o `minLength`.
+- **Fecha:** 2026-11-28 · **Estado:** Abierto
+
+## [TD-018] Las cotizaciones respondidas del seed ya vencieron
+- **Ubicación:** `scripts/seed.sql` (tablas `quote_requests` y `quotes`)
+- **Riesgo:** 3/10
+- **Problema:** las dos cotizaciones respondidas tienen fechas fijas de 2026 cuya vigencia ya pasó, y
+  `QuoteRequest.statusOn` las devuelve como `EXPIRED`. El proveedor demo muestra 0 cotizaciones respondidas y el
+  cliente no tiene ninguna respuesta vigente.
+- **Impacto futuro:** la demo de la sustentación no muestra una cotización respondida y vigente, y cada fecha fija del
+  seed envejece igual. Se corrige con fechas relativas (`CURDATE() - INTERVAL n DAY`); al hacerlo cambian los conteos
+  esperados en `apps/e2e/tests/supplier-panel.spec.ts` y `supplier-quotes.spec.ts`.
+- **Fecha:** 2026-11-28 · **Estado:** Abierto
+
 ## [TD-017] Comprar no descuenta el stock
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/orders/application/OrderService.java`
 - **Riesgo:** 3/10
