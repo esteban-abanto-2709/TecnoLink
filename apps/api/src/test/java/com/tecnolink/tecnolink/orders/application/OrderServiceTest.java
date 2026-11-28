@@ -23,7 +23,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -77,6 +79,24 @@ class OrderServiceTest {
                 new OrderLineView("mouse", "Mouse", 2, 49.95));
         assertThat(view.pointsEarned()).isEqualTo(299);
         verify(loyaltyService).awardPoints("demo-client", 299, "Compra " + code);
+        verify(catalogService).reserveStock("lenovo-ideapad-3", 1);
+        verify(catalogService).reserveStock("mouse", 2);
+    }
+
+    @Test
+    void rejectsTheOrderWhenTheStockRunsOut() {
+        givenAClient();
+        givenAListing("lenovo-ideapad-3", "Lenovo IdeaPad 3", 2899.90);
+        doThrow(new IllegalStateException("Not enough stock for product lenovo-ideapad-3"))
+                .when(catalogService).reserveStock("lenovo-ideapad-3", 11);
+
+        assertThatIllegalStateException()
+                .isThrownBy(() -> service.place("demo-client", List.of(new OrderItem("lenovo-ideapad-3", 11)),
+                        PaymentMethod.CASH))
+                .withMessage("Not enough stock for product lenovo-ideapad-3");
+
+        verify(orderRepository, never()).save(any());
+        verifyNoInteractions(loyaltyService);
     }
 
     @Test

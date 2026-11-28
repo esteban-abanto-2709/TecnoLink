@@ -73,3 +73,39 @@ test("el cliente compra el carrito y gana puntos", async ({ page }) => {
     "425"
   );
 });
+
+test("la compra se rechaza si no alcanza el stock", async ({ page }) => {
+  await signInAs(page, "client");
+  await page.goto("/products/lenovo-ideapad-3");
+  await page.getByRole("button", { name: "Agregar al carrito" }).click();
+  await expect(
+    page.getByRole("button", { name: "Agregado al carrito" })
+  ).toBeVisible();
+
+  await page.goto("/cart");
+  const main = page.getByRole("main");
+  const addUnit = main.getByRole("button", { name: "Agregar una unidad" });
+  for (let quantity = 1; quantity < 11; quantity++) {
+    await addUnit.click();
+  }
+  await expect(main.getByText("11", { exact: true })).toBeVisible();
+
+  await page.goto("/checkout");
+  await main.getByLabel("Teléfono").fill("999111222");
+  await main.getByLabel("Distrito").fill("Miraflores");
+  await main.getByLabel("Dirección").fill("Av. Larco 123");
+  await main.getByRole("button", { name: "Confirmar compra" }).click();
+  await expect(main.getByRole("alert")).toHaveText(
+    "Uno de los equipos no tiene stock suficiente. Revisa las cantidades del carrito."
+  );
+
+  await page.goto("/orders");
+  await expect(
+    page.getByRole("heading", { level: 2, name: /^Pedido / })
+  ).toHaveText([
+    "Pedido TL-2026-0003",
+    "Pedido TL-2026-0001",
+    "Pedido TL-2026-0002",
+  ]);
+  await expect(page.getByText("TL-2026-0004")).toBeHidden();
+});

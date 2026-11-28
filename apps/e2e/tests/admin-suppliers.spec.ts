@@ -105,6 +105,7 @@ test("un proveedor suspendido ve la observación y no puede publicar", async ({
   await main.getByRole("combobox", { name: "Categoría" }).click();
   await page.getByRole("option", { name: "Laptops", exact: true }).click();
   await main.getByLabel("Precio (S/)").fill("2799");
+  await main.getByLabel("Stock (unidades)").fill("5");
   await main
     .getByLabel("Descripción")
     .fill("Laptop de 15 pulgadas para trabajo de oficina y clases.");

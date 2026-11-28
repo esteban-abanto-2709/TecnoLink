@@ -122,6 +122,13 @@ public class CatalogService {
                 .map(listing -> new ListingSummary(listing.getName(), listing.getPrice()));
     }
 
+    public void reserveStock(String listingId, int quantity) {
+        productRepository.findById(listingId).ifPresent(product -> {
+            product.decreaseStock(quantity);
+            productRepository.save(product);
+        });
+    }
+
     public List<Product> getProductsBySupplier(String supplierId) {
         List<Product> products = new ArrayList<>();
         for (Product product : productRepository.findAll()) {

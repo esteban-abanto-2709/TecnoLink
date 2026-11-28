@@ -44,6 +44,13 @@ public class Product extends Listing {
         }
     }
 
+    public void decreaseStock(int quantity) {
+        if (quantity > stock) {
+            throw new IllegalStateException("Not enough stock for product " + getId());
+        }
+        stock -= quantity;
+    }
+
     public String getBrand() {
         return brand;
     }

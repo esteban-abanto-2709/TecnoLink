@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-017] Comprar no descuenta el stock (2026-11-28 12:25)
+El proveedor carga el stock al publicar y editar, la ficha muestra las unidades o "Agotado", y la compra descuenta
+el stock y responde 409 si no alcanza.
+
 ## [TD-001] El buscador del header no conserva el término (2026-11-28 12:16)
 El buscador del header es un componente cliente que lee `q` en `/search`, dentro de un `Suspense`, así que la caja
 muestra el término actual y se puede refinar la búsqueda.

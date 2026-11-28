@@ -10,6 +10,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 class ProductTest {
     private static final Specification RAM = new Specification("RAM", "16", "GB");
@@ -76,5 +77,36 @@ class ProductTest {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> product.update("Laptop", "Lenovo", 100, "nueva", null, -1))
                 .withMessage("Product stock cannot be negative");
+    }
+
+    @Test
+    void decreaseStockSubtractsTheQuantity() {
+        Product product = product(List.of(RAM));
+        product.update("Laptop", "Lenovo", 100, "nueva", null, 10);
+
+        product.decreaseStock(3);
+
+        assertThat(product.getStock()).isEqualTo(7);
+    }
+
+    @Test
+    void decreaseStockCanEmptyIt() {
+        Product product = product(List.of(RAM));
+        product.update("Laptop", "Lenovo", 100, "nueva", null, 10);
+
+        product.decreaseStock(10);
+
+        assertThat(product.getStock()).isZero();
+    }
+
+    @Test
+    void decreaseStockRejectsMoreThanAvailable() {
+        Product product = product(List.of(RAM));
+        product.update("Laptop", "Lenovo", 100, "nueva", null, 10);
+
+        assertThatIllegalStateException()
+                .isThrownBy(() -> product.decreaseStock(11))
+                .withMessage("Not enough stock for product laptop");
+        assertThat(product.getStock()).isEqualTo(10);
     }
 }

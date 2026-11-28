@@ -49,6 +49,7 @@ public class OrderService {
             ListingSummary listing = catalogService.findActiveListing(item.itemId())
                     .orElseThrow(() -> new IllegalArgumentException(
                             "Item not found or not available: " + item.itemId()));
+            catalogService.reserveStock(item.itemId(), item.quantity());
             details.add(new OrderDetail(item.itemId(), listing.name(), item.quantity(), listing.price(),
                     round2(listing.price() * item.quantity())));
         }
