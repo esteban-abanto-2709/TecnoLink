@@ -105,7 +105,7 @@ de otro test.
 | 4 | RM-053 | Cliente: checkout, mis compras, reseña, cotizaciones y puntos | RM-050 | Hecho |
 | 5 | RM-054 | Proveedor: panel, publicar y editar, responder cotizaciones | RM-050 | Hecho |
 | 6 | RM-055 | Administrador: categorías y revisión de proveedores | RM-050 | Hecho |
-| 7 | RM-056 | Transversal: móvil sin desborde (HU-20) y errores sin conexión | RM-051 a RM-055 | Abierto |
+| 7 | RM-056 | Transversal: móvil sin desborde (HU-20) y errores sin conexión | RM-051 a RM-055 | Hecho |
 | 8 | RM-057 | Videos por rol para la sustentación | RM-053 a RM-055 | Abierto |
 
 ## [RM-029] Persistencia en MySQL (APF3)

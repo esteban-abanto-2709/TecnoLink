@@ -13,6 +13,9 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-056] Tests e2e en móvil y sin conexión (2026-11-28 11:40)
+Proyecto `mobile` (Pixel 7) que revisa que las pantallas de cada rol no desborden y que el header se use con taps, y los mensajes propios de cada página cuando la API no responde.
+
 ## [RM-055] Tests e2e del administrador (2026-11-28 11:19)
 Panel con los totales del seed, crear, renombrar, desactivar y reactivar categorías con su efecto en el catálogo, y verificar o suspender proveedores con lo que ve el suspendido.
 
