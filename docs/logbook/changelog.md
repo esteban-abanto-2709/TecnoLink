@@ -13,6 +13,9 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-051] Tests e2e del área pública (2026-11-28 09:57)
+Búsqueda y filtros, fichas de equipo y servicio, perfil del proveedor, comparador, carrito y links del pie de página.
+
 ## [RM-050] Base de los tests e2e con Playwright (2026-11-28 09:43)
 `apps/e2e` con Playwright en el contenedor `e2e` (perfil `e2e`), helpers para vaciar la base y cargar el seed y para entrar con cada rol demo, y un test de humo.
 
