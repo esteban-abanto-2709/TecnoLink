@@ -43,10 +43,10 @@ quedan sin exposición.
 
 ## Alcance de esta etapa
 
-El front es un prototipo con datos mock y el backend expone la API REST que lo
-reemplazará. Sin logística de entrega y **sin pasarela de pago real**: el flujo de
-compra se completa dentro de la plataforma pero no mueve dinero. La primera
-versión apunta a proveedores y clientes de Lima Metropolitana.
+El front consume la API REST del backend, que persiste en MySQL. Sin logística de
+entrega y **sin pasarela de pago real**: el flujo de compra se completa dentro de la
+plataforma pero no mueve dinero. La primera versión apunta a proveedores y clientes
+de Lima Metropolitana.
 
 ## Cómo está construido
 
@@ -85,14 +85,13 @@ nombre. Si el original cambia, el markdown se regenera en el mismo commit.
 
 ## Estado
 
-**API en construcción** en `apps/api`, con persistencia en MySQL. Están listos
-catálogo, proveedores y publicaciones, administración, puntos y beneficios, y
-cotizaciones con el comparador; faltan los endpoints de reseñas, pedidos y
-usuarios. El avance por módulo está en el macro plan de
+**API completa** en `apps/api`, con persistencia en MySQL: catálogo, proveedores y
+publicaciones, administración, puntos y beneficios, cotizaciones con el comparador,
+reseñas, pedidos y usuarios. El avance por módulo está en el macro plan de
 [`docs/logbook/roadmap.md`](docs/logbook/roadmap.md).
 
-**Front: prototipo completo.** Las 23 pantallas están construidas y las 20 historias de
-usuario del informe (HU-01 … HU-20) están cubiertas, con datos mock y sin backend.
+**Front: integrado con la API.** Las 23 pantallas están construidas y las 20 historias de
+usuario del informe (HU-01 … HU-20) están cubiertas, con los datos de la API.
 Se recorren de punta a punta las tres experiencias: cliente, proveedor y
 administrador.
 

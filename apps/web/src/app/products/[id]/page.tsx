@@ -122,6 +122,7 @@ export default async function Page({ params }: PageProps<"/products/[id]">) {
                   id: product.id,
                   kind: "product",
                   name: product.name,
+                  categoryId: product.categoryId,
                   price: product.price,
                 }}
               />

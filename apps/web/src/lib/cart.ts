@@ -8,6 +8,7 @@ export type CartLine = {
   id: string;
   kind: CategoryKind;
   name: string;
+  categoryId: string;
   price: number;
   quantity: number;
 };

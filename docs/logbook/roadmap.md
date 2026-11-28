@@ -12,7 +12,7 @@ Al terminar una tarea se mueve al changelog y se borra de aquí.
 
 **Front (cumplido):** prototipo web navegable de punta a punta en `apps/web`, con datos mock,
 que permite recorrer las experiencias completas de cliente, proveedor y administrador
-(RM-001 a RM-018). Lo siguiente del front es conectarlo a la API (plan 11 del macro plan).
+(RM-001 a RM-018). El plan 11 del macro plan lo conectó a la API (RM-040 a RM-049) y ya no usa datos mock.
 
 **Meta de la API:** la API REST que necesita el frontend (`apps/web`) para dejar los datos mock.
 Los endpoints salen de lo que hoy resuelven `src/data/catalog.ts` y los stores de `src/lib/*.ts`.
@@ -59,7 +59,7 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 | 8 | `quotes` (Esteban) | Cotizaciones y comparador | RM-023 | Hecho |
 | 9 | `orders` (Leyla) | Compra simulada (+ puntos) | RM-024 | Hecho |
 | 10 | `iam` (Benjamin) | Registro e inicio de sesión | RM-028 | Hecho |
-| 11 | Front (Esteban) | Conectar `apps/web` a la API: ver "Macro plan 11" | RM-040 a RM-049 | En progreso |
+| 11 | Front (Esteban) | Conectar `apps/web` a la API: ver "Macro plan 11" | RM-040 a RM-049 | Hecho |
 
 Fuera de este plan: RM-029 (MySQL, APF3; en progreso) y RM-030 (Spring Security, entrega final).
 
@@ -85,14 +85,7 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 | 7 | RM-046 | Puntos y beneficios | RM-041 | Hecho |
 | 8 | RM-047 | Panel del proveedor | RM-041, RM-042, RM-044 | Hecho |
 | 9 | RM-048 | Panel del administrador | RM-041 | Hecho |
-| 10 | RM-049 | Limpieza del mock | RM-040 a RM-048 | Pendiente |
-
-## [RM-049] Limpieza del mock
-- **Objetivo:** borrar los datos de `src/data/catalog.ts` y los stores que la API reemplazó (el carrito se queda),
-  cerrar TD-002 y actualizar `CLAUDE.md` (las reglas de prototipo con datos mock dejan de aplicar).
-- **Hecho cuando:** ningún archivo de `apps/web` lee datos de `src/data/catalog.ts`, `pnpm build` pasa y la demo de
-  punta a punta corre con Docker.
-- **Fecha:** 2026-11-27 · **Estado:** Abierto
+| 10 | RM-049 | Limpieza del mock | RM-040 a RM-048 | Hecho |
 
 ## [RM-029] Persistencia en MySQL (APF3)
 - **Objetivo:** pasar los repositorios en memoria a Spring Data JPA + MySQL con las 4 piezas del profesor

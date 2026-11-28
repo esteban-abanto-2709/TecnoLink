@@ -64,22 +64,6 @@ export type Review = {
 
 export type QuoteStatus = "sent" | "answered" | "expired";
 
-export type Quote = {
-  id: string;
-  itemId: string;
-  supplierId: string;
-  quantity: number;
-  requirement: string;
-  status: QuoteStatus;
-  requestedOn: string;
-  answer?: {
-    price: number;
-    validUntil: string;
-    conditions: string;
-    notes: string;
-  };
-};
-
 export type OrderLine = {
   itemId: string;
   name: string;

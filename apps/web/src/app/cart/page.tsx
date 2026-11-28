@@ -1,17 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 
 import { ButtonLink } from "@/components/button-link";
 import { CategoryIcon } from "@/components/category-icon";
 import { Button } from "@/components/ui/button";
-import { getCategory, getProduct, getService } from "@/data/catalog";
+import type { Category } from "@/data/types";
 import { pointsFor, removeFromCart, setQuantity, useCart } from "@/lib/cart";
+import { getCategories } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 
 export default function Page() {
   const { lines, total } = useCart();
+  const [categories, setCategories] = useState<Category[]>([]);
+
+  useEffect(() => {
+    getCategories().then(setCategories, () => {});
+  }, []);
 
   if (lines.length === 0) {
     return (
@@ -34,11 +41,9 @@ export default function Page() {
       <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_300px]">
         <ul className="divide-y divide-border border-y border-border">
           {lines.map((line) => {
-            const source =
-              line.kind === "product" ? getProduct(line.id) : getService(line.id);
-            const category = source
-              ? getCategory(source.categoryId)
-              : undefined;
+            const category = categories.find(
+              ({ id }) => id === line.categoryId
+            );
             const href =
               line.kind === "product"
                 ? `/products/${line.id}`
@@ -48,7 +53,7 @@ export default function Page() {
               <li key={line.id} className="flex flex-wrap gap-4 py-4">
                 <span className="grid size-16 shrink-0 place-items-center rounded-lg bg-muted">
                   <CategoryIcon
-                    categoryId={source?.categoryId ?? ""}
+                    categoryId={line.categoryId}
                     className="size-6 text-muted-foreground"
                   />
                 </span>

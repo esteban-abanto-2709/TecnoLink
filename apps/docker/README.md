@@ -24,10 +24,9 @@ arranca vacía.
 
 ## Datos de prueba
 
-`scripts/seed.sql` (en la raíz del repo) carga el contenido del mock del front
-(`apps/web/src/data/catalog.ts`): proveedores, catálogo, reseñas, cotizaciones,
-pedidos, beneficios y puntos de `demo-client`. Con la API ya arriba, porque
-necesita las tablas:
+`scripts/seed.sql` (en la raíz del repo) es la fuente de los datos de prueba:
+proveedores, catálogo, reseñas, cotizaciones, pedidos, beneficios y puntos de
+`demo-client`. Se carga con la API ya arriba, porque necesita las tablas:
 
 ```bash
 docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /scripts/seed.sql'

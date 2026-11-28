@@ -5,6 +5,8 @@ anota **todo lo que la API de Spring Boot hace distinto** y lo que hay que cambi
 calce. Se aplica en el plan 11 del macro plan de [`logbook/roadmap.md`](logbook/roadmap.md). Cada módulo
 nuevo agrega sus diferencias aquí. Al final están los contratos entre módulos de la API.
 
+**Plan 11 terminado (RM-049):** el front ya no tiene datos mock; todo sale de la API por `src/lib/*.ts`. Las columnas "Front hoy" y "Reemplaza en el front" quedan como registro de lo que se reemplazó.
+
 ## Generales
 
 | Tema | API | Front hoy | Cambio en el front |

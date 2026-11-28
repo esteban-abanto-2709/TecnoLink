@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-049] Limpieza del mock (2026-11-28 01:32)
+Se borró `src/data/catalog.ts`: el front lee todo de la API y `pnpm check` ahora verifica formatos y el mapa de rutas.
+Con esto cierra el plan 11.
+
 ## [RM-048] Panel del administrador (2026-11-28 01:23)
 Categorías y proveedores se gestionan en la API desde `/admin`.
 Se borraron los stores locales de administración y de proveedores.

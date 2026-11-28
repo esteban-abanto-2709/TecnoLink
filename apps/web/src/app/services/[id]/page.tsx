@@ -135,6 +135,7 @@ export default async function Page({ params }: PageProps<"/services/[id]">) {
                   id: service.id,
                   kind: "service",
                   name: service.name,
+                  categoryId: service.categoryId,
                   price: service.price,
                 }}
               />

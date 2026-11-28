@@ -1,13 +1,21 @@
-import type { CatalogQuery } from "@/data/catalog";
 import type {
   CatalogItem,
   Category,
+  CategoryKind,
   Product,
   Review,
   Service,
   Supplier,
 } from "@/data/types";
 import { ApiError, apiGet, fromApiEnum, toApiEnum } from "@/lib/api";
+
+type CatalogQuery = {
+  query?: string;
+  categoryId?: string;
+  kind?: CategoryKind;
+  minPrice?: number;
+  maxPrice?: number;
+};
 
 type ApiCategory = Omit<Category, "kind"> & { kind: string };
 
