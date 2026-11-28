@@ -15,7 +15,7 @@ nuevo agrega sus diferencias aquí. Al final están los contratos entre módulos
 | Errores | `404 {"error": "..."}` · `400 {"error": "..."}` · validación `400 {"errors": ["campo: mensaje"]}` · conflicto de estado `409 {"error": "..."}` · `401 {"error": "..."}` (credenciales incorrectas en login) | No maneja errores: los mocks no fallan | Leer `error` / `errors` y mostrarlos en español en la UI |
 | Precios | `double`: `1899.0` | `number` | Ninguno |
 | Ids | Los mismos slugs del mock | Igual | Ninguno |
-| CORS | Se agrega en el plan 11 con `@CrossOrigin` para `localhost:3000` y `tecno-link.vercel.app` | — | Ninguno |
+| CORS | Acepta peticiones del navegador solo desde `tecnolink.cors.allowed-origins`, una lista separada por comas. Por defecto: `http://localhost:3000` (Docker local) y `https://tecno-link.vercel.app` (front desplegado) | — | Si el front corre en otro origen, agregarlo a esa propiedad |
 
 ## Catálogo (RM-020)
 
