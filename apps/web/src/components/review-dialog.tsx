@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Star } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -16,9 +17,11 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ApiError } from "@/lib/api";
+import { getReviews } from "@/lib/catalog";
 import { REVIEW_POINTS } from "@/lib/points";
-import { addReview, useReviewsFor } from "@/lib/reviews";
-import { useSession } from "@/lib/session";
+import { publishReview } from "@/lib/reviews";
+import { useClientId } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 type ReviewDialogProps = {
@@ -26,15 +29,55 @@ type ReviewDialogProps = {
   targetName: string;
 };
 
+function errorMessage(error: unknown, targetName: string): string {
+  const status = error instanceof ApiError ? error.status : null;
+  if (status === 409) return `Ya publicaste una reseña de ${targetName}.`;
+  if (status === 400) return "Revisa la calificación y el comentario.";
+  if (status === 0) {
+    return "No pudimos conectar con el servidor. Intenta de nuevo.";
+  }
+  return "No pudimos publicar la reseña. Intenta de nuevo.";
+}
+
 export function ReviewDialog({ targetId, targetName }: ReviewDialogProps) {
-  const session = useSession();
-  const { reviewed } = useReviewsFor(targetId);
+  const clientId = useClientId();
+  const [check, setCheck] = useState<{
+    clientId: string;
+    reviewed: boolean;
+  } | null>(null);
+  const [pending, setPending] = useState(false);
   const [open, setOpen] = useState(false);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
 
-  if (reviewed) {
+  useEffect(() => {
+    if (!clientId) return;
+    getReviews(targetId)
+      .then(({ reviews }) =>
+        reviews.some((review) => review.clientId === clientId)
+      )
+      .catch(() => false)
+      .then((reviewed) => setCheck({ clientId, reviewed }));
+  }, [clientId, targetId]);
+
+  if (!clientId) {
+    return (
+      <span className="text-sm text-muted-foreground">
+        <Link
+          href="/login"
+          className="text-primary underline-offset-4 hover:underline"
+        >
+          Inicia sesión
+        </Link>{" "}
+        como cliente para reseñar
+      </span>
+    );
+  }
+
+  if (check?.clientId !== clientId) return null;
+
+  if (check.reviewed) {
     return (
       <span className="text-sm text-muted-foreground">
         Reseña registrada · +{REVIEW_POINTS} puntos
@@ -42,23 +85,32 @@ export function ReviewDialog({ targetId, targetName }: ReviewDialogProps) {
     );
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!clientId) return;
 
     if (comment.trim().length < 10) {
       setError("Escribe al menos 10 caracteres para que la reseña sirva.");
       return;
     }
 
-    addReview({
-      targetId,
-      author: session?.name ?? "Cliente",
-      rating,
-      comment: comment.trim(),
-    });
     setError("");
-    setComment("");
-    setOpen(false);
+    setPending(true);
+    try {
+      await publishReview({
+        clientId,
+        targetId,
+        rating,
+        comment: comment.trim(),
+      });
+      setCheck({ clientId, reviewed: true });
+      setComment("");
+      setOpen(false);
+    } catch (error) {
+      setError(errorMessage(error, targetName));
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -133,7 +185,9 @@ export function ReviewDialog({ targetId, targetName }: ReviewDialogProps) {
                 </Button>
               }
             />
-            <Button type="submit">Publicar reseña</Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Publicando…" : "Publicar reseña"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

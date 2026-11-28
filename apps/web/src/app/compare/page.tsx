@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Scale, X } from "lucide-react";
 
@@ -7,7 +8,8 @@ import { ButtonLink } from "@/components/button-link";
 import { CategoryIcon } from "@/components/category-icon";
 import { Button } from "@/components/ui/button";
 import { getProduct, getSupplier } from "@/data/catalog";
-import type { Product, Review } from "@/data/types";
+import type { Product } from "@/data/types";
+import { getReviews } from "@/lib/catalog";
 import {
   MAX_COMPARE,
   clearCompare,
@@ -15,14 +17,16 @@ import {
   useCompare,
 } from "@/lib/compare";
 import { formatPrice } from "@/lib/format";
-import { averageOf, reviewsWith, useOwnReviews } from "@/lib/reviews";
 
 type Row = {
   label: string;
   values: string[];
 };
 
-function buildRows(products: Product[], ownReviews: Review[]): Row[] {
+function buildRows(
+  products: Product[],
+  ratings: Record<string, number | null>
+): Row[] {
   const specKeys = Array.from(
     new Set(products.flatMap((product) => Object.keys(product.specs)))
   );
@@ -42,7 +46,8 @@ function buildRows(products: Product[], ownReviews: Review[]): Row[] {
     {
       label: "Calificación",
       values: products.map((product) => {
-        const rating = averageOf(reviewsWith(ownReviews, product.id));
+        const rating = ratings[product.id];
+        if (rating === undefined) return "…";
         return rating === null ? "Sin reseñas" : `${rating.toFixed(1)} de 5`;
       }),
     },
@@ -55,10 +60,20 @@ function buildRows(products: Product[], ownReviews: Review[]): Row[] {
 
 export default function Page() {
   const { ids } = useCompare();
-  const ownReviews = useOwnReviews();
+  const [ratings, setRatings] = useState<Record<string, number | null>>({});
   const products = ids
     .map((id) => getProduct(id))
     .filter((product): product is Product => product !== undefined);
+
+  useEffect(() => {
+    for (const id of ids) {
+      getReviews(id)
+        .then(({ average }) =>
+          setRatings((current) => ({ ...current, [id]: average }))
+        )
+        .catch(() => {});
+    }
+  }, [ids]);
 
   if (products.length < 2) {
     return (
@@ -75,7 +90,7 @@ export default function Page() {
     );
   }
 
-  const rows = buildRows(products, ownReviews);
+  const rows = buildRows(products, ratings);
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">

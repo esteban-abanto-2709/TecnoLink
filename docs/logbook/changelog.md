@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-043] Reseñas (2026-11-28 00:44)
+Las estrellas y las reseñas salen de la API desde el servidor y publicar usa `POST /reviews` con el cliente de la
+sesión; se borró el store local de reseñas.
+
 ## [RM-042] Catálogo público (2026-11-28 00:27)
 La portada, la búsqueda, las fichas y el perfil del proveedor leen de la API desde el servidor con
 `src/lib/catalog.ts`; si la API no responde se ve una página de error.

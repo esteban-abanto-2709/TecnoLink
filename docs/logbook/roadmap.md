@@ -79,19 +79,13 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 | 1 | RM-040 | Base: CORS, cliente `src/lib/api.ts` y el front en Docker | — | Hecho |
 | 2 | RM-041 | Sesión contra `iam` | RM-040 | Hecho |
 | 3 | RM-042 | Catálogo público | RM-040 | Hecho |
-| 4 | RM-043 | Reseñas | RM-041, RM-042 | En progreso |
+| 4 | RM-043 | Reseñas | RM-041, RM-042 | Hecho |
 | 5 | RM-044 | Cotizaciones y comparador del cliente | RM-041, RM-042 | Pendiente |
 | 6 | RM-045 | Pedidos | RM-041, RM-042 | Pendiente |
 | 7 | RM-046 | Puntos y beneficios | RM-041 | Pendiente |
 | 8 | RM-047 | Panel del proveedor | RM-041, RM-042, RM-044 | Pendiente |
 | 9 | RM-048 | Panel del administrador | RM-041 | Pendiente |
 | 10 | RM-049 | Limpieza del mock | RM-040 a RM-048 | Pendiente |
-
-## [RM-043] Reseñas
-- **Objetivo:** `ReviewList` y `Rating` leen `GET /reviews?targetId=`; publicar usa `POST /reviews` con el `userId`
-  de la sesión.
-- **Hecho cuando:** una reseña nueva aparece en la ficha y suma 50 puntos, y una segunda del mismo cliente muestra el error.
-- **Fecha:** 2026-11-27 · **Estado:** En progreso (2026-11-28)
 
 ## [RM-044] Cotizaciones y comparador del cliente
 - **Objetivo:** `/quotes`, `/quotes/new` y `/compare` usan `/quote-requests` y `/comparisons`; el comparador guarda en

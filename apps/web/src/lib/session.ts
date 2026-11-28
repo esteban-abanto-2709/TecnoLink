@@ -112,6 +112,11 @@ export function useSession(): Session | null {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
 
+export function useClientId(): string | null {
+  const session = useSession();
+  return session?.role === "client" ? session.userId : null;
+}
+
 export function useActiveSupplierId(): string {
   return useSession()?.supplierId ?? DEMO_SUPPLIER_ID;
 }

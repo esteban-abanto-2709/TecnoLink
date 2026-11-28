@@ -118,11 +118,14 @@ El proveedor registrado tiene un UUID como id; hasta RM-047 el panel lo lee del 
 
 | Endpoint | Reemplaza en el front | Diferencias |
 |---|---|---|
-| `GET /api/v1/reviews?targetId={id}` | `reviewsFor`, `ratingFor`, `useReviewsFor`, `averageOf` | Responde `{ reviews, average }`: reseñas de la más nueva a la más antigua y promedio redondeado a 1 decimal (`null` sin reseñas). `targetId` es un producto, un servicio o un proveedor; uno sin reseñas da lista vacía, no `404`. Ya no hay reseñas propias que fusionar (`reviewsWith`) |
-| `POST /api/v1/reviews` | `addReview` (`ReviewDialog`, `SupplierReviewDialog`) | Body `{ clientId, targetId, rating, comment? }`, con `rating` de 1 a 5 y `comment` de hasta 1000 caracteres. Responde `201 Review`. Un autor que no es cliente o un destino inexistente da `400`; reseñar dos veces lo mismo da `409`. Suma 50 puntos al cliente con el movimiento `Reseña de {nombre}`: el front ya no los deriva de su store |
+| `GET /api/v1/reviews?targetId={id}` | `reviewsFor`, `ratingFor`, `useReviewsFor`, `averageOf` | Responde `{ reviews, average }`: reseñas de la más nueva a la más antigua y promedio redondeado a 1 decimal (`null` sin reseñas). `targetId` es un producto, un servicio o un proveedor; uno sin reseñas da lista vacía, no `404`. |
+| `POST /api/v1/reviews` | `addReview` (`ReviewDialog`, `SupplierReviewDialog`) | Body `{ clientId, targetId, rating, comment? }`, con `rating` de 1 a 5 y `comment` de hasta 1000 caracteres. Responde `201 Review`. Un autor que no es cliente o un destino inexistente da `400`; reseñar dos veces lo mismo da `409`. Suma 50 puntos al cliente con el movimiento `Reseña de {nombre}` |
 
 `Review` = `{ id, targetId, clientId, author, rating, comment, date }`. `id` es numérico (el mock usa `"rev-01"`),
 `clientId` es nuevo y `author` es el nombre del cliente.
+
+El front lee las reseñas desde el servidor en las páginas públicas y publica desde `ReviewDialog` en `/orders`; sin
+sesión de cliente pide iniciar sesión.
 
 ## Pedidos (RM-024)
 
