@@ -36,7 +36,8 @@ public class SupplierListingController implements SupplierListingApi {
     public ResponseEntity<Product> publishProduct(@PathVariable String supplierId,
                                                   @Valid @RequestBody PublishProductRequest request) {
         Product product = supplierService.publishProduct(supplierId, request.name(), request.brand(),
-                request.categoryId(), request.price(), request.description(), toSpecs(request.specs()));
+                request.categoryId(), request.price(), request.description(), toSpecs(request.specs()),
+                request.stock() == null ? 0 : request.stock());
         return ResponseEntity.status(201).body(product);
     }
 
@@ -45,7 +46,7 @@ public class SupplierListingController implements SupplierListingApi {
     public Product editProduct(@PathVariable String supplierId, @PathVariable String productId,
                                @Valid @RequestBody UpdateProductRequest request) {
         return supplierService.editProduct(supplierId, productId, request.name(), request.brand(),
-                request.price(), request.description(), toSpecs(request.specs()));
+                request.price(), request.description(), toSpecs(request.specs()), request.stock());
     }
 
     @Override

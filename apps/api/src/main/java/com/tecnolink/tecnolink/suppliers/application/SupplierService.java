@@ -59,19 +59,20 @@ public class SupplierService {
     }
 
     public Product publishProduct(String supplierId, String name, String brand, String categoryId,
-                                  double price, String description, List<Specification> specs) {
+                                  double price, String description, List<Specification> specs, int stock) {
         getSupplierAllowedToPublish(supplierId);
-        return catalogService.createProduct(supplierId, name, brand, categoryId, price, description, specs);
+        return catalogService.createProduct(supplierId, name, brand, categoryId, price, description, specs,
+                stock);
     }
 
     public Product editProduct(String supplierId, String productId, String name, String brand,
-                               double price, String description, List<Specification> specs) {
+                               double price, String description, List<Specification> specs, Integer stock) {
         getSupplierAllowedToPublish(supplierId);
         Product product = catalogService.getProduct(productId);
         if (!product.getSupplierId().equals(supplierId)) {
             throw new NotFoundException("Product " + productId + " not found for supplier " + supplierId);
         }
-        return catalogService.updateProduct(productId, name, brand, price, description, specs);
+        return catalogService.updateProduct(productId, name, brand, price, description, specs, stock);
     }
 
     public TechService publishService(String supplierId, String name, String categoryId, double price,

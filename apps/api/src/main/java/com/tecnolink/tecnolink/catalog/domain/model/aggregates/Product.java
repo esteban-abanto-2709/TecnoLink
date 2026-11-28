@@ -14,29 +14,34 @@ import java.util.Set;
 public class Product extends Listing {
     private String brand;
     private final String model;
-    private final int stock;
+    private int stock;
     private List<Specification> specs;
 
     public Product(String id, String name, String brand, String model, String categoryId, String supplierId,
                    double price, String description, List<String> images, LocalDate publishedOn,
                    ListingStatus status, int stock, List<Specification> specs) {
         super(id, name, categoryId, supplierId, price, description, images, publishedOn, status);
-        if (stock < 0) {
-            throw new IllegalArgumentException("Product stock cannot be negative");
-        }
+        checkStock(stock);
         this.brand = brand == null ? null : brand.trim();
         this.model = model;
         this.stock = stock;
         this.specs = copyOf(specs == null ? List.of() : specs);
     }
 
-    public void update(String name, String brand, double price, String description, List<Specification> specs) {
+    public void update(String name, String brand, double price, String description, List<Specification> specs,
+                       Integer stock) {
+        if (stock != null) {
+            checkStock(stock);
+        }
         List<Specification> newSpecs = specs == null ? this.specs : copyOf(specs);
         updateListing(name, price, description);
         if (brand != null) {
             this.brand = brand.trim();
         }
         this.specs = newSpecs;
+        if (stock != null) {
+            this.stock = stock;
+        }
     }
 
     public String getBrand() {
@@ -53,6 +58,12 @@ public class Product extends Listing {
 
     public List<Specification> getSpecs() {
         return Collections.unmodifiableList(specs);
+    }
+
+    private static void checkStock(int stock) {
+        if (stock < 0) {
+            throw new IllegalArgumentException("Product stock cannot be negative");
+        }
     }
 
     private static List<Specification> copyOf(List<Specification> specs) {

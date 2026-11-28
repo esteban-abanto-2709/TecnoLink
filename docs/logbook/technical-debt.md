@@ -21,7 +21,7 @@ changelog y se borra de aquí.
   unidades. Se dejó así porque la compra es simulada.
 - **Impacto futuro:** si la demo muestra el stock, no baja al comprar. Se corrige con un método de `CatalogService` que
   descuente y rechace la compra cuando no alcance.
-- **Fecha:** 2026-11-27 · **Estado:** Abierto
+- **Fecha:** 2026-11-27 · **Estado:** En progreso (2026-11-28)
 
 ## [TD-013] El handler global convierte cualquier excepción genérica de Java en respuesta de negocio
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/shared/interfaces/rest/RestExceptionHandler.java`

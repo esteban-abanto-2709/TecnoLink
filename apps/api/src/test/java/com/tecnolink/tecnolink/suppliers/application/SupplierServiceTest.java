@@ -22,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -47,10 +48,11 @@ class SupplierServiceTest {
 
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> service.publishProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva",
-                        null))
+                        null, 0))
                 .withMessage("Supplier techperu is suspended");
 
-        verify(catalogService, never()).createProduct(any(), any(), any(), any(), anyDouble(), any(), any());
+        verify(catalogService, never()).createProduct(any(), any(), any(), any(), anyDouble(), any(), any(),
+                anyInt());
     }
 
     @Test
@@ -58,9 +60,18 @@ class SupplierServiceTest {
         List<Specification> specs = List.of(new Specification("RAM", "16", "GB"));
         when(supplierRepository.findById("techperu")).thenReturn(Optional.of(supplier(SupplierStatus.VERIFIED)));
 
-        service.publishProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva", specs);
+        service.publishProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva", specs, 0);
 
-        verify(catalogService).createProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva", specs);
+        verify(catalogService).createProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva", specs, 0);
+    }
+
+    @Test
+    void publishPassesTheStockToTheCatalog() {
+        when(supplierRepository.findById("techperu")).thenReturn(Optional.of(supplier(SupplierStatus.VERIFIED)));
+
+        service.publishProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva", null, 7);
+
+        verify(catalogService).createProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva", null, 7);
     }
 
     @Test
@@ -71,9 +82,9 @@ class SupplierServiceTest {
         when(catalogService.getProduct("lenovo-ideapad-3")).thenReturn(product);
 
         assertThatExceptionOfType(NotFoundException.class).isThrownBy(() -> service.editProduct(
-                "techperu", "lenovo-ideapad-3", "Laptop", "Lenovo", 100, "nueva", null));
+                "techperu", "lenovo-ideapad-3", "Laptop", "Lenovo", 100, "nueva", null, 5));
 
-        verify(catalogService, never()).updateProduct(any(), any(), any(), anyDouble(), any(), any());
+        verify(catalogService, never()).updateProduct(any(), any(), any(), anyDouble(), any(), any(), any());
     }
 
     @Test

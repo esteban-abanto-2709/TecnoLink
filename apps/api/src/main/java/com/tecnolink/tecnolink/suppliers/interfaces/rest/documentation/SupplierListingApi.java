@@ -15,7 +15,7 @@ import org.springframework.http.ResponseEntity;
 
 @Tag(name = "Supplier listings", description = "Publicaciones del proveedor")
 public interface SupplierListingApi {
-    @Operation(summary = "Publicar producto", description = "Publica un producto a nombre del proveedor. Las especificaciones son opcionales.")
+    @Operation(summary = "Publicar producto", description = "Publica un producto a nombre del proveedor. Las especificaciones son opcionales. El stock es opcional (0 a 9999); si no se envia, queda en 0.")
     @ApiResponses({
         @ApiResponse(responseCode = "201", description = "Operacion exitosa"),
         @ApiResponse(responseCode = "400", description = "Body invalido o especificacion repetida, categoria inactiva o de otro tipo, o proveedor suspendido"),
@@ -26,7 +26,7 @@ public interface SupplierListingApi {
             @Parameter(description = "Identificador del proveedor", required = true, example = "techperu") String supplierId,
             PublishProductRequest request);
 
-    @Operation(summary = "Editar producto", description = "Actualiza un producto del proveedor. Las especificaciones son opcionales; al editar, si no se envian, se conservan las actuales.")
+    @Operation(summary = "Editar producto", description = "Actualiza un producto del proveedor. Las especificaciones son opcionales; al editar, si no se envian, se conservan las actuales. El stock es opcional (0 a 9999); si no se envia, se conserva el actual.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Operacion exitosa"),
         @ApiResponse(responseCode = "400", description = "Body invalido o especificacion repetida, o proveedor suspendido"),

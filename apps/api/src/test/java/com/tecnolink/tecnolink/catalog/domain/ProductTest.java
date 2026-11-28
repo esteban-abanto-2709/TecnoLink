@@ -28,7 +28,7 @@ class ProductTest {
                 .isThrownBy(() -> product(repeated))
                 .withMessage("Specification ram is repeated");
         assertThatIllegalArgumentException()
-                .isThrownBy(() -> product.update("Laptop", "Lenovo", 100, "nueva", repeated))
+                .isThrownBy(() -> product.update("Laptop", "Lenovo", 100, "nueva", repeated, null))
                 .withMessage("Specification ram is repeated");
     }
 
@@ -37,7 +37,7 @@ class ProductTest {
         Specification disk = new Specification("Disco", "512", "GB");
         Product product = product(List.of(RAM));
 
-        product.update("Laptop", "Lenovo", 100, "nueva", List.of(disk));
+        product.update("Laptop", "Lenovo", 100, "nueva", List.of(disk), null);
 
         assertThat(product.getSpecs()).containsExactly(disk);
     }
@@ -46,8 +46,35 @@ class ProductTest {
     void updateWithoutSpecificationsKeepsThem() {
         Product product = product(List.of(RAM));
 
-        product.update("Laptop", "Lenovo", 100, "nueva", null);
+        product.update("Laptop", "Lenovo", 100, "nueva", null, null);
 
         assertThat(product.getSpecs()).containsExactly(RAM);
+    }
+
+    @Test
+    void updateChangesTheStock() {
+        Product product = product(List.of(RAM));
+
+        product.update("Laptop", "Lenovo", 100, "nueva", null, 5);
+
+        assertThat(product.getStock()).isEqualTo(5);
+    }
+
+    @Test
+    void updateWithoutStockKeepsIt() {
+        Product product = product(List.of(RAM));
+
+        product.update("Laptop", "Lenovo", 100, "nueva", null, null);
+
+        assertThat(product.getStock()).isEqualTo(1);
+    }
+
+    @Test
+    void updateRejectsNegativeStock() {
+        Product product = product(List.of(RAM));
+
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> product.update("Laptop", "Lenovo", 100, "nueva", null, -1))
+                .withMessage("Product stock cannot be negative");
     }
 }

@@ -139,17 +139,17 @@ public class CatalogService {
     }
 
     public Product createProduct(String supplierId, String name, String brand, String categoryId,
-                                 double price, String description, List<Specification> specs) {
+                                 double price, String description, List<Specification> specs, int stock) {
         checkCategoryAccepts(categoryId, CategoryKind.PRODUCT);
         Product product = new Product(uniqueListingId(name), name, brand, null, categoryId, supplierId,
-                price, description, List.of(), LocalDate.now(), ListingStatus.ACTIVE, 0, specs);
+                price, description, List.of(), LocalDate.now(), ListingStatus.ACTIVE, stock, specs);
         return productRepository.save(product);
     }
 
     public Product updateProduct(String id, String name, String brand, double price, String description,
-                                 List<Specification> specs) {
+                                 List<Specification> specs, Integer stock) {
         Product product = getProduct(id);
-        product.update(name, brand, price, description, specs);
+        product.update(name, brand, price, description, specs, stock);
         return productRepository.save(product);
     }
 
