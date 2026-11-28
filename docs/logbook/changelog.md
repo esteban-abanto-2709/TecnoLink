@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [WL-002] Link público con Cloudflare Tunnel (2026-11-28 09:32)
+Perfil `tunnel` en `apps/docker` que publica el front en un link de `trycloudflare.com`; en Docker el navegador
+llama a la API por el mismo origen (rewrite de Next) y la API acepta `*.trycloudflare.com` por CORS.
+
 ## [RM-049] Limpieza del mock (2026-11-28 01:32)
 Se borró `src/data/catalog.ts`: el front lee todo de la API y `pnpm check` ahora verifica formatos y el mapa de rutas.
 Con esto cierra el plan 11.

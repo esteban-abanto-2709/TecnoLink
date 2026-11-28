@@ -11,6 +11,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ARG NEXT_PUBLIC_API_URL=http://localhost:8080
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ARG API_PROXY_URL=
+ENV API_PROXY_URL=$API_PROXY_URL
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN mkdir -p public && pnpm build
 
