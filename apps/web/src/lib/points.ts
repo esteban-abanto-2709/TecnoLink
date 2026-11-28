@@ -7,7 +7,6 @@ import {
   pointsMovements as mockMovements,
 } from "@/data/catalog";
 import type { PointsMovement } from "@/data/types";
-import { useOwnOrders } from "@/lib/orders";
 
 export const REVIEW_POINTS = 50;
 
@@ -75,20 +74,10 @@ export function redeemBenefit(benefitId: string) {
 
 export function usePoints() {
   const own = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const orders = useOwnOrders();
 
-  const fromOrders: PointsMovement[] = orders.map((order) => ({
-    id: `pts-${order.id}`,
-    date: order.date,
-    description: `Compra ${order.id}`,
-    points: order.pointsEarned,
-  }));
-
-  const movements = [
-    ...own,
-    ...fromOrders,
-    ...mockMovements,
-  ].sort((a, b) => b.date.localeCompare(a.date));
+  const movements = [...own, ...mockMovements].sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
 
   const balance = movements.reduce(
     (sum, movement) => sum + movement.points,

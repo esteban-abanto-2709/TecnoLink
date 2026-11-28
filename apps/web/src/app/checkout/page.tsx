@@ -4,29 +4,58 @@ import { useState, type FormEvent } from "react";
 import { CircleCheckBig, Info } from "lucide-react";
 
 import { ButtonLink } from "@/components/button-link";
+import { SignInNotice } from "@/components/sign-in-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { ApiError } from "@/lib/api";
 import { clearCart, pointsFor, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
-import { placeOrder } from "@/lib/orders";
-import type { Order } from "@/data/types";
+import {
+  paymentMethodLabels,
+  placeOrder,
+  type ClientOrder,
+  type PaymentMethod,
+} from "@/lib/orders";
+import { useClientId, useSession } from "@/lib/session";
 
-const paymentMethods = [
-  { id: "transfer", label: "Transferencia bancaria" },
-  { id: "cash", label: "Pago contra entrega" },
-  { id: "card", label: "Tarjeta de crédito o débito" },
-];
+function errorMessage(error: unknown): string {
+  const status = error instanceof ApiError ? error.status : null;
+  if (status === 400) {
+    return "Algún equipo o servicio de tu carrito ya no está disponible. Revisa el carrito e intenta de nuevo.";
+  }
+  if (status === 0) {
+    return "No pudimos conectar con el servidor. Intenta de nuevo.";
+  }
+  return "No pudimos registrar tu compra. Intenta de nuevo.";
+}
 
 export default function Page() {
   const { lines, total } = useCart();
-  const [confirmation, setConfirmation] = useState<Order | null>(null);
+  const session = useSession();
+  const clientId = useClientId();
+  const [confirmation, setConfirmation] = useState<ClientOrder | null>(null);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setConfirmation(placeOrder(lines, total));
-    clearCart();
+    if (!clientId) return;
+    const paymentMethod = new FormData(event.currentTarget).get(
+      "payment"
+    ) as PaymentMethod;
+
+    setError("");
+    setPending(true);
+    try {
+      setConfirmation(await placeOrder(clientId, paymentMethod, lines));
+      clearCart();
+    } catch (error) {
+      setError(errorMessage(error));
+    } finally {
+      setPending(false);
+    }
   }
 
   if (confirmation) {
@@ -63,6 +92,9 @@ export default function Page() {
             </span>
           </div>
           <p className="text-sm text-muted-foreground">
+            Forma de pago: {paymentMethodLabels[confirmation.paymentMethod]}
+          </p>
+          <p className="text-sm text-muted-foreground">
             Sumaste {confirmation.pointsEarned} puntos de fidelización.
           </p>
         </div>
@@ -89,6 +121,17 @@ export default function Page() {
     );
   }
 
+  if (!clientId) {
+    return (
+      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+        <h1 className="text-2xl font-semibold">Completar la compra</h1>
+        <div className="mt-8">
+          <SignInNotice action="completar tu compra" />
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
       <h1 className="text-2xl font-semibold">Completar la compra</h1>
@@ -108,7 +151,13 @@ export default function Page() {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="name">Nombre completo</Label>
-                <Input id="name" name="name" required autoComplete="name" />
+                <Input
+                  id="name"
+                  name="name"
+                  required
+                  autoComplete="name"
+                  defaultValue={session?.name}
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Correo electrónico</Label>
@@ -118,6 +167,7 @@ export default function Page() {
                   type="email"
                   required
                   autoComplete="email"
+                  defaultValue={session?.email}
                 />
               </div>
               <div className="space-y-2">
@@ -149,13 +199,13 @@ export default function Page() {
           <section className="space-y-4">
             <h2 className="text-lg font-semibold">Forma de pago</h2>
             <RadioGroup defaultValue="transfer" name="payment" className="gap-2">
-              {paymentMethods.map((method) => (
+              {Object.entries(paymentMethodLabels).map(([id, label]) => (
                 <Label
-                  key={method.id}
+                  key={id}
                   className="flex items-center gap-3 rounded-lg border border-border p-3"
                 >
-                  <RadioGroupItem value={method.id} />
-                  {method.label}
+                  <RadioGroupItem value={id} />
+                  {label}
                 </Label>
               ))}
             </RadioGroup>
@@ -187,8 +237,14 @@ export default function Page() {
             Ganarás {pointsFor(total)} puntos de fidelización.
           </p>
 
-          <Button type="submit" className="w-full">
-            Confirmar compra
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
+
+          <Button type="submit" className="w-full" disabled={pending}>
+            {pending ? "Confirmando…" : "Confirmar compra"}
           </Button>
         </aside>
       </form>

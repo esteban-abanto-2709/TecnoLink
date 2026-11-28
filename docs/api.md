@@ -147,6 +147,9 @@ Errores: un `userId` que no es de un cliente da `404 {"error": "Client X not fou
 no disponible o repetido (`{"error": "..."}`); una cantidad menor que 1, un pedido sin líneas o sin `paymentMethod`
 (`{"errors": [...]}`); y un `paymentMethod` inválido (`{"error": "Malformed request body"}`).
 
+En el front, sin sesión de cliente `/checkout` y `/orders` piden iniciar sesión; el carrito se vacía solo si la compra
+sale bien; los datos de contacto del checkout no se envían.
+
 ## Contratos entre módulos (servicios de aplicación)
 
 Además de estos servicios, `catalog` y `quotes` usan el estilo CQRS del profesor (`commands/`, `queries/` y sus

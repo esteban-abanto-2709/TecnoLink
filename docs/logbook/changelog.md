@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-045] Pedidos (2026-11-28 00:59)
+El checkout crea el pedido en la API con la forma de pago elegida y `/orders` lo lee de ahí; se borró el store local.
+Sin sesión de cliente se pide iniciar sesión.
+
 ## [RM-044] Cotizaciones y comparador del cliente (2026-11-28 00:51)
 Las cotizaciones del cliente y el comparador usan la API (`/quote-requests`, `/comparisons`); el navegador guarda solo
 el id de la comparación y sin sesión de cliente se pide iniciar sesión.

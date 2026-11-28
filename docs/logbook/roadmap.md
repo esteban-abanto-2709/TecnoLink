@@ -81,17 +81,11 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 | 3 | RM-042 | Catálogo público | RM-040 | Hecho |
 | 4 | RM-043 | Reseñas | RM-041, RM-042 | Hecho |
 | 5 | RM-044 | Cotizaciones y comparador del cliente | RM-041, RM-042 | Hecho |
-| 6 | RM-045 | Pedidos | RM-041, RM-042 | Pendiente |
+| 6 | RM-045 | Pedidos | RM-041, RM-042 | Hecho |
 | 7 | RM-046 | Puntos y beneficios | RM-041 | Pendiente |
 | 8 | RM-047 | Panel del proveedor | RM-041, RM-042, RM-044 | Pendiente |
 | 9 | RM-048 | Panel del administrador | RM-041 | Pendiente |
 | 10 | RM-049 | Limpieza del mock | RM-040 a RM-048 | Pendiente |
-
-## [RM-045] Pedidos
-- **Objetivo:** `/checkout` usa `POST /users/{userId}/orders` con el método de pago elegido y `/orders` lee el `GET`;
-  el carrito sigue en el navegador.
-- **Hecho cuando:** comprar el carrito crea un pedido `TL-AAAA-####` que aparece en `/orders` con sus puntos.
-- **Fecha:** 2026-11-27 · **Estado:** Abierto
 
 ## [RM-046] Puntos y beneficios
 - **Objetivo:** `/points` lee `GET /users/{userId}/points` y `GET /benefits`, y canjea con `POST .../redemptions`.
