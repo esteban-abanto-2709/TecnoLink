@@ -1,12 +1,12 @@
+import { Suspense } from "react";
 import Link from "next/link";
-import { Link2, Scale, Search, ShoppingCart } from "lucide-react";
+import { Link2, Scale, ShoppingCart } from "lucide-react";
 
 import { ButtonLink } from "@/components/button-link";
 import { CartCount } from "@/components/cart-count";
 import { CompareCount } from "@/components/compare-count";
+import { HeaderSearch, HeaderSearchForm } from "@/components/header-search";
 import { UserMenu } from "@/components/user-menu";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 export function SiteHeader() {
   return (
@@ -20,19 +20,9 @@ export function SiteHeader() {
           <span className="font-heading text-lg font-semibold">TecnoLink</span>
         </Link>
 
-        <form action="/search" className="order-3 w-full sm:order-none sm:flex-1">
-          <div className="flex gap-2">
-            <Input
-              type="search"
-              name="q"
-              aria-label="Buscar equipos y servicios"
-              placeholder="Laptop, impresora, soporte técnico…"
-            />
-            <Button type="submit" size="icon" aria-label="Buscar">
-              <Search />
-            </Button>
-          </div>
-        </form>
+        <Suspense fallback={<HeaderSearchForm />}>
+          <HeaderSearch />
+        </Suspense>
 
         <nav className="ml-auto flex items-center gap-1">
           <ButtonLink

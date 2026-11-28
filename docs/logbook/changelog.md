@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-001] El buscador del header no conserva el término (2026-11-28 12:16)
+El buscador del header es un componente cliente que lee `q` en `/search`, dentro de un `Suspense`, así que la caja
+muestra el término actual y se puede refinar la búsqueda.
+
 ## [TD-019] La validación del navegador tapa los mensajes propios de algunos formularios (2026-11-28 12:13)
 El diálogo de respuesta ya no tiene `min` en subtotal y vigencia, así que muestra sus mensajes propios en español.
 Los `required` nativos de los formularios se mantienen para los campos vacíos.

@@ -82,14 +82,3 @@ changelog y se borra de aquí.
   bien es tocar la escala del sistema de diseño, no cada pantalla, así que conviene
   decidirlo de una vez antes de que haya más pantallas.
 - **Fecha:** 2026-08-31 · **Estado:** Abierto
-
-## [TD-001] El buscador del header no conserva el término
-- **Ubicación:** `apps/web/src/components/site-header.tsx`
-- **Riesgo:** 3/10
-- **Problema:** el input del header siempre arranca vacío. Al llegar a `/search?q=laptop`
-  el término se ve en el título de la pantalla pero no en la caja, así que refinar una
-  búsqueda obliga a reescribirla completa.
-- **Impacto futuro:** se nota apenas se encadenan dos búsquedas, que es lo que hace
-  cualquiera comparando equipos. Resolverlo pide leer `useSearchParams` en un componente
-  cliente con su frontera de Suspense, o mover el buscador dentro de cada página.
-- **Fecha:** 2026-08-31 · **Estado:** Abierto

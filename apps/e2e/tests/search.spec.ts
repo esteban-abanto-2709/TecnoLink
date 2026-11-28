@@ -37,6 +37,20 @@ test("la búsqueda del header encuentra por nombre", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("el buscador del header conserva el término", async ({ page }) => {
+  await page.goto("/search?q=lenovo");
+  const searchbox = page
+    .getByRole("banner")
+    .getByRole("searchbox", { name: "Buscar equipos y servicios" });
+  await expect(searchbox).toHaveValue("lenovo");
+  await searchbox.fill("epson");
+  await searchbox.press("Enter");
+  await expect(page).toHaveURL(/q=epson/);
+  await expect(searchbox).toHaveValue("epson");
+  await page.goto("/");
+  await expect(searchbox).toHaveValue("");
+});
+
 test("la búsqueda encuentra por proveedor y sin tildes", async ({ page }) => {
   await page.goto("/search?q=techperu");
   await expect(resultCount(page, "4 resultados")).toBeVisible();
