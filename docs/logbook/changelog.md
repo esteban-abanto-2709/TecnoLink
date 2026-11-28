@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-044] Cotizaciones y comparador del cliente (2026-11-28 00:51)
+Las cotizaciones del cliente y el comparador usan la API (`/quote-requests`, `/comparisons`); el navegador guarda solo
+el id de la comparación y sin sesión de cliente se pide iniciar sesión.
+
 ## [RM-043] Reseñas (2026-11-28 00:44)
 Las estrellas y las reseñas salen de la API desde el servidor y publicar usa `POST /reviews` con el cliente de la
 sesión; se borró el store local de reseñas.

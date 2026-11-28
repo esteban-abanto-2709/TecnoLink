@@ -6,82 +6,125 @@ import { Scale, X } from "lucide-react";
 
 import { ButtonLink } from "@/components/button-link";
 import { CategoryIcon } from "@/components/category-icon";
+import { SignInNotice } from "@/components/sign-in-notice";
 import { Button } from "@/components/ui/button";
-import { getProduct, getSupplier } from "@/data/catalog";
 import type { Product } from "@/data/types";
-import { getReviews } from "@/lib/catalog";
+import { getProduct, getReviews, getSuppliers } from "@/lib/catalog";
 import {
   MAX_COMPARE,
   clearCompare,
-  removeFromCompare,
+  getComparisonTable,
+  toggleCompare,
   useCompare,
 } from "@/lib/compare";
 import { formatPrice } from "@/lib/format";
+import { useClientId } from "@/lib/session";
 
 type Row = {
   label: string;
   values: string[];
 };
 
-function buildRows(
-  products: Product[],
-  ratings: Record<string, number | null>
-): Row[] {
-  const specKeys = Array.from(
-    new Set(products.flatMap((product) => Object.keys(product.specs)))
-  );
+type Comparison = {
+  products: Product[];
+  rows: Row[];
+};
 
-  return [
-    {
-      label: "Precio",
-      values: products.map((product) => formatPrice(product.price)),
-    },
-    { label: "Marca", values: products.map((product) => product.brand) },
-    {
-      label: "Proveedor",
-      values: products.map(
-        (product) => getSupplier(product.supplierId)?.name ?? "—"
-      ),
-    },
-    {
-      label: "Calificación",
-      values: products.map((product) => {
-        const rating = ratings[product.id];
-        if (rating === undefined) return "…";
-        return rating === null ? "Sin reseñas" : `${rating.toFixed(1)} de 5`;
-      }),
-    },
-    ...specKeys.map((key) => ({
-      label: key,
-      values: products.map((product) => product.specs[key] ?? "—"),
-    })),
-  ];
+async function loadComparison(
+  comparisonId: number,
+  ids: string[]
+): Promise<Comparison> {
+  const [table, found, suppliers, averages] = await Promise.all([
+    getComparisonTable(comparisonId),
+    Promise.all(ids.map((id) => getProduct(id))),
+    getSuppliers(),
+    Promise.all(
+      ids.map(async (id) => [id, (await getReviews(id)).average] as const)
+    ),
+  ]);
+  const ratings = new Map(averages);
+  const columns = table.productIds.flatMap((id, index) => {
+    const product = found.find((item) => item?.id === id);
+    return product ? [{ product, index }] : [];
+  });
+  const products = columns.map(({ product }) => product);
+
+  return {
+    products,
+    rows: [
+      {
+        label: "Precio",
+        values: products.map((product) => formatPrice(product.price)),
+      },
+      { label: "Marca", values: products.map((product) => product.brand) },
+      {
+        label: "Proveedor",
+        values: products.map(
+          (product) =>
+            suppliers.find((supplier) => supplier.id === product.supplierId)
+              ?.name ?? "—"
+        ),
+      },
+      {
+        label: "Calificación",
+        values: products.map((product) => {
+          const average = ratings.get(product.id);
+          return average == null ? "Sin reseñas" : `${average.toFixed(1)} de 5`;
+        }),
+      },
+      ...table.rows.map((row) => ({
+        label: row.specification,
+        values: columns.map(({ index }) =>
+          row.values[index] === "-" ? "—" : row.values[index]
+        ),
+      })),
+    ],
+  };
 }
 
 export default function Page() {
-  const { ids } = useCompare();
-  const [ratings, setRatings] = useState<Record<string, number | null>>({});
-  const products = ids
-    .map((id) => getProduct(id))
-    .filter((product): product is Product => product !== undefined);
+  const clientId = useClientId();
+  const { ids, comparisonId } = useCompare(clientId);
+  const idsKey = ids.join(",");
+  const key = `${comparisonId}:${idsKey}`;
+  const [loaded, setLoaded] = useState<{
+    key: string;
+    comparison: Comparison | null;
+  }>();
 
   useEffect(() => {
-    for (const id of ids) {
-      getReviews(id)
-        .then(({ average }) =>
-          setRatings((current) => ({ ...current, [id]: average }))
-        )
-        .catch(() => {});
-    }
-  }, [ids]);
+    const selected = idsKey.split(",");
+    if (comparisonId === null || selected.length < 2) return;
+    let active = true;
+    const done = (comparison: Comparison | null) => {
+      if (active) {
+        setLoaded({ key: `${comparisonId}:${idsKey}`, comparison });
+      }
+    };
+    loadComparison(comparisonId, selected).then(done, () => done(null));
+    return () => {
+      active = false;
+    };
+  }, [comparisonId, idsKey]);
 
-  if (products.length < 2) {
+  if (!clientId) {
+    return (
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
+        <h1 className="text-2xl font-semibold">Comparador de equipos</h1>
+        <div className="mt-8">
+          <SignInNotice action="comparar equipos" />
+        </div>
+      </main>
+    );
+  }
+
+  if (ids.length < 2) {
     return (
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center gap-3 px-6 py-24 text-center">
         <Scale className="size-6 text-muted-foreground" aria-hidden />
         <h1 className="text-2xl font-semibold">Comparador de equipos</h1>
         <p className="text-muted-foreground">
-          {products.length === 0
+          {ids.length === 0
             ? `Elige hasta ${MAX_COMPARE} equipos desde el catálogo para verlos enfrentados atributo por atributo.`
             : "Falta al menos un equipo más para poder comparar."}
         </p>
@@ -90,7 +133,26 @@ export default function Page() {
     );
   }
 
-  const rows = buildRows(products, ratings);
+  const current = loaded?.key === key ? loaded : undefined;
+
+  if (!current?.comparison) {
+    return (
+      <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
+        <h1 className="text-2xl font-semibold">Comparador de equipos</h1>
+        {current ? (
+          <p role="alert" className="mt-8 text-sm text-destructive">
+            No pudimos cargar la comparación. Intenta de nuevo.
+          </p>
+        ) : (
+          <p className="mt-8 text-sm text-muted-foreground">
+            Cargando comparación…
+          </p>
+        )}
+      </main>
+    );
+  }
+
+  const { products, rows } = current.comparison;
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
@@ -131,7 +193,9 @@ export default function Page() {
                       size="icon-sm"
                       className="size-9 sm:size-7"
                       aria-label={`Quitar ${product.name} del comparador`}
-                      onClick={() => removeFromCompare(product.id)}
+                      onClick={() =>
+                        toggleCompare(clientId, product.id).catch(() => {})
+                      }
                     >
                       <X />
                     </Button>

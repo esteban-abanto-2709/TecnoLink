@@ -1,9 +1,10 @@
 "use client";
 
 import { useCompare } from "@/lib/compare";
+import { useClientId } from "@/lib/session";
 
 export function CompareCount() {
-  const { count } = useCompare();
+  const { count } = useCompare(useClientId());
 
   if (count === 0) return null;
 

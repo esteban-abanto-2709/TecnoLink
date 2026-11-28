@@ -83,7 +83,10 @@ export default function Page() {
     );
   }
 
-  const { quotes, items, suppliers } = current;
+  const { items, suppliers } = current;
+  const quotes = current.quotes.toSorted(
+    (a, b) => b.requestedOn.localeCompare(a.requestedOn) || b.id - a.id
+  );
 
   if (quotes.length === 0) {
     return (

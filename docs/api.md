@@ -83,21 +83,24 @@ El usuario va en la ruta. Hasta el plan 10 el front usa `demo-client`, que es el
 
 ## Cotizaciones y comparador (RM-023)
 
-Contrato definido por el backend (recurso por agregado y filtros con `?param=`). El front adapta `lib/quotes.ts` y `lib/compare.ts`.
+Contrato definido por el backend (recurso por agregado y filtros con `?param=`). El front usa `lib/quotes.ts` y `lib/compare.ts`.
 
 | Endpoint | Reemplaza en el front | Diferencias |
 |---|---|---|
-| `POST /api/v1/quote-requests` | `QuoteForm` (`/quotes/new`) | Body `{ clientId, listingId, quantity, requirement }` → `201`. Nace con `status: SENT` y `requestedOn` de hoy. Cliente o publicación inexistente, publicación que no esté `ACTIVE` o proveedor suspendido dan `400` |
-| `GET /api/v1/quote-requests?clientId=` | `/quotes` | El cliente va como parámetro, no se deduce de la sesión |
+| `POST /api/v1/quote-requests` | `QuoteForm` (`/quotes/new`) | El front envía el `userId` de la sesión como `clientId`. Body `{ clientId, listingId, quantity, requirement }` → `201`. Nace con `status: SENT` y `requestedOn` de hoy. Cliente o publicación inexistente, publicación que no esté `ACTIVE` o proveedor suspendido dan `400` |
+| `GET /api/v1/quote-requests?clientId=` | `/quotes` | El cliente va como parámetro, no se deduce de la sesión: el front pasa el `userId` de la sesión |
 | `GET /api/v1/quote-requests?supplierId=` | `/supplier/quotes` | El proveedor sale de la publicación cotizada |
 | `GET /api/v1/quote-requests/{id}` | — | `404` si no existe |
 | `POST /api/v1/quote-requests/{id}/answer` | `QuoteAnswerDialog` | Body `{ validityDays, subtotal, conditions, notes? }` (no `price`/`validUntil`). `subtotal` admite hasta 2 decimales y un máximo de 9 999 999.99 (si no, `400`). La API calcula `igv` (18 %), `total` y `validUntil`. `notes` sin valor sale `null`. Responder dos veces da `409` |
 | `POST /api/v1/quote-requests/{id}/expire` | — | Guarda el vencimiento. Solo si ya pasó `validUntil`; si no, `409`. No hace falta llamarlo para ver `EXPIRED`: las lecturas ya lo calculan por fecha |
-| `POST /api/v1/comparisons` | `lib/compare.ts` (hoy en `localStorage`) | Body `{ clientId, productIds }`. Máximo 4 productos y sin repetir (`409`). Producto inexistente, que no esté `ACTIVE` o de un proveedor suspendido da `400` |
-| `POST /api/v1/comparisons/{id}/products` · `DELETE .../products/{productId}` | botón comparar | Agrega `{ productId }`, con las mismas reglas de `POST /comparisons`, o quita un producto |
-| `GET /api/v1/comparisons/{id}/table` | `/compare` | `{ comparisonId, productIds, rows: [{ specification, values }] }`. `values` sigue el orden de `productIds`; sin dato sale `"-"`. Las especificaciones salen del producto del catálogo (`specs`, las que carga el proveedor al publicar). Menos de 2 productos da `409` |
+| `POST /api/v1/comparisons` | `lib/compare.ts` | El front la crea al agregar el primer producto y guarda en el navegador su id junto con el cliente y los productos elegidos. Body `{ clientId, productIds }`. Máximo 4 productos y sin repetir (`409`). Producto inexistente, que no esté `ACTIVE` o de un proveedor suspendido da `400` |
+| `POST /api/v1/comparisons/{id}/products` · `DELETE .../products/{productId}` | botón comparar y la X de `/compare` | El front agrega o quita según lo que ya está elegido; si la comparación ya no existe (`404`), la descarta o crea otra. Agrega `{ productId }`, con las mismas reglas de `POST /comparisons`, o quita un producto |
+| `GET /api/v1/comparisons/{id}/table` | `/compare` | La pide con 2 productos o más y pone antes sus filas de precio, marca, proveedor y calificación. `{ comparisonId, productIds, rows: [{ specification, values }] }`. `values` sigue el orden de `productIds`; sin dato sale `"-"`. Las especificaciones salen del producto del catálogo (`specs`, las que carga el proveedor al publicar). Menos de 2 productos da `409` |
 
 `status` va en mayúsculas (`SENT`, `ANSWERED`, `EXPIRED`); una cotización respondida se muestra `EXPIRED` desde el día siguiente a `validUntil`. Las fechas usan la hora de Lima. Las respuestas de error usan el formato general: `404`/`400`/`409` con `{"error": "..."}`. Los campos inválidos del body dan `400` con `{"errors": ["campo: mensaje", ...]}`, todos a la vez.
+
+Sin sesión de cliente, `/quotes`, `/quotes/new` y `/compare` piden iniciar sesión, y el botón Comparar lleva a
+`/login`. La bandeja del proveedor (`/supplier/quotes`) sigue con el store local hasta RM-047.
 
 ## Usuarios y acceso (RM-028)
 

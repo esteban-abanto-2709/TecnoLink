@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Check, Scale } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { MAX_COMPARE, toggleCompare, useCompare } from "@/lib/compare";
+import { useClientId } from "@/lib/session";
 
 type CompareToggleProps = {
   productId: string;
@@ -11,11 +14,29 @@ type CompareToggleProps = {
 };
 
 export function CompareToggle({ productId, label }: CompareToggleProps) {
-  const { ids, isFull } = useCompare();
+  const router = useRouter();
+  const clientId = useClientId();
+  const { ids, isFull } = useCompare(clientId);
+  const [pending, setPending] = useState(false);
   const selected = ids.includes(productId);
-  const disabled = isFull && !selected;
+  const full = isFull && !selected;
+  const disabled = full || pending;
 
-  const title = disabled
+  async function toggle() {
+    if (!clientId) {
+      router.push("/login");
+      return;
+    }
+    setPending(true);
+    try {
+      await toggleCompare(clientId, productId);
+    } catch {
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const title = full
     ? `Ya estás comparando ${MAX_COMPARE} equipos`
     : selected
       ? "Quitar del comparador"
@@ -29,7 +50,7 @@ export function CompareToggle({ productId, label }: CompareToggleProps) {
         aria-label={title}
         title={title}
         disabled={disabled}
-        onClick={() => toggleCompare(productId)}
+        onClick={toggle}
       >
         {selected ? <Check /> : <Scale />}
       </Button>
@@ -40,8 +61,8 @@ export function CompareToggle({ productId, label }: CompareToggleProps) {
     <Button
       variant={selected ? "secondary" : "outline"}
       disabled={disabled}
-      title={disabled ? title : undefined}
-      onClick={() => toggleCompare(productId)}
+      title={full ? title : undefined}
+      onClick={toggle}
     >
       {selected ? <Check /> : <Scale />}
       {selected ? "En el comparador" : label}
