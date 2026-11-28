@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-029] Persistencia en MySQL (APF3) (2026-11-28 12:30)
+Todos los módulos persisten con Spring Data JPA en MySQL. El esquema sale de `scripts/schema.sql`, que MySQL carga al
+crear el volumen junto con `seed.sql`, y la API lo valida con `ddl-auto=validate`.
+
 ## [RM-056] Tests e2e en móvil y sin conexión (2026-11-28 11:40)
 Proyecto `mobile` (Pixel 7) que revisa que las pantallas de cada rol no desborden y que el header se use con taps, y los mensajes propios de cada página cuando la API no responde.
 

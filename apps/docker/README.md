@@ -19,14 +19,18 @@ docker compose up -d --build --wait
 | Salud | `tecnolink-api` | `http://localhost:8080/actuator/health` |
 | MySQL | `tecnolink-sql` | `localhost:3306`, base `tecnolink` |
 
-Las tablas las crea Hibernate al arrancar la API (`ddl-auto=update`), y la base
-arranca vacía.
+Al crear el volumen, MySQL corre `scripts/schema.sql` (las tablas) y, en
+desarrollo, `scripts/seed.sql` (los datos de prueba). La API solo valida que las
+tablas calcen con sus entidades (`ddl-auto=validate`) y no arranca si no calzan.
+Si cambia una entidad, hay que cambiar `schema.sql` y recrear la base con
+`docker compose down -v`.
 
 ## Datos de prueba
 
 `scripts/seed.sql` (en la raíz del repo) es la fuente de los datos de prueba:
 proveedores, catálogo, reseñas, cotizaciones, pedidos, beneficios y puntos de
-`demo-client`. Se carga con la API ya arriba, porque necesita las tablas:
+`demo-client`. Se carga solo al crear el volumen. Para recargarlo sobre una base
+que ya existe:
 
 ```bash
 docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /scripts/seed.sql'
@@ -41,7 +45,7 @@ Un archivo base y uno por entorno, que Compose fusiona:
 ```
 apps/docker/
 ├── compose.yaml           # lo común: servicios, healthchecks, red, volumen
-├── compose.override.yaml  # desarrollo: construye la API y el front, publica 3000, 8080 y 3306, monta scripts/ (se carga solo)
+├── compose.override.yaml  # desarrollo: construye la API y el front, publica 3000, 8080 y 3306, monta scripts/ y carga el seed al crear el volumen
 ├── .env.example           # plantilla; funciona tal cual en desarrollo
 └── .env                   # uno por máquina (ignorado por git)
 ```
@@ -98,6 +102,10 @@ docker compose up -d mysql
 
 Luego arranca `TecnolinkApplication` desde IntelliJ. Si la API en Docker está
 arriba ocupa el 8080: es una o la otra.
+
+Con Docker, el esquema y el seed ya vienen cargados. Si usas un MySQL local en
+vez del contenedor, corre `scripts/schema.sql` (y si quieres, `scripts/seed.sql`)
+una vez antes de arrancar la API.
 
 ## Comandos
 

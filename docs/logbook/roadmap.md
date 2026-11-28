@@ -24,7 +24,7 @@ Criterios de toda la API:
 - Arquitectura DDD + hexagonal: cada módulo con `domain/`, `application/`, `infrastructure/` e `interfaces/rest/`.
   Se sigue el buen estándar de Spring Boot; el estilo del profesor ya no obliga.
 - **APF2 (semana 8):** datos sintéticos en repositorios en memoria, cargados con el mismo contenido de `catalog.ts`.
-  **APF3 (semana 12):** MySQL con Spring Data (hoy todos los módulos ya persisten así, ver RM-029).
+  **APF3 (semana 12):** MySQL con Spring Data (tablas en `scripts/schema.sql`, datos en `scripts/seed.sql`).
   **Final (semana 18):** Spring Security.
 - **Lo del curso es la base, no el límite.** Se puede usar lo que no se vio en clase si se entiende y se sabe
   explicar. Swagger UI es parte del curso (semana 11) y la sustentación se hace con él.
@@ -62,7 +62,7 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 | 11 | Front (Esteban) | Conectar `apps/web` a la API: ver "Macro plan 11" | RM-040 a RM-049 | Hecho |
 | 12 | Tests e2e (Esteban) | Pruebas de punta a punta con Playwright: ver "Macro plan 12" | RM-050 a RM-057 | En progreso |
 
-Fuera de este plan: RM-029 (MySQL, APF3; en progreso) y RM-030 (Spring Security, entrega final).
+Fuera de este plan: RM-029 (MySQL, APF3; hecho) y RM-030 (Spring Security, entrega final).
 
 Usuario de cada petición (decidido en el plan 6): va en la ruta, `/api/v1/users/{userId}/...`, leído con
 `@PathVariable`. Los datos de ejemplo (movimientos, compras) son del usuario `demo-client`. Un `userId` que no es de
@@ -107,16 +107,6 @@ de otro test.
 | 6 | RM-055 | Administrador: categorías y revisión de proveedores | RM-050 | Hecho |
 | 7 | RM-056 | Transversal: móvil sin desborde (HU-20) y errores sin conexión | RM-051 a RM-055 | Hecho |
 | 8 | RM-057 | Videos por rol para la sustentación | RM-053 a RM-055 | Abierto |
-
-## [RM-029] Persistencia en MySQL (APF3)
-- **Objetivo:** pasar los repositorios en memoria a Spring Data JPA + MySQL con las 4 piezas del profesor
-  (entity, JpaRepository, assembler, adapter) sin tocar el dominio ni los controllers, y dejar los scripts
-  de creación y carga inicial en `/scripts`, como pide la rúbrica.
-- **Avance:** todos los módulos ya persisten con JPA en MySQL (las tablas las crea Hibernate con `ddl-auto=update`).
-  MySQL se levanta con Docker Compose desde `apps/docker` y los datos de prueba están en `scripts/seed.sql`.
-  Falta el script de creación de las tablas en `/scripts`.
-- **Hecho cuando:** con MySQL levantado y los scripts aplicados, todos los endpoints de RM-020 a RM-028 responden igual que en memoria y los datos sobreviven a un reinicio.
-- **Fecha:** 2026-10-02 · **Estado:** En progreso
 
 ## [RM-030] Seguridad con Spring Security y JWT (entrega final)
 - **Objetivo:** proteger la API: el login devuelve un JWT, el usuario actual sale del token, y cada ruta exige

@@ -4,6 +4,7 @@ services:
       - "3306:3306"
     volumes:
       - ../../scripts:/scripts:ro
+      - ../../scripts/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
 
   api:
     build:
