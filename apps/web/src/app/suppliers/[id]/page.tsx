@@ -5,28 +5,26 @@ import { ItemCard } from "@/components/item-card";
 import { Rating } from "@/components/rating";
 import { ReviewList } from "@/components/review-list";
 import {
-  catalogItems,
+  getCategories,
   getSupplier,
-  productsBySupplier,
-  servicesBySupplier,
-} from "@/data/catalog";
+  getSupplierItems,
+  getSuppliers,
+} from "@/lib/catalog";
 
 export default async function Page({ params }: PageProps<"/suppliers/[id]">) {
   const { id } = await params;
-  const supplier = getSupplier(id);
+  const supplier = await getSupplier(id);
 
   if (!supplier) notFound();
 
-  const items = catalogItems();
-  const productIds = new Set(
-    productsBySupplier(supplier.id).map((product) => product.id)
-  );
-  const serviceIds = new Set(
-    servicesBySupplier(supplier.id).map((service) => service.id)
-  );
+  const [categories, suppliers, items] = await Promise.all([
+    getCategories(),
+    getSuppliers(),
+    getSupplierItems(id),
+  ]);
 
-  const products = items.filter((item) => productIds.has(item.id));
-  const services = items.filter((item) => serviceIds.has(item.id));
+  const products = items.filter((item) => item.kind === "product");
+  const services = items.filter((item) => item.kind === "service");
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
@@ -67,7 +65,12 @@ export default async function Page({ params }: PageProps<"/suppliers/[id]">) {
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {products.map((item) => (
-              <ItemCard key={item.id} item={item} />
+              <ItemCard
+                key={item.id}
+                item={item}
+                category={categories.find(({ id }) => id === item.categoryId)}
+                supplier={suppliers.find(({ id }) => id === item.supplierId)}
+              />
             ))}
           </div>
         </section>
@@ -83,7 +86,12 @@ export default async function Page({ params }: PageProps<"/suppliers/[id]">) {
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((item) => (
-              <ItemCard key={item.id} item={item} />
+              <ItemCard
+                key={item.id}
+                item={item}
+                category={categories.find(({ id }) => id === item.categoryId)}
+                supplier={suppliers.find(({ id }) => id === item.supplierId)}
+              />
             ))}
           </div>
         </section>

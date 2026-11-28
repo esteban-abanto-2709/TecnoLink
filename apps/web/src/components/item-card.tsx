@@ -4,20 +4,18 @@ import { CompareToggle } from "@/components/compare-toggle";
 import { ItemThumb } from "@/components/item-thumb";
 import { Rating } from "@/components/rating";
 import { Badge } from "@/components/ui/badge";
-import { getCategory, getProduct, getSupplier } from "@/data/catalog";
-import type { CatalogItem } from "@/data/types";
+import type { CatalogItem, Category, Supplier } from "@/data/types";
 import { formatPrice, formatServicePrice } from "@/lib/format";
 
 type ItemCardProps = {
   item: CatalogItem;
+  category?: Category;
+  supplier?: Supplier;
 };
 
-export function ItemCard({ item }: ItemCardProps) {
+export function ItemCard({ item, category, supplier }: ItemCardProps) {
   const href =
     item.kind === "product" ? `/products/${item.id}` : `/services/${item.id}`;
-  const category = getCategory(item.categoryId);
-  const supplier = getSupplier(item.supplierId);
-  const brand = getProduct(item.id)?.brand;
   const price = item.pricing
     ? formatServicePrice(item.price, item.pricing)
     : formatPrice(item.price);
@@ -36,7 +34,7 @@ export function ItemCard({ item }: ItemCardProps) {
       >
       <ItemThumb
         categoryId={item.categoryId}
-        label={brand ?? category?.name}
+        label={category?.name}
         className="aspect-video"
       />
 

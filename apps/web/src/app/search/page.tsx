@@ -4,8 +4,8 @@ import { SearchX } from "lucide-react";
 import { ButtonLink } from "@/components/button-link";
 import { ItemCard } from "@/components/item-card";
 import { Badge } from "@/components/ui/badge";
-import { categories, getCategory, searchCatalog } from "@/data/catalog";
 import type { CategoryKind } from "@/data/types";
+import { getCategories, getSuppliers, searchCatalog } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 
 type SearchState = {
@@ -90,11 +90,16 @@ export default async function Page({ searchParams }: PageProps<"/search">) {
     price: first(params.price) || undefined,
   };
 
-  const category = state.category ? getCategory(state.category) : undefined;
   const range = priceRanges.find((option) => option.id === state.price);
   const kind = kinds.find((option) => option.id === state.type)?.id;
 
-  const results = searchCatalog({
+  const [categories, suppliers] = await Promise.all([
+    getCategories(),
+    getSuppliers(),
+  ]);
+  const category = categories.find(({ id }) => id === state.category);
+
+  const results = await searchCatalog({
     query: state.q,
     categoryId: category?.id,
     kind,
@@ -160,7 +165,12 @@ export default async function Page({ searchParams }: PageProps<"/search">) {
         {results.length > 0 ? (
           <div className="grid content-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {results.map((item) => (
-              <ItemCard key={item.id} item={item} />
+              <ItemCard
+                key={item.id}
+                item={item}
+                category={categories.find(({ id }) => id === item.categoryId)}
+                supplier={suppliers.find(({ id }) => id === item.supplierId)}
+              />
             ))}
           </div>
         ) : (

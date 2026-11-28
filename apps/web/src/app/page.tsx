@@ -1,14 +1,20 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Search } from "lucide-react";
 
 import { CategoryIcon } from "@/components/category-icon";
 import { ItemCard } from "@/components/item-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { catalogItems, categories } from "@/data/catalog";
+import { getCategories, getSuppliers, searchCatalog } from "@/lib/catalog";
 
-export default function Page() {
-  const items = catalogItems();
+export default async function Page() {
+  await connection();
+  const [categories, suppliers, items] = await Promise.all([
+    getCategories(),
+    getSuppliers(),
+    searchCatalog({}),
+  ]);
   const featuredProducts = items
     .filter((item) => item.kind === "product")
     .slice(0, 6);
@@ -75,7 +81,12 @@ export default function Page() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featuredProducts.map((item) => (
-              <ItemCard key={item.id} item={item} />
+              <ItemCard
+                key={item.id}
+                item={item}
+                category={categories.find(({ id }) => id === item.categoryId)}
+                supplier={suppliers.find(({ id }) => id === item.supplierId)}
+              />
             ))}
           </div>
         </section>
@@ -84,7 +95,12 @@ export default function Page() {
           <h2 className="text-xl font-semibold">Servicios tecnológicos</h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featuredServices.map((item) => (
-              <ItemCard key={item.id} item={item} />
+              <ItemCard
+                key={item.id}
+                item={item}
+                category={categories.find(({ id }) => id === item.categoryId)}
+                supplier={suppliers.find(({ id }) => id === item.supplierId)}
+              />
             ))}
           </div>
         </section>
