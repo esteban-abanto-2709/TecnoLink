@@ -82,15 +82,10 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 | 4 | RM-043 | Reseñas | RM-041, RM-042 | Hecho |
 | 5 | RM-044 | Cotizaciones y comparador del cliente | RM-041, RM-042 | Hecho |
 | 6 | RM-045 | Pedidos | RM-041, RM-042 | Hecho |
-| 7 | RM-046 | Puntos y beneficios | RM-041 | Pendiente |
+| 7 | RM-046 | Puntos y beneficios | RM-041 | Hecho |
 | 8 | RM-047 | Panel del proveedor | RM-041, RM-042, RM-044 | Pendiente |
 | 9 | RM-048 | Panel del administrador | RM-041 | Pendiente |
 | 10 | RM-049 | Limpieza del mock | RM-040 a RM-048 | Pendiente |
-
-## [RM-046] Puntos y beneficios
-- **Objetivo:** `/points` lee `GET /users/{userId}/points` y `GET /benefits`, y canjea con `POST .../redemptions`.
-- **Hecho cuando:** el saldo coincide con la API, canjear lo descuenta y un canje sin saldo muestra el error.
-- **Fecha:** 2026-11-27 · **Estado:** Abierto
 
 ## [RM-047] Panel del proveedor
 - **Objetivo:** el registro de proveedor, `/supplier/listings` (publicar y editar con especificaciones) y

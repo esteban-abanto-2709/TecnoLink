@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-046] Puntos y beneficios (2026-11-28 01:03)
+`/points` lee saldo, movimientos y beneficios de la API y canjea ahí.
+Se borró el store local de canjes.
+
 ## [RM-045] Pedidos (2026-11-28 00:59)
 El checkout crea el pedido en la API con la forma de pago elegida y `/orders` lo lee de ahí; se borró el store local.
 Sin sesión de cliente se pide iniciar sesión.
