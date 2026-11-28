@@ -79,6 +79,17 @@ El link cambia cada vez que se levanta el túnel y deja de funcionar al bajarlo
 (`docker compose --profile tunnel down`). Mientras esté arriba, cualquiera con el
 link entra a tu entorno: compártelo solo con el grupo.
 
+## Tests e2e
+
+Los tests de Playwright viven en `apps/e2e` y corren en el contenedor `tecnolink-e2e` (perfil `e2e`) contra `web`, `api` y `mysql`. Antes de cada archivo de test vacían la base y cargan `scripts/seed.sql`, así que usan las cuentas demo.
+
+```bash
+docker compose up -d --build --wait
+docker compose --profile e2e run --rm --build e2e
+```
+
+El reporte queda en `apps/e2e/playwright-report/index.html`; los videos y traces de los tests que fallan, en `apps/e2e/test-results/`. Para correr un solo archivo: `docker compose --profile e2e run --rm --build e2e pnpm exec playwright test tests/smoke.spec.ts`.
+
 ## Solo la base (para correr la API desde IntelliJ)
 
 ```bash
@@ -94,6 +105,7 @@ arriba ocupa el 8080: es una o la otra.
 # desde apps/docker/
 docker compose up -d --build --wait   # construir y levantar todo
 docker compose --profile tunnel up -d --build --wait   # lo mismo, más el link público
+docker compose --profile e2e run --rm --build e2e     # correr los tests e2e
 docker compose ps                     # estado y healthcheck
 docker compose logs -f api            # ver los logs de la API
 docker compose logs -f web            # ver los logs del front

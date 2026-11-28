@@ -10,7 +10,7 @@ services:
       context: ../api
       dockerfile: Dockerfile
     environment:
-      - TECNOLINK_CORS_ALLOWEDORIGINS=http://localhost:3000,https://*.trycloudflare.com
+      - TECNOLINK_CORS_ALLOWEDORIGINS=http://localhost:3000,http://web:3000,https://*.trycloudflare.com
     ports:
       - "8080:8080"
 
@@ -29,6 +29,27 @@ services:
     container_name: tecnolink-tunnel
     profiles: [ tunnel ]
     command: tunnel --no-autoupdate --url http://web:3000
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - tecnolink-network
+
+  e2e:
+    build:
+      context: ../e2e
+      dockerfile: Dockerfile
+    container_name: tecnolink-e2e
+    profiles: [ e2e ]
+    environment:
+      - BASE_URL=http://web:3000
+      - MYSQL_HOST=mysql
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - ../../scripts:/scripts:ro
+      - ../e2e/test-results:/e2e/test-results
+      - ../e2e/playwright-report:/e2e/playwright-report
     depends_on:
       web:
         condition: service_healthy

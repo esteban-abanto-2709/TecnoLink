@@ -60,6 +60,7 @@ cada módulo usa lo del anterior. Los dueños son los de [`responsabilidades.md`
 | 9 | `orders` (Leyla) | Compra simulada (+ puntos) | RM-024 | Hecho |
 | 10 | `iam` (Benjamin) | Registro e inicio de sesión | RM-028 | Hecho |
 | 11 | Front (Esteban) | Conectar `apps/web` a la API: ver "Macro plan 11" | RM-040 a RM-049 | Hecho |
+| 12 | Tests e2e (Esteban) | Pruebas de punta a punta con Playwright: ver "Macro plan 12" | RM-050 a RM-057 | En progreso |
 
 Fuera de este plan: RM-029 (MySQL, APF3; en progreso) y RM-030 (Spring Security, entrega final).
 
@@ -86,6 +87,26 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 | 8 | RM-047 | Panel del proveedor | RM-041, RM-042, RM-044 | Hecho |
 | 9 | RM-048 | Panel del administrador | RM-041 | Hecho |
 | 10 | RM-049 | Limpieza del mock | RM-040 a RM-048 | Hecho |
+
+## Macro plan 12: tests de punta a punta con Playwright
+
+Decisiones (2026-11-28): los tests viven en `apps/e2e`, paquete propio con su lockfile; corren en un contenedor con
+la imagen oficial de Playwright, como servicio de `apps/docker` bajo el profile `e2e`, contra `web` y `api`; antes
+de cada archivo de test se recarga `scripts/seed.sql`, así que usan las cuentas demo y corren en serie; solo
+Chromium, escritorio y un proyecto móvil; selectores por rol y texto visible, sin `data-testid`; video solo al
+fallar, salvo los recorridos de RM-057, que siempre graban. Cada RM crea sus propios datos de partida y no depende
+de otro test.
+
+| # | RM | Funcionalidad | Depende de | Estado |
+|---|---|---|---|---|
+| 1 | RM-050 | Base: `apps/e2e`, servicio en compose, recarga del seed, login por rol y un test de humo | — | Hecho |
+| 2 | RM-051 | Público: búsqueda y filtros, fichas, perfil del proveedor, comparador, carrito y links del pie | RM-050 | Abierto |
+| 3 | RM-052 | Cuenta: registro de cliente y proveedor, login, menú y cambio de rol, guardas de rol | RM-050 | Abierto |
+| 4 | RM-053 | Cliente: checkout, mis compras, reseña, cotizaciones y puntos | RM-050 | Abierto |
+| 5 | RM-054 | Proveedor: panel, publicar y editar, responder cotizaciones | RM-050 | Abierto |
+| 6 | RM-055 | Administrador: categorías y revisión de proveedores | RM-050 | Abierto |
+| 7 | RM-056 | Transversal: móvil sin desborde (HU-20) y errores sin conexión | RM-051 a RM-055 | Abierto |
+| 8 | RM-057 | Videos por rol para la sustentación | RM-053 a RM-055 | Abierto |
 
 ## [RM-029] Persistencia en MySQL (APF3)
 - **Objetivo:** pasar los repositorios en memoria a Spring Data JPA + MySQL con las 4 piezas del profesor

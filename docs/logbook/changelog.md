@@ -13,6 +13,9 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-050] Base de los tests e2e con Playwright (2026-11-28 09:43)
+`apps/e2e` con Playwright en el contenedor `e2e` (perfil `e2e`), helpers para vaciar la base y cargar el seed y para entrar con cada rol demo, y un test de humo.
+
 ## [WL-002] Link público con Cloudflare Tunnel (2026-11-28 09:32)
 Perfil `tunnel` en `apps/docker` que publica el front en un link de `trycloudflare.com`; en Docker el navegador
 llama a la API por el mismo origen (rewrite de Next) y la API acepta `*.trycloudflare.com` por CORS.
