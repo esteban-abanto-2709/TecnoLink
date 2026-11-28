@@ -13,6 +13,9 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-054] Tests e2e del proveedor (2026-11-28 10:51)
+Panel con los totales del seed, publicar un equipo con especificaciones y un servicio por hora, editar un precio, y responder una cotización que luego ve el cliente.
+
 ## [RM-053] Tests e2e del cliente (2026-11-28 10:12)
 Compra con sus puntos, mis compras, reseña con bono, cotizaciones del seed y una nueva, y puntos con canje.
 
