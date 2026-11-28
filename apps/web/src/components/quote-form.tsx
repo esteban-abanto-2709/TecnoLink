@@ -4,30 +4,43 @@ import { useState, type FormEvent } from "react";
 import { CircleCheckBig } from "lucide-react";
 
 import { ButtonLink } from "@/components/button-link";
+import { SignInNotice } from "@/components/sign-in-notice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { ApiError } from "@/lib/api";
 import { requestQuote } from "@/lib/quotes";
+import { useClientId } from "@/lib/session";
 
 type QuoteFormProps = {
   itemId: string;
   itemName: string;
-  supplierId: string;
   supplierName: string;
 };
+
+function errorMessage(error: unknown): string {
+  const status = error instanceof ApiError ? error.status : null;
+  if (status === 400) return "Esta publicación ya no recibe cotizaciones.";
+  if (status === 0) {
+    return "No pudimos conectar con el servidor. Intenta de nuevo.";
+  }
+  return "No pudimos enviar la solicitud. Intenta de nuevo.";
+}
 
 export function QuoteForm({
   itemId,
   itemName,
-  supplierId,
   supplierName,
 }: QuoteFormProps) {
-  const [sent, setSent] = useState<string | null>(null);
+  const clientId = useClientId();
+  const [sent, setSent] = useState<number | null>(null);
+  const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!clientId) return;
     const data = new FormData(event.currentTarget);
     const quantity = Number(data.get("quantity") ?? 1);
     const requirement = String(data.get("requirement") ?? "").trim();
@@ -40,18 +53,38 @@ export function QuoteForm({
     }
 
     setError("");
-    const quote = requestQuote({ itemId, supplierId, quantity, requirement });
-    setSent(quote.id);
+    setSending(true);
+    try {
+      const request = await requestQuote({
+        clientId,
+        listingId: itemId,
+        quantity,
+        requirement,
+      });
+      setSent(request.id);
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setSending(false);
+    }
   }
 
-  if (sent) {
+  if (!clientId) {
+    return (
+      <div className="mt-8 max-w-xl">
+        <SignInNotice action="solicitar una cotización" />
+      </div>
+    );
+  }
+
+  if (sent !== null) {
     return (
       <div className="mt-8 flex flex-col items-center gap-3 rounded-xl border border-border bg-card p-8 text-center">
         <CircleCheckBig className="size-8 text-primary" aria-hidden />
         <h2 className="text-xl font-semibold">Solicitud enviada</h2>
         <p className="max-w-md text-muted-foreground">
-          {supplierName} recibió tu solicitud {sent}. Cuando responda vas a ver
-          el precio, la vigencia y las condiciones en tus cotizaciones.
+          {supplierName} recibió tu solicitud n.° {sent}. Cuando responda vas a
+          ver el precio, la vigencia y las condiciones en tus cotizaciones.
         </p>
         <div className="flex flex-wrap justify-center gap-2 pt-2">
           <ButtonLink href="/quotes">Ver mis cotizaciones</ButtonLink>
@@ -98,7 +131,9 @@ export function QuoteForm({
         </p>
       ) : null}
 
-      <Button type="submit">Enviar solicitud</Button>
+      <Button type="submit" disabled={sending}>
+        {sending ? "Enviando…" : "Enviar solicitud"}
+      </Button>
     </form>
   );
 }

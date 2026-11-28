@@ -4,8 +4,35 @@ import { useSyncExternalStore } from "react";
 
 import { quotes as mockQuotes } from "@/data/catalog";
 import type { Quote, QuoteStatus } from "@/data/types";
+import { apiGet, apiSend, fromApiEnum } from "@/lib/api";
 
 export type QuoteAnswer = NonNullable<Quote["answer"]>;
+
+export type QuoteRequest = {
+  id: number;
+  listingId: string;
+  requestedOn: string;
+  quantity: number;
+  requirement: string;
+  status: QuoteStatus;
+  quote: {
+    validUntil: string;
+    subtotal: number;
+    igv: number;
+    total: number;
+    conditions: string;
+    notes: string;
+  } | null;
+};
+
+type ApiQuoteRequest = Omit<QuoteRequest, "status" | "quote"> & {
+  status: string;
+  quote:
+    | (Omit<NonNullable<QuoteRequest["quote"]>, "notes"> & {
+        notes: string | null;
+      })
+    | null;
+};
 
 export const quoteStatusLabels: Record<QuoteStatus, string> = {
   sent: "Enviada",
@@ -59,38 +86,36 @@ function getServerSnapshot(): QuoteState {
   return EMPTY;
 }
 
-function today(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
+function toQuoteRequest({
+  status,
+  quote,
+  ...request
+}: ApiQuoteRequest): QuoteRequest {
+  return {
+    ...request,
+    status: fromApiEnum<QuoteStatus>(status),
+    quote: quote && { ...quote, notes: quote.notes ?? "" },
+  };
 }
 
-function quoteCode(): string {
-  const random = Math.floor(Math.random() * 1000)
-    .toString()
-    .padStart(3, "0");
-  return `cot-${random}`;
-}
-
-export function requestQuote(input: {
-  itemId: string;
-  supplierId: string;
+export async function requestQuote(input: {
+  clientId: string;
+  listingId: string;
   quantity: number;
   requirement: string;
-}): Quote {
-  const quote: Quote = {
-    id: quoteCode(),
-    itemId: input.itemId,
-    supplierId: input.supplierId,
-    quantity: input.quantity,
-    requirement: input.requirement,
-    status: "sent",
-    requestedOn: today(),
-  };
+}): Promise<QuoteRequest> {
+  return toQuoteRequest(
+    await apiSend<ApiQuoteRequest>("POST", "/quote-requests", input)
+  );
+}
 
-  update({ ...state, own: [quote, ...state.own] });
-  return quote;
+export async function getClientQuotes(
+  clientId: string
+): Promise<QuoteRequest[]> {
+  const requests = await apiGet<ApiQuoteRequest[]>(
+    `/quote-requests?clientId=${encodeURIComponent(clientId)}`
+  );
+  return requests.map(toQuoteRequest);
 }
 
 export function answerQuote(id: string, answer: QuoteAnswer) {

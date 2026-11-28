@@ -4,7 +4,7 @@ import { FileText } from "lucide-react";
 import { ButtonLink } from "@/components/button-link";
 import { CategoryIcon } from "@/components/category-icon";
 import { QuoteForm } from "@/components/quote-form";
-import { getProduct, getService, getSupplier } from "@/data/catalog";
+import { getProduct, getService, getSupplier } from "@/lib/catalog";
 import { formatPrice, formatServicePrice } from "@/lib/format";
 
 function first(value: string | string[] | undefined): string | undefined {
@@ -15,10 +15,11 @@ export default async function Page({ searchParams }: PageProps<"/quotes/new">) {
   const params = await searchParams;
   const id = first(params.item) ?? "";
 
-  const product = getProduct(id);
-  const service = getService(id);
+  const [product, service] = id
+    ? await Promise.all([getProduct(id), getService(id)])
+    : [null, null];
   const item = product ?? service;
-  const supplier = item ? getSupplier(item.supplierId) : undefined;
+  const supplier = item ? await getSupplier(item.supplierId) : null;
 
   if (!item || !supplier) {
     return (
@@ -71,7 +72,6 @@ export default async function Page({ searchParams }: PageProps<"/quotes/new">) {
       <QuoteForm
         itemId={item.id}
         itemName={item.name}
-        supplierId={supplier.id}
         supplierName={supplier.name}
       />
     </main>

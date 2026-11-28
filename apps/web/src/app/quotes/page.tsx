@@ -1,14 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { FileText } from "lucide-react";
 
 import { ButtonLink } from "@/components/button-link";
+import { SignInNotice } from "@/components/sign-in-notice";
 import { Badge } from "@/components/ui/badge";
-import { getProduct, getService, getSupplier } from "@/data/catalog";
-import type { QuoteStatus } from "@/data/types";
+import type { CatalogItem, QuoteStatus, Supplier } from "@/data/types";
+import { getSuppliers, searchCatalog } from "@/lib/catalog";
 import { formatDate, formatPrice } from "@/lib/format";
-import { quoteStatusLabels, useQuotes } from "@/lib/quotes";
+import {
+  getClientQuotes,
+  quoteStatusLabels,
+  type QuoteRequest,
+} from "@/lib/quotes";
+import { useClientId } from "@/lib/session";
 
 const statusVariants: Record<
   QuoteStatus,
@@ -19,8 +26,64 @@ const statusVariants: Record<
   expired: "outline",
 };
 
+type Result = { clientId: string } & (
+  | {
+      failed: false;
+      quotes: QuoteRequest[];
+      items: CatalogItem[];
+      suppliers: Supplier[];
+    }
+  | { failed: true }
+);
+
 export default function Page() {
-  const quotes = useQuotes();
+  const clientId = useClientId();
+  const [result, setResult] = useState<Result | null>(null);
+
+  useEffect(() => {
+    if (!clientId) return;
+    let active = true;
+    Promise.all([
+      getClientQuotes(clientId),
+      searchCatalog({}),
+      getSuppliers(),
+    ]).then(
+      ([quotes, items, suppliers]) => {
+        if (active) {
+          setResult({ clientId, failed: false, quotes, items, suppliers });
+        }
+      },
+      () => {
+        if (active) setResult({ clientId, failed: true });
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [clientId]);
+
+  const current = result?.clientId === clientId ? result : null;
+
+  if (!clientId || !current || current.failed) {
+    return (
+      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+        <h1 className="text-2xl font-semibold">Mis cotizaciones</h1>
+        {!clientId ? (
+          <div className="mt-8">
+            <SignInNotice action="ver tus cotizaciones" />
+          </div>
+        ) : current?.failed ? (
+          <p role="alert" className="mt-8 text-destructive">
+            No pudimos cargar tus cotizaciones. Intenta de nuevo.
+          </p>
+        ) : (
+          <p className="mt-8 text-muted-foreground">Cargando cotizaciones…</p>
+        )}
+      </main>
+    );
+  }
+
+  const { quotes, items, suppliers } = current;
 
   if (quotes.length === 0) {
     return (
@@ -46,13 +109,8 @@ export default function Page() {
 
       <div className="mt-8 space-y-6">
         {quotes.map((quote) => {
-          const product = getProduct(quote.itemId);
-          const service = getService(quote.itemId);
-          const item = product ?? service;
-          const supplier = getSupplier(quote.supplierId);
-          const href = product
-            ? `/products/${quote.itemId}`
-            : `/services/${quote.itemId}`;
+          const item = items.find(({ id }) => id === quote.listingId);
+          const supplier = suppliers.find(({ id }) => id === item?.supplierId);
 
           return (
             <article
@@ -61,11 +119,19 @@ export default function Page() {
             >
               <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border p-4">
                 <div className="min-w-0">
-                  <Link href={href} className="font-medium hover:text-primary">
-                    {item?.name ?? quote.itemId}
-                  </Link>
+                  {item ? (
+                    <Link
+                      href={`/${item.kind}s/${item.id}`}
+                      className="font-medium hover:text-primary"
+                    >
+                      {item.name}
+                    </Link>
+                  ) : (
+                    <p className="font-medium">{quote.listingId}</p>
+                  )}
                   <p className="text-sm text-muted-foreground">
-                    {supplier?.name} · Cantidad: {quote.quantity} · Enviada el{" "}
+                    {supplier ? `${supplier.name} · ` : null}Cantidad:{" "}
+                    {quote.quantity} · Enviada el{" "}
                     {formatDate(quote.requestedOn)}
                   </p>
                 </div>
@@ -82,16 +148,32 @@ export default function Page() {
                   <p className="mt-1 text-sm">{quote.requirement}</p>
                 </div>
 
-                {quote.answer ? (
+                {quote.quote ? (
                   <div className="rounded-lg border border-border bg-secondary/30 p-4">
                     <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                       Respuesta del proveedor
                     </h2>
                     <dl className="mt-3 grid gap-3 sm:grid-cols-2">
                       <div>
-                        <dt className="text-sm text-muted-foreground">Precio</dt>
+                        <dt className="text-sm text-muted-foreground">
+                          Subtotal
+                        </dt>
+                        <dd className="text-sm">
+                          {formatPrice(quote.quote.subtotal)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-sm text-muted-foreground">
+                          IGV (18 %)
+                        </dt>
+                        <dd className="text-sm">
+                          {formatPrice(quote.quote.igv)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-sm text-muted-foreground">Total</dt>
                         <dd className="font-heading text-lg font-semibold">
-                          {formatPrice(quote.answer.price)}
+                          {formatPrice(quote.quote.total)}
                         </dd>
                       </div>
                       <div>
@@ -99,21 +181,23 @@ export default function Page() {
                           Válida hasta
                         </dt>
                         <dd className="text-sm">
-                          {formatDate(quote.answer.validUntil)}
+                          {formatDate(quote.quote.validUntil)}
                         </dd>
                       </div>
                       <div className="sm:col-span-2">
                         <dt className="text-sm text-muted-foreground">
                           Condiciones
                         </dt>
-                        <dd className="text-sm">{quote.answer.conditions}</dd>
+                        <dd className="text-sm">{quote.quote.conditions}</dd>
                       </div>
-                      <div className="sm:col-span-2">
-                        <dt className="text-sm text-muted-foreground">
-                          Observaciones
-                        </dt>
-                        <dd className="text-sm">{quote.answer.notes}</dd>
-                      </div>
+                      {quote.quote.notes ? (
+                        <div className="sm:col-span-2">
+                          <dt className="text-sm text-muted-foreground">
+                            Observaciones
+                          </dt>
+                          <dd className="text-sm">{quote.quote.notes}</dd>
+                        </div>
+                      ) : null}
                     </dl>
                   </div>
                 ) : (

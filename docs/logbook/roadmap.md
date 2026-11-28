@@ -80,7 +80,7 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 | 2 | RM-041 | Sesión contra `iam` | RM-040 | Hecho |
 | 3 | RM-042 | Catálogo público | RM-040 | Hecho |
 | 4 | RM-043 | Reseñas | RM-041, RM-042 | Hecho |
-| 5 | RM-044 | Cotizaciones y comparador del cliente | RM-041, RM-042 | Pendiente |
+| 5 | RM-044 | Cotizaciones y comparador del cliente | RM-041, RM-042 | En progreso |
 | 6 | RM-045 | Pedidos | RM-041, RM-042 | Pendiente |
 | 7 | RM-046 | Puntos y beneficios | RM-041 | Pendiente |
 | 8 | RM-047 | Panel del proveedor | RM-041, RM-042, RM-044 | Pendiente |
@@ -92,7 +92,7 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
   el navegador solo el id de la comparación del cliente.
 - **Hecho cuando:** una cotización solicitada aparece en `/quotes`, y el cuadro de `/compare` sale de
   `/comparisons/{id}/table`.
-- **Fecha:** 2026-11-27 · **Estado:** Abierto
+- **Fecha:** 2026-11-27 · **Estado:** En progreso (2026-11-28)
 
 ## [RM-045] Pedidos
 - **Objetivo:** `/checkout` usa `POST /users/{userId}/orders` con el método de pago elegido y `/orders` lee el `GET`;
