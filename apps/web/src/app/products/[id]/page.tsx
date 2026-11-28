@@ -10,17 +10,20 @@ import { Rating } from "@/components/rating";
 import { ReviewList } from "@/components/review-list";
 import { SupplierCard } from "@/components/supplier-card";
 import { Badge } from "@/components/ui/badge";
-import { getCategory, getProduct, getSupplier } from "@/data/catalog";
+import { getCategories, getProduct, getSupplier } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 
 export default async function Page({ params }: PageProps<"/products/[id]">) {
   const { id } = await params;
-  const product = getProduct(id);
+  const [product, categories] = await Promise.all([
+    getProduct(id),
+    getCategories(),
+  ]);
 
   if (!product) notFound();
 
-  const category = getCategory(product.categoryId);
-  const supplier = getSupplier(product.supplierId);
+  const category = categories.find(({ id }) => id === product.categoryId);
+  const supplier = await getSupplier(product.supplierId);
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">

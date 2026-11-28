@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-042] Catálogo público (2026-11-28 00:27)
+La portada, la búsqueda, las fichas y el perfil del proveedor leen de la API desde el servidor con
+`src/lib/catalog.ts`; si la API no responde se ve una página de error.
+
 ## [RM-041] Sesión contra `iam` (2026-11-28 00:13)
 Login, botones de cuenta demo, cambio de rol y registro de cliente y proveedor van contra `iam`; la sesión
 guarda el `userId` real.

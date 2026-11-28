@@ -15,12 +15,24 @@ type ApiCatalogItem = Omit<CatalogItem, "kind" | "pricing"> & {
   pricing: string | null;
 };
 
-type ApiProduct = Product & { status: string };
+type ApiProduct = Omit<Product, "specs"> & {
+  specs: { name: string; value: string; unit: string | null }[];
+  status: string;
+};
 
 type ApiService = Omit<Service, "pricing"> & {
   pricing: string;
   status: string;
 };
+
+async function getOrNull<T>(path: string): Promise<T | null> {
+  try {
+    return await apiGet<T>(path);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
 
 export async function getCategories(): Promise<Category[]> {
   const categories = await apiGet<ApiCategory[]>("/categories");
@@ -61,13 +73,47 @@ export function getSuppliers(): Promise<Supplier[]> {
   return apiGet<Supplier[]>("/suppliers");
 }
 
-export async function getSupplier(id: string): Promise<Supplier | null> {
-  try {
-    return await apiGet<Supplier>(`/suppliers/${encodeURIComponent(id)}`);
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) return null;
-    throw error;
-  }
+export function getSupplier(id: string): Promise<Supplier | null> {
+  return getOrNull<Supplier>(`/suppliers/${encodeURIComponent(id)}`);
+}
+
+export async function getProduct(id: string): Promise<Product | null> {
+  const product = await getOrNull<ApiProduct>(
+    `/products/${encodeURIComponent(id)}`
+  );
+  if (product?.status !== "ACTIVE") return null;
+  return {
+    id: product.id,
+    name: product.name,
+    brand: product.brand,
+    categoryId: product.categoryId,
+    supplierId: product.supplierId,
+    price: product.price,
+    description: product.description,
+    specs: Object.fromEntries(
+      product.specs.map(({ name, value, unit }) => [
+        name,
+        unit ? `${value} ${unit}` : value,
+      ])
+    ),
+  };
+}
+
+export async function getService(id: string): Promise<Service | null> {
+  const service = await getOrNull<ApiService>(
+    `/services/${encodeURIComponent(id)}`
+  );
+  if (service?.status !== "ACTIVE") return null;
+  return {
+    id: service.id,
+    name: service.name,
+    categoryId: service.categoryId,
+    supplierId: service.supplierId,
+    price: service.price,
+    pricing: fromApiEnum(service.pricing),
+    description: service.description,
+    coverage: service.coverage,
+  };
 }
 
 export async function getSupplierItems(id: string): Promise<CatalogItem[]> {

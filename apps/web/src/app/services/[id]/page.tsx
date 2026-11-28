@@ -9,7 +9,7 @@ import { Rating } from "@/components/rating";
 import { ReviewList } from "@/components/review-list";
 import { SupplierCard } from "@/components/supplier-card";
 import { Badge } from "@/components/ui/badge";
-import { getCategory, getService, getSupplier } from "@/data/catalog";
+import { getCategories, getService, getSupplier } from "@/lib/catalog";
 import { formatServicePrice } from "@/lib/format";
 
 const pricingNotes = {
@@ -20,12 +20,15 @@ const pricingNotes = {
 
 export default async function Page({ params }: PageProps<"/services/[id]">) {
   const { id } = await params;
-  const service = getService(id);
+  const [service, categories] = await Promise.all([
+    getService(id),
+    getCategories(),
+  ]);
 
   if (!service) notFound();
 
-  const category = getCategory(service.categoryId);
-  const supplier = getSupplier(service.supplierId);
+  const category = categories.find(({ id }) => id === service.categoryId);
+  const supplier = await getSupplier(service.supplierId);
   const price = formatServicePrice(service.price, service.pricing);
 
   return (
