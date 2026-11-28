@@ -121,6 +121,11 @@ export function useActiveSupplierId(): string {
   return useSession()?.supplierId ?? DEMO_SUPPLIER_ID;
 }
 
+export function useSupplierId(): string | null {
+  const session = useSession();
+  return session?.role === "supplier" ? (session.supplierId ?? null) : null;
+}
+
 export function signIn(next: Session) {
   update(next);
 }

@@ -1,153 +1,99 @@
-"use client";
-
-import { useSyncExternalStore } from "react";
-
-import { productsBySupplier, servicesBySupplier } from "@/data/catalog";
 import type { Product, Service, ServicePricing } from "@/data/types";
-import { slugify } from "@/lib/utils";
+import { apiGet, apiSend, fromApiEnum, toApiEnum } from "@/lib/api";
 
-export type ListingEdit = {
-  name: string;
-  price: number;
-  description: string;
-  brand?: string;
-  coverage?: string;
-  pricing?: ServicePricing;
+export type ListingSpec = { name: string; value: string; unit: string };
+
+export type SupplierProduct = Omit<Product, "specs"> & {
+  specs: ListingSpec[];
 };
 
-type ListingState = {
-  products: Product[];
-  services: Service[];
-  edits: Record<string, ListingEdit>;
-};
+type Status = { status: string };
 
-const STORAGE_KEY = "tecnolink-listings";
-const EMPTY: ListingState = { products: [], services: [], edits: {} };
-
-let state: ListingState = EMPTY;
-const listeners = new Set<() => void>();
-
-if (typeof window !== "undefined") {
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (stored) {
-    try {
-      const parsed: unknown = JSON.parse(stored);
-      if (parsed && typeof parsed === "object" && "edits" in parsed) {
-        state = parsed as ListingState;
-      }
-    } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
-    }
-  }
-}
-
-function update(next: ListingState) {
-  state = next;
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  for (const listener of listeners) listener();
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
+type ApiProduct = Omit<Product, "specs"> &
+  Status & {
+    specs: { name: string; value: string; unit: string | null }[];
   };
-}
 
-function getSnapshot(): ListingState {
-  return state;
-}
+type ApiService = Omit<Service, "pricing"> & Status & { pricing: string };
 
-function getServerSnapshot(): ListingState {
-  return EMPTY;
-}
-
-function uniqueId(name: string, taken: string[]): string {
-  const base = slugify(name) || "publicacion";
-  if (!taken.includes(base)) return base;
-  let suffix = 2;
-  while (taken.includes(`${base}-${suffix}`)) suffix += 1;
-  return `${base}-${suffix}`;
-}
-
-export function createProduct(input: {
+type ProductInput = {
   name: string;
   brand: string;
-  categoryId: string;
-  supplierId: string;
   price: number;
   description: string;
-}): Product {
-  const taken = [
-    ...state.products.map((product) => product.id),
-    ...state.services.map((service) => service.id),
-  ];
-  const product: Product = { ...input, id: uniqueId(input.name, taken), specs: {} };
-  update({ ...state, products: [product, ...state.products] });
-  return product;
-}
+  specs: ListingSpec[];
+};
 
-export function createService(input: {
+type ServiceInput = {
   name: string;
-  categoryId: string;
-  supplierId: string;
   price: number;
   pricing: ServicePricing;
   description: string;
   coverage: string;
-}): Service {
-  const taken = [
-    ...state.products.map((product) => product.id),
-    ...state.services.map((service) => service.id),
-  ];
-  const service: Service = { ...input, id: uniqueId(input.name, taken) };
-  update({ ...state, services: [service, ...state.services] });
-  return service;
+};
+
+function listingsPath(supplierId: string, kind: "products" | "services") {
+  return `/suppliers/${encodeURIComponent(supplierId)}/${kind}`;
 }
 
-export function editListing(id: string, edit: ListingEdit) {
-  update({ ...state, edits: { ...state.edits, [id]: edit } });
-}
-
-function applyEdit<T extends Product | Service>(
-  item: T,
-  edits: ListingState["edits"]
-): T {
-  const edit = edits[item.id];
-  if (!edit) return item;
+function productBody<T extends ProductInput>(input: T) {
   return {
-    ...item,
-    name: edit.name,
-    price: edit.price,
-    description: edit.description,
-    ...("brand" in item && edit.brand ? { brand: edit.brand } : {}),
-    ...("coverage" in item && edit.coverage ? { coverage: edit.coverage } : {}),
-    ...("pricing" in item && edit.pricing ? { pricing: edit.pricing } : {}),
+    ...input,
+    specs: input.specs.map(({ name, value, unit }) => ({
+      name: name.trim(),
+      value: value.trim(),
+      unit: unit.trim() || null,
+    })),
   };
 }
 
-export function useSupplierListings(supplierId: string) {
-  const current = useSyncExternalStore(
-    subscribe,
-    getSnapshot,
-    getServerSnapshot
-  );
-
-  const products = [
-    ...current.products.filter((product) => product.supplierId === supplierId),
-    ...productsBySupplier(supplierId),
-  ].map((product) => applyEdit(product, current.edits));
-
-  const services = [
-    ...current.services.filter((service) => service.supplierId === supplierId),
-    ...servicesBySupplier(supplierId),
-  ].map((service) => applyEdit(service, current.edits));
-
-  return { products, services };
+function serviceBody<T extends ServiceInput>(input: T) {
+  return { ...input, pricing: toApiEnum(input.pricing) };
 }
 
-export function useListing(supplierId: string, id: string) {
-  const { products, services } = useSupplierListings(supplierId);
+export async function getSupplierListings(
+  supplierId: string
+): Promise<{
+  products: (SupplierProduct & Status)[];
+  services: (Service & Status)[];
+}> {
+  const [products, services] = await Promise.all([
+    apiGet<ApiProduct[]>(listingsPath(supplierId, "products")),
+    apiGet<ApiService[]>(listingsPath(supplierId, "services")),
+  ]);
+
+  return {
+    products: products.map((product) => ({
+      id: product.id,
+      name: product.name,
+      brand: product.brand,
+      categoryId: product.categoryId,
+      supplierId: product.supplierId,
+      price: product.price,
+      description: product.description,
+      status: product.status,
+      specs: product.specs.map(({ name, value, unit }) => ({
+        name,
+        value,
+        unit: unit ?? "",
+      })),
+    })),
+    services: services.map((service) => ({
+      id: service.id,
+      name: service.name,
+      categoryId: service.categoryId,
+      supplierId: service.supplierId,
+      price: service.price,
+      pricing: fromApiEnum<ServicePricing>(service.pricing),
+      description: service.description,
+      coverage: service.coverage,
+      status: service.status,
+    })),
+  };
+}
+
+export async function getSupplierListing(supplierId: string, id: string) {
+  const { products, services } = await getSupplierListings(supplierId);
   const product = products.find((item) => item.id === id);
   if (product) return { kind: "product" as const, product };
 
@@ -155,4 +101,50 @@ export function useListing(supplierId: string, id: string) {
   if (service) return { kind: "service" as const, service };
 
   return null;
+}
+
+export function publishProduct(
+  supplierId: string,
+  input: ProductInput & { categoryId: string }
+): Promise<{ id: string }> {
+  return apiSend(
+    "POST",
+    listingsPath(supplierId, "products"),
+    productBody(input)
+  );
+}
+
+export function publishService(
+  supplierId: string,
+  input: ServiceInput & { categoryId: string }
+): Promise<{ id: string }> {
+  return apiSend(
+    "POST",
+    listingsPath(supplierId, "services"),
+    serviceBody(input)
+  );
+}
+
+export function editProduct(
+  supplierId: string,
+  id: string,
+  input: ProductInput
+): Promise<{ id: string }> {
+  return apiSend(
+    "PUT",
+    `${listingsPath(supplierId, "products")}/${encodeURIComponent(id)}`,
+    productBody(input)
+  );
+}
+
+export function editService(
+  supplierId: string,
+  id: string,
+  input: ServiceInput
+): Promise<{ id: string }> {
+  return apiSend(
+    "PUT",
+    `${listingsPath(supplierId, "services")}/${encodeURIComponent(id)}`,
+    serviceBody(input)
+  );
 }

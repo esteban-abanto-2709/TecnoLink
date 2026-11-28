@@ -61,6 +61,9 @@ Validaciones: las mismas del formulario (nombre, marca o cobertura, descripción
 precio mayor que 0) más las de categoría (que exista, esté activa y sea del tipo correcto). La API responde
 `400 {"errors": [...]}` o `400 {"error": "..."}` en inglés; el front sigue mostrando sus propios mensajes en español.
 
+El formulario de equipos envía las especificaciones en filas `{ name, value, unit }`. Sin sesión de proveedor, las
+pantallas de publicaciones piden iniciar sesión, y los errores se muestran con mensajes propios según el código.
+
 ## Verificación de proveedores (RM-027)
 
 | Endpoint | Reemplaza en el front | Diferencias |

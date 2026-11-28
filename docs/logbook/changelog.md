@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-002] Lo que publica el proveedor no llega al catálogo público (2026-11-28 01:12)
+Las publicaciones del proveedor se crean y editan en la API, así que aparecen en la búsqueda y tienen ficha.
+Los equipos llevan especificaciones.
+
 ## [RM-046] Puntos y beneficios (2026-11-28 01:03)
 `/points` lee saldo, movimientos y beneficios de la API y canjea ahí.
 Se borró el store local de canjes.

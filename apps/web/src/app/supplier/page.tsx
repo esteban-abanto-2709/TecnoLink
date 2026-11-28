@@ -1,9 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { BadgeCheck, Clock, FileText, Inbox, Package } from "lucide-react";
 
 import { ButtonLink } from "@/components/button-link";
-import { useSupplierListings } from "@/lib/listings";
+import { getSupplierListings } from "@/lib/listings";
 import { useQuotes } from "@/lib/quotes";
 import { useActiveSupplierId } from "@/lib/session";
 import { isMockSupplier, useSupplierById } from "@/lib/suppliers";
@@ -11,14 +12,35 @@ import { isMockSupplier, useSupplierById } from "@/lib/suppliers";
 export default function Page() {
   const supplierId = useActiveSupplierId();
   const supplier = useSupplierById(supplierId);
-  const { products, services } = useSupplierListings(supplierId);
+  const [active, setActive] = useState<{
+    supplierId: string;
+    count: number;
+  } | null>(null);
   const quotes = useQuotes().filter(
     (quote) => quote.supplierId === supplierId
   );
 
+  useEffect(() => {
+    let current = true;
+    getSupplierListings(supplierId).then(
+      ({ products, services }) => {
+        const count = [...products, ...services].filter(
+          ({ status }) => status === "ACTIVE"
+        ).length;
+        if (current) setActive({ supplierId, count });
+      },
+      () => {
+        if (current) setActive(null);
+      }
+    );
+    return () => {
+      current = false;
+    };
+  }, [supplierId]);
+
   if (!supplier) return null;
 
-  const listings = products.length + services.length;
+  const listings = active?.supplierId === supplierId ? active.count : "…";
   const pending = quotes.filter((quote) => quote.status === "sent").length;
   const answered = quotes.filter((quote) => quote.status === "answered").length;
 

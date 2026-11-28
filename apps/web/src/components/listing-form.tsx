@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { CircleCheckBig } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { CircleCheckBig, Plus, X } from "lucide-react";
 
 import { ButtonLink } from "@/components/button-link";
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,17 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { categories } from "@/data/catalog";
-import type { Product, Service, ServicePricing } from "@/data/types";
-import { createProduct, createService, editListing } from "@/lib/listings";
-import { useActiveSupplierId } from "@/lib/session";
+import type { Category, Service, ServicePricing } from "@/data/types";
+import { ApiError } from "@/lib/api";
+import { getCategories } from "@/lib/catalog";
+import {
+  editProduct,
+  editService,
+  publishProduct,
+  publishService,
+  type ListingSpec,
+  type SupplierProduct,
+} from "@/lib/listings";
 
 const pricingOptions: { id: ServicePricing; label: string }[] = [
   { id: "fixed", label: "Precio cerrado" },
@@ -27,12 +34,46 @@ const pricingOptions: { id: ServicePricing; label: string }[] = [
   { id: "hourly", label: "Por hora" },
 ];
 
+const MAX_SPECS = 30;
+
+const emptySpec: ListingSpec = { name: "", value: "", unit: "" };
+
+const specFields: {
+  key: keyof ListingSpec;
+  label: string;
+  placeholder: string;
+}[] = [
+  { key: "name", label: "Nombre", placeholder: "Memoria RAM" },
+  { key: "value", label: "Valor", placeholder: "16" },
+  { key: "unit", label: "Unidad", placeholder: "GB" },
+];
+
+const connectionError =
+  "No pudimos conectar con el servidor. Intenta de nuevo.";
+
+function saveError(error: unknown): string {
+  const status = error instanceof ApiError ? error.status : undefined;
+  if (status === 400) {
+    return "No pudimos guardar la publicación. Revisa los datos; una cuenta suspendida no puede publicar.";
+  }
+  if (status === 404) {
+    return "Esta publicación no existe o no pertenece a tu cuenta.";
+  }
+  if (status === 0) return connectionError;
+  return "No pudimos guardar la publicación. Intenta de nuevo.";
+}
+
 type ListingFormProps = {
-  product?: Product;
+  supplierId: string;
+  product?: SupplierProduct;
   service?: Service;
 };
 
-export function ListingForm({ product, service }: ListingFormProps) {
+export function ListingForm({
+  supplierId,
+  product,
+  service,
+}: ListingFormProps) {
   const existing = product ?? service;
   const isEdit = existing !== undefined;
 
@@ -43,15 +84,34 @@ export function ListingForm({ product, service }: ListingFormProps) {
   const [pricing, setPricing] = useState<ServicePricing>(
     service?.pricing ?? "fixed"
   );
-  const supplierId = useActiveSupplierId();
-  const [saved, setSaved] = useState("");
+  const [specs, setSpecs] = useState<ListingSpec[]>(
+    product?.specs ?? [emptySpec]
+  );
+  const [categories, setCategories] = useState<Category[] | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<{ id: string; name: string } | null>(null);
   const [error, setError] = useState("");
 
-  const available = categories.filter((category) =>
-    kind === "product" ? category.kind === "product" : category.kind === "service"
+  useEffect(() => {
+    let active = true;
+    getCategories().then(
+      (loaded) => {
+        if (active) setCategories(loaded);
+      },
+      () => {
+        if (active) setError(connectionError);
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const available = (categories ?? []).filter(
+    (category) => category.kind === kind
   );
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const name = String(data.get("name") ?? "").trim();
@@ -80,43 +140,65 @@ export function ListingForm({ product, service }: ListingFormProps) {
       return;
     }
 
-    setError("");
-
-    if (isEdit) {
-      editListing(existing.id, {
-        name,
-        price,
-        description,
-        brand: kind === "product" ? brand : undefined,
-        coverage: kind === "service" ? coverage : undefined,
-        pricing: kind === "service" ? pricing : undefined,
-      });
-      setSaved(name);
-      return;
-    }
+    const filledSpecs = specs
+      .map((spec) => ({
+        name: spec.name.trim(),
+        value: spec.value.trim(),
+        unit: spec.unit.trim(),
+      }))
+      .filter((spec) => spec.name !== "" || spec.value !== "");
 
     if (kind === "product") {
-      createProduct({
-        name,
-        brand,
-        categoryId,
-        supplierId,
-        price,
-        description,
-      });
-    } else {
-      createService({
-        name,
-        categoryId,
-        supplierId,
-        price,
-        pricing,
-        description,
-        coverage,
-      });
+      if (filledSpecs.some((spec) => spec.name === "" || spec.value === "")) {
+        setError("Completa el nombre y el valor de cada especificación.");
+        return;
+      }
+
+      const names = new Set(filledSpecs.map((spec) => spec.name.toLowerCase()));
+      if (names.size !== filledSpecs.length) {
+        setError("No repitas el nombre de una especificación.");
+        return;
+      }
     }
 
-    setSaved(name);
+    setError("");
+    setSaving(true);
+
+    const productInput = {
+      name,
+      brand,
+      price,
+      description,
+      specs: filledSpecs,
+    };
+    const serviceInput = { name, price, pricing, description, coverage };
+
+    try {
+      let request: Promise<{ id: string }>;
+      if (kind === "product") {
+        request = existing
+          ? editProduct(supplierId, existing.id, productInput)
+          : publishProduct(supplierId, { ...productInput, categoryId });
+      } else {
+        request = existing
+          ? editService(supplierId, existing.id, serviceInput)
+          : publishService(supplierId, { ...serviceInput, categoryId });
+      }
+      const { id } = await request;
+      setSaved({ id, name });
+    } catch (caught) {
+      setError(saveError(caught));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function changeSpec(index: number, key: keyof ListingSpec, value: string) {
+    setSpecs(
+      specs.map((spec, position) =>
+        position === index ? { ...spec, [key]: value } : spec
+      )
+    );
   }
 
   if (saved) {
@@ -127,10 +209,16 @@ export function ListingForm({ product, service }: ListingFormProps) {
           {isEdit ? "Cambios guardados" : "Publicación creada"}
         </h2>
         <p className="max-w-md text-muted-foreground">
-          {saved} ya {isEdit ? "muestra la información actualizada" : "aparece"}{" "}
-          en tus publicaciones.
+          {saved.name} ya{" "}
+          {isEdit ? "muestra la información actualizada" : "aparece"} en tus
+          publicaciones.
         </p>
         <ButtonLink href="/supplier/listings">Ver mis publicaciones</ButtonLink>
+        {isEdit ? null : (
+          <ButtonLink href={`/${kind}s/${saved.id}`} variant="outline">
+            Ver ficha pública
+          </ButtonLink>
+        )}
       </div>
     );
   }
@@ -187,6 +275,7 @@ export function ListingForm({ product, service }: ListingFormProps) {
         <Select
           value={categoryId}
           onValueChange={(value) => setCategoryId(value ?? "")}
+          disabled={categories === null}
         >
           <SelectTrigger id="category">
             <SelectValue placeholder="Elige una categoría" />
@@ -259,6 +348,52 @@ export function ListingForm({ product, service }: ListingFormProps) {
         />
       </div>
 
+      {kind === "product" ? (
+        <fieldset className="space-y-3">
+          <legend className="mb-2 text-sm font-medium">Especificaciones</legend>
+          {specs.map((spec, index) => (
+            <div key={index} className="flex items-end gap-2">
+              {specFields.map((field) => (
+                <Label
+                  key={field.key}
+                  className="min-w-0 flex-1 flex-col items-start"
+                >
+                  {field.label}
+                  <Input
+                    value={spec[field.key]}
+                    placeholder={field.placeholder}
+                    onChange={(event) =>
+                      changeSpec(index, field.key, event.target.value)
+                    }
+                  />
+                </Label>
+              ))}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-label="Quitar especificación"
+                onClick={() =>
+                  setSpecs(specs.filter((_, position) => position !== index))
+                }
+              >
+                <X />
+              </Button>
+            </div>
+          ))}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={specs.length >= MAX_SPECS}
+            onClick={() => setSpecs([...specs, emptySpec])}
+          >
+            <Plus />
+            Agregar especificación
+          </Button>
+        </fieldset>
+      ) : null}
+
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}
@@ -266,8 +401,8 @@ export function ListingForm({ product, service }: ListingFormProps) {
       ) : null}
 
       <div className="flex gap-2">
-        <Button type="submit">
-          {isEdit ? "Guardar cambios" : "Publicar"}
+        <Button type="submit" disabled={saving}>
+          {saving ? "Guardando…" : isEdit ? "Guardar cambios" : "Publicar"}
         </Button>
         <ButtonLink href="/supplier/listings" variant="ghost">
           Cancelar

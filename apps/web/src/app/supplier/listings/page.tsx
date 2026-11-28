@@ -1,19 +1,75 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 
 import { ButtonLink } from "@/components/button-link";
 import { CategoryIcon } from "@/components/category-icon";
+import { SignInNotice } from "@/components/sign-in-notice";
 import { Badge } from "@/components/ui/badge";
-import { getCategory } from "@/data/catalog";
+import type { Category } from "@/data/types";
+import { getCategories } from "@/lib/catalog";
 import { formatPrice, formatServicePrice } from "@/lib/format";
-import { useSupplierListings } from "@/lib/listings";
-import { useActiveSupplierId } from "@/lib/session";
+import { getSupplierListings } from "@/lib/listings";
+import { useSupplierId } from "@/lib/session";
+
+type Result = { supplierId: string } & (
+  | {
+      failed: false;
+      listings: Awaited<ReturnType<typeof getSupplierListings>>;
+      categories: Category[];
+    }
+  | { failed: true }
+);
 
 export default function Page() {
-  const supplierId = useActiveSupplierId();
-  const { products, services } = useSupplierListings(supplierId);
+  const supplierId = useSupplierId();
+  const [result, setResult] = useState<Result | null>(null);
+
+  useEffect(() => {
+    if (!supplierId) return;
+    let active = true;
+    Promise.all([getSupplierListings(supplierId), getCategories()]).then(
+      ([listings, categories]) => {
+        if (active) {
+          setResult({ supplierId, failed: false, listings, categories });
+        }
+      },
+      () => {
+        if (active) setResult({ supplierId, failed: true });
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [supplierId]);
+
+  const current = result?.supplierId === supplierId ? result : null;
+
+  if (!supplierId || !current || current.failed) {
+    return (
+      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+        <h1 className="text-2xl font-semibold">Mis publicaciones</h1>
+        {!supplierId ? (
+          <div className="mt-8">
+            <SignInNotice as="proveedor" action="ver tus publicaciones" />
+          </div>
+        ) : current?.failed ? (
+          <p role="alert" className="mt-8 text-destructive">
+            No pudimos cargar tus publicaciones. Intenta de nuevo.
+          </p>
+        ) : (
+          <p className="mt-8 text-muted-foreground">Cargando publicaciones…</p>
+        )}
+      </main>
+    );
+  }
+
+  const {
+    listings: { products, services },
+    categories,
+  } = current;
 
   const rows = [
     ...products.map((product) => ({
@@ -22,6 +78,8 @@ export default function Page() {
       categoryId: product.categoryId,
       price: formatPrice(product.price),
       kind: "Equipo",
+      publicHref: `/products/${product.id}`,
+      status: product.status,
     })),
     ...services.map((service) => ({
       id: service.id,
@@ -29,6 +87,8 @@ export default function Page() {
       categoryId: service.categoryId,
       price: formatServicePrice(service.price, service.pricing),
       kind: "Servicio",
+      publicHref: `/services/${service.id}`,
+      status: service.status,
     })),
   ];
 
@@ -38,8 +98,8 @@ export default function Page() {
         <div>
           <h1 className="text-2xl font-semibold">Mis publicaciones</h1>
           <p className="mt-1 text-muted-foreground">
-            {rows.length} {rows.length === 1 ? "publicación" : "publicaciones"}{" "}
-            activas.
+            {rows.length}{" "}
+            {rows.length === 1 ? "publicación." : "publicaciones."}
           </p>
         </div>
         <ButtonLink href="/supplier/listings/new">
@@ -50,7 +110,7 @@ export default function Page() {
 
       <ul className="mt-8 divide-y divide-border border-y border-border">
         {rows.map((row) => {
-          const category = getCategory(row.categoryId);
+          const category = categories.find(({ id }) => id === row.categoryId);
 
           return (
             <li
@@ -78,6 +138,12 @@ export default function Page() {
               </div>
 
               <span className="font-medium">{row.price}</span>
+
+              {row.status === "ACTIVE" ? (
+                <ButtonLink href={row.publicHref} variant="ghost" size="sm">
+                  Ver ficha
+                </ButtonLink>
+              ) : null}
 
               <ButtonLink
                 href={`/supplier/listings/${row.id}`}
