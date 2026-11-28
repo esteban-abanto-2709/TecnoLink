@@ -13,6 +13,9 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-053] Tests e2e del cliente (2026-11-28 10:12)
+Compra con sus puntos, mis compras, reseña con bono, cotizaciones del seed y una nueva, y puntos con canje.
+
 ## [RM-052] Tests e2e de cuenta y guardas de rol (2026-11-28 10:04)
 Registro de cliente y proveedor con sus validaciones, inicio de sesión, menú con cambio de rol y cierre de sesión, y el aviso de sesión de cada ruta privada.
 
