@@ -13,6 +13,9 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-052] Tests e2e de cuenta y guardas de rol (2026-11-28 10:04)
+Registro de cliente y proveedor con sus validaciones, inicio de sesión, menú con cambio de rol y cierre de sesión, y el aviso de sesión de cada ruta privada.
+
 ## [RM-051] Tests e2e del área pública (2026-11-28 09:57)
 Búsqueda y filtros, fichas de equipo y servicio, perfil del proveedor, comparador, carrito y links del pie de página.
 

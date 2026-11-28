@@ -17,7 +17,7 @@ test("cada rol demo entra a su inicio", async ({ page }) => {
   for (const role of roles) {
     await test.step(role, async () => {
       await signInAs(page, role);
-      await expect(page.getByRole("link", { name: "Ingresar" })).toBeHidden();
+      await expect(page.getByRole("banner").getByText("Ingresar", { exact: true })).toBeHidden();
       await page.context().clearCookies();
       await page.evaluate(() => localStorage.clear());
     });

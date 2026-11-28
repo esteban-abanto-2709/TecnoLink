@@ -101,7 +101,7 @@ de otro test.
 |---|---|---|---|---|
 | 1 | RM-050 | Base: `apps/e2e`, servicio en compose, recarga del seed, login por rol y un test de humo | — | Hecho |
 | 2 | RM-051 | Público: búsqueda y filtros, fichas, perfil del proveedor, comparador, carrito y links del pie | RM-050 | Hecho |
-| 3 | RM-052 | Cuenta: registro de cliente y proveedor, login, menú y cambio de rol, guardas de rol | RM-050 | Abierto |
+| 3 | RM-052 | Cuenta: registro de cliente y proveedor, login, menú y cambio de rol, guardas de rol | RM-050 | Hecho |
 | 4 | RM-053 | Cliente: checkout, mis compras, reseña, cotizaciones y puntos | RM-050 | Abierto |
 | 5 | RM-054 | Proveedor: panel, publicar y editar, responder cotizaciones | RM-050 | Abierto |
 | 6 | RM-055 | Administrador: categorías y revisión de proveedores | RM-050 | Abierto |
