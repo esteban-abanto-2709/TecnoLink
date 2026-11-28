@@ -10,9 +10,9 @@ nuevo agrega sus diferencias aquí. Al final están los contratos entre módulos
 | Tema | API | Front hoy | Cambio en el front |
 |---|---|---|---|
 | Origen de los datos | Endpoints REST en `/api/v1` | Funciones síncronas de `src/data/catalog.ts` (`getProduct(id)` devuelve el objeto directo) | Reemplazar la capa `src/data` por funciones `async` con `fetch`. Las pantallas servidor pasan a `await`. Es el cambio más grande: hoy las páginas llaman a esas funciones sin esperar |
-| URL base | `http://localhost:8080` en local | — | Variable de entorno (por ejemplo `NEXT_PUBLIC_API_URL`) |
-| Enums | En mayúsculas: `PRODUCT`, `SERVICE`, `FIXED`, `FROM`, `HOURLY` | En minúsculas: `"product"`, `"fixed"`... | Pasar a minúsculas al leer y a mayúsculas al enviar, en la capa `src/data`. Los tipos de `types.ts` no cambian |
-| Errores | `404 {"error": "..."}` · `400 {"error": "..."}` · validación `400 {"errors": ["campo: mensaje"]}` · conflicto de estado `409 {"error": "..."}` · `401 {"error": "..."}` (credenciales incorrectas en login) | No maneja errores: los mocks no fallan | Leer `error` / `errors` y mostrarlos en español en la UI |
+| URL base | `http://localhost:8080` en local | — | Usar `src/lib/api.ts`, con `NEXT_PUBLIC_API_URL` (navegador, se fija en `next build`) y `API_URL` (servidor, en tiempo de ejecución; en Docker `http://api:8080`), ambas con `http://localhost:8080` por defecto |
+| Enums | En mayúsculas: `PRODUCT`, `SERVICE`, `FIXED`, `FROM`, `HOURLY` | En minúsculas: `"product"`, `"fixed"`... | Pasar a minúsculas al leer y a mayúsculas al enviar, en la capa `src/data` con `fromApiEnum` / `toApiEnum` (`src/lib/api.ts`). Los tipos de `types.ts` no cambian |
+| Errores | `404 {"error": "..."}` · `400 {"error": "..."}` · validación `400 {"errors": ["campo: mensaje"]}` · conflicto de estado `409 {"error": "..."}` · `401 {"error": "..."}` (credenciales incorrectas en login) | No maneja errores: los mocks no fallan | Capturar `ApiError` (`src/lib/api.ts`: `status`, 0 si la API no responde, y `messages` con `error` / `errors`). Cada formulario muestra su propio mensaje en español según `status`, nunca el texto de la API |
 | Precios | `double`: `1899.0` | `number` | Ninguno |
 | Ids | Los mismos slugs del mock | Igual | Ninguno |
 | CORS | Acepta peticiones del navegador solo desde `tecnolink.cors.allowed-origins`, una lista separada por comas. Por defecto: `http://localhost:3000` (Docker local) y `https://tecno-link.vercel.app` (front desplegado) | — | Si el front corre en otro origen, agregarlo a esa propiedad |
