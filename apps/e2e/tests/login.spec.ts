@@ -7,7 +7,7 @@ test.beforeAll(resetDatabase);
 async function submitLogin(page: Page, password: string) {
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill("cliente@tecnolink.pe");
-  await page.getByLabel("Contraseña").fill(password);
+  await page.getByLabel("Contraseña", { exact: true }).fill(password);
   await page
     .getByRole("main")
     .getByRole("button", { name: "Ingresar", exact: true })

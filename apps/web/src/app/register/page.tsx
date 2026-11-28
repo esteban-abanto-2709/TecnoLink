@@ -7,6 +7,7 @@ import { Info } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { PasswordInput } from "@/components/password-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -286,10 +287,9 @@ export default function Page() {
 
         <div className="space-y-2">
           <Label htmlFor="password">Contraseña</Label>
-          <Input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             required
             minLength={8}
             autoComplete="new-password"
@@ -299,10 +299,9 @@ export default function Page() {
 
         <div className="space-y-2">
           <Label htmlFor="confirmation">Repetir contraseña</Label>
-          <Input
+          <PasswordInput
             id="confirmation"
             name="confirmation"
-            type="password"
             required
             minLength={8}
             autoComplete="new-password"

@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-022] Los campos de contraseña permiten ver lo que se escribe (2026-11-28 15:02)
+Nuevo `PasswordInput` con botón de ojo (lucide, `aria-label` y `aria-pressed`) en el login y en los dos campos del
+registro. El test de login busca la contraseña con `exact: true` para no chocar con el botón.
+
 ## [TD-013] El handler global convierte cualquier excepción genérica de Java en respuesta de negocio (2026-11-28 12:41)
 Las reglas de negocio usan `BusinessRuleException` (400) y `ConflictException` (409); las excepciones genéricas de
 Java o Spring ya no se exponen y responden `500 {"error": "Unexpected error"}`.
