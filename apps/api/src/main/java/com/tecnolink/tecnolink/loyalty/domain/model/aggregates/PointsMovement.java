@@ -2,6 +2,7 @@ package com.tecnolink.tecnolink.loyalty.domain.model.aggregates;
 
 import com.tecnolink.tecnolink.loyalty.domain.model.enums.MovementType;
 
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import java.time.LocalDate;
 
 public class PointsMovement {
@@ -15,16 +16,16 @@ public class PointsMovement {
 
     public PointsMovement(String id, String userId, LocalDate date, String description, int points, String benefitId) {
         if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("Movement id is required");
+            throw new BusinessRuleException("Movement id is required");
         }
         if (userId == null || userId.isBlank()) {
-            throw new IllegalArgumentException("Movement user is required");
+            throw new BusinessRuleException("Movement user is required");
         }
         if (date == null) {
-            throw new IllegalArgumentException("Movement date is required");
+            throw new BusinessRuleException("Movement date is required");
         }
         if (points == 0) {
-            throw new IllegalArgumentException("Movement points cannot be zero");
+            throw new BusinessRuleException("Movement points cannot be zero");
         }
         this.id = id;
         this.userId = userId;

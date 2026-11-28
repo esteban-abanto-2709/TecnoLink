@@ -1,5 +1,6 @@
 package com.tecnolink.tecnolink.iam.domain.model.aggregates;
 
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import java.time.LocalDate;
 
 public class Client extends User {
@@ -11,7 +12,7 @@ public class Client extends User {
                   LocalDate registeredOn, boolean active, String dni, String address, String region) {
         super(id, firstName, lastName, email, password, phone, registeredOn, active);
         if (dni != null && !dni.matches("\\d{8}")) {
-            throw new IllegalArgumentException("Client DNI must have 8 digits");
+            throw new BusinessRuleException("Client DNI must have 8 digits");
         }
         this.dni = dni;
         this.address = address;

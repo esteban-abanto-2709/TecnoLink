@@ -1,8 +1,8 @@
 package com.tecnolink.tecnolink.catalog.domain.model.aggregates;
 
 import com.tecnolink.tecnolink.catalog.domain.events.CategoryCreatedEvent;
-import com.tecnolink.tecnolink.catalog.domain.exceptions.DomainException;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.CategoryKind;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
 
 public class Category extends AbstractDomainAggregateRoot<Category> {
@@ -20,11 +20,11 @@ public class Category extends AbstractDomainAggregateRoot<Category> {
             String description
     ) {
         if (id == null || id.isBlank()) {
-            throw new DomainException("Category id is required");
+            throw new BusinessRuleException("Category id is required");
         }
 
         if (kind == null) {
-            throw new DomainException("Category kind is required");
+            throw new BusinessRuleException("Category kind is required");
         }
 
         this.id = id;
@@ -44,7 +44,7 @@ public class Category extends AbstractDomainAggregateRoot<Category> {
 
     public void rename(String newName) {
         if (newName == null || newName.isBlank()) {
-            throw new DomainException("Category name is required");
+            throw new BusinessRuleException("Category name is required");
         }
 
         this.name = newName.trim();

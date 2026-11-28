@@ -1,12 +1,13 @@
 package com.tecnolink.tecnolink.quotes.domain;
 
 import com.tecnolink.tecnolink.quotes.domain.valueobjects.QuoteAmounts;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 class QuoteAmountsTest {
     @Test
@@ -31,11 +32,11 @@ class QuoteAmountsTest {
     @ParameterizedTest
     @ValueSource(doubles = {0, -1, 1.001, 10_000_000, Double.NaN, Double.POSITIVE_INFINITY})
     void rejectsInvalidSubtotals(double subtotal) {
-        assertThatIllegalArgumentException().isThrownBy(() -> QuoteAmounts.ofSubtotal(subtotal));
+        assertThatExceptionOfType(BusinessRuleException.class).isThrownBy(() -> QuoteAmounts.ofSubtotal(subtotal));
     }
 
     @Test
     void rejectsATotalThatDoesNotAddUp() {
-        assertThatIllegalArgumentException().isThrownBy(() -> new QuoteAmounts(100, 18, 119));
+        assertThatExceptionOfType(BusinessRuleException.class).isThrownBy(() -> new QuoteAmounts(100, 18, 119));
     }
 }

@@ -1,12 +1,13 @@
 package com.tecnolink.tecnolink.reviews.domain;
 
 import com.tecnolink.tecnolink.reviews.domain.model.aggregates.Review;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 class ReviewTest {
     private static Review review(int rating, String comment) {
@@ -15,13 +16,13 @@ class ReviewTest {
 
     @Test
     void rejectsARatingOutsideOneToFive() {
-        assertThatIllegalArgumentException().isThrownBy(() -> review(0, "bien"));
-        assertThatIllegalArgumentException().isThrownBy(() -> review(6, "bien"));
+        assertThatExceptionOfType(BusinessRuleException.class).isThrownBy(() -> review(0, "bien"));
+        assertThatExceptionOfType(BusinessRuleException.class).isThrownBy(() -> review(6, "bien"));
     }
 
     @Test
     void rejectsACommentOver1000Characters() {
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(BusinessRuleException.class)
                 .isThrownBy(() -> review(5, "a".repeat(1001)))
                 .withMessage("Review comment must be at most 1000 characters");
     }

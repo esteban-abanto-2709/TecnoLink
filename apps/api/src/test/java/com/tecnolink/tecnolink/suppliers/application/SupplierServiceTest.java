@@ -3,6 +3,7 @@ package com.tecnolink.tecnolink.suppliers.application;
 import com.tecnolink.tecnolink.catalog.application.CatalogService;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Product;
 import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.Specification;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
 import com.tecnolink.tecnolink.suppliers.domain.model.enums.SupplierStatus;
@@ -19,7 +20,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -46,7 +46,7 @@ class SupplierServiceTest {
     void aSuspendedSupplierCannotPublish() {
         when(supplierRepository.findById("techperu")).thenReturn(Optional.of(supplier(SupplierStatus.SUSPENDED)));
 
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(BusinessRuleException.class)
                 .isThrownBy(() -> service.publishProduct("techperu", "Laptop", "Lenovo", "laptops", 100, "nueva",
                         null, 0))
                 .withMessage("Supplier techperu is suspended");

@@ -5,6 +5,7 @@ import com.tecnolink.tecnolink.iam.application.AuthService;
 import com.tecnolink.tecnolink.loyalty.application.LoyaltyService;
 import com.tecnolink.tecnolink.reviews.domain.model.aggregates.Review;
 import com.tecnolink.tecnolink.reviews.domain.repositories.ReviewRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,11 +44,11 @@ public class ReviewService {
     @Transactional
     public ReviewView publish(String clientId, String targetId, int rating, String comment) {
         if (!authService.isClient(clientId)) {
-            throw new IllegalArgumentException("Client not found: " + clientId);
+            throw new BusinessRuleException("Client not found: " + clientId);
         }
         String targetName = catalogService.findListingName(targetId)
                 .or(() -> supplierService.findSupplierName(targetId))
-                .orElseThrow(() -> new IllegalArgumentException("Review target not found: " + targetId));
+                .orElseThrow(() -> new BusinessRuleException("Review target not found: " + targetId));
         Review review = reviewRepository.save(new Review(null, clientId, targetId, rating, comment,
                 LocalDate.now(ZoneId.of("America/Lima"))));
         loyaltyService.awardPoints(clientId, REVIEW_POINTS, "Reseña de " + targetName);

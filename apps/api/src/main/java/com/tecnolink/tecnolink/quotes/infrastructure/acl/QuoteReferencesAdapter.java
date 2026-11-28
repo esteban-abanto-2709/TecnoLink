@@ -8,6 +8,7 @@ import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.Specification;
 import com.tecnolink.tecnolink.iam.application.AuthService;
 import com.tecnolink.tecnolink.quotes.application.ports.QuoteReferences;
 import com.tecnolink.tecnolink.quotes.domain.valueobjects.ProductSpecification;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
 import org.springframework.stereotype.Component;
@@ -31,7 +32,7 @@ public class QuoteReferencesAdapter implements QuoteReferences {
     @Override
     public void requireClient(String clientId) {
         if (!auth.isClient(clientId))
-            throw new IllegalArgumentException("Client not found: " + clientId);
+            throw new BusinessRuleException("Client not found: " + clientId);
     }
 
     @Override
@@ -48,7 +49,7 @@ public class QuoteReferencesAdapter implements QuoteReferences {
     public void requireAvailableListing(String listingId) {
         Listing listing = find(() -> (Listing) catalog.getProduct(listingId))
                 .or(() -> find(() -> catalog.getService(listingId)))
-                .orElseThrow(() -> new IllegalArgumentException("Listing not found: " + listingId));
+                .orElseThrow(() -> new BusinessRuleException("Listing not found: " + listingId));
         requireAvailable(listing);
     }
 
@@ -67,14 +68,14 @@ public class QuoteReferencesAdapter implements QuoteReferences {
 
     private Product product(String productId) {
         return find(() -> catalog.getProduct(productId))
-                .orElseThrow(() -> new IllegalArgumentException("Product not found: " + productId));
+                .orElseThrow(() -> new BusinessRuleException("Product not found: " + productId));
     }
 
     private void requireAvailable(Listing listing) {
         if (listing.getStatus() != ListingStatus.ACTIVE)
-            throw new IllegalArgumentException("Listing is not active: " + listing.getId());
+            throw new BusinessRuleException("Listing is not active: " + listing.getId());
         if (suppliers.getSupplier(listing.getSupplierId()).isSuspended())
-            throw new IllegalArgumentException("Supplier is suspended: " + listing.getSupplierId());
+            throw new BusinessRuleException("Supplier is suspended: " + listing.getSupplierId());
     }
 
     private <T> Optional<T> find(Supplier<T> lookup) {

@@ -6,6 +6,7 @@ import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsMovement;
 import com.tecnolink.tecnolink.loyalty.domain.model.valueobjects.PointsSummary;
 import com.tecnolink.tecnolink.loyalty.domain.repositories.BenefitRepository;
 import com.tecnolink.tecnolink.loyalty.domain.repositories.PointsMovementRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -55,10 +56,10 @@ public class LoyaltyService {
                 .orElseThrow(() -> new NotFoundException("Benefit " + benefitId + " not found"));
         PointsSummary summary = getSummary(userId);
         if (summary.usedBenefits().contains(benefitId)) {
-            throw new IllegalArgumentException("Benefit " + benefitId + " was already redeemed");
+            throw new BusinessRuleException("Benefit " + benefitId + " was already redeemed");
         }
         if (summary.balance() < benefit.getCost()) {
-            throw new IllegalArgumentException("Not enough points: balance " + summary.balance()
+            throw new BusinessRuleException("Not enough points: balance " + summary.balance()
                     + ", cost " + benefit.getCost());
         }
         PointsMovement movement = new PointsMovement(movementRepository.nextId(), userId, LocalDate.now(),
@@ -69,7 +70,7 @@ public class LoyaltyService {
     public PointsMovement awardPoints(String userId, int points, String description) {
         requireClient(userId);
         if (points <= 0) {
-            throw new IllegalArgumentException("Awarded points must be greater than zero");
+            throw new BusinessRuleException("Awarded points must be greater than zero");
         }
         PointsMovement movement = new PointsMovement(movementRepository.nextId(), userId, LocalDate.now(),
                 description, points, null);

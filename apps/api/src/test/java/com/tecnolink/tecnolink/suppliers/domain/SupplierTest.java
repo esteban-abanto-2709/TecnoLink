@@ -1,5 +1,6 @@
 package com.tecnolink.tecnolink.suppliers.domain;
 
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
 import com.tecnolink.tecnolink.suppliers.domain.model.enums.SupplierStatus;
 import org.junit.jupiter.api.Test;
@@ -7,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 class SupplierTest {
     private static Supplier supplier(SupplierStatus status) {
@@ -44,6 +45,6 @@ class SupplierTest {
     void rejectsAReviewWithoutStatus() {
         Supplier supplier = supplier(SupplierStatus.PENDING);
 
-        assertThatIllegalArgumentException().isThrownBy(() -> supplier.review(null, "falta RUC"));
+        assertThatExceptionOfType(BusinessRuleException.class).isThrownBy(() -> supplier.review(null, "falta RUC"));
     }
 }

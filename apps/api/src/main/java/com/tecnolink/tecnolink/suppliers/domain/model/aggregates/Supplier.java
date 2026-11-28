@@ -1,6 +1,7 @@
 package com.tecnolink.tecnolink.suppliers.domain.model.aggregates;
 
 import com.tecnolink.tecnolink.iam.domain.model.aggregates.User;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.suppliers.domain.model.enums.SupplierStatus;
 
 import java.time.LocalDate;
@@ -23,16 +24,16 @@ public class Supplier extends User {
                     String reviewNote, LocalDate reviewedOn) {
         super(id, firstName, lastName, email, password, phone, registeredOn, active);
         if (ruc == null || !ruc.matches("\\d{11}")) {
-            throw new IllegalArgumentException("Supplier RUC must have 11 digits");
+            throw new BusinessRuleException("Supplier RUC must have 11 digits");
         }
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Supplier name is required");
+            throw new BusinessRuleException("Supplier name is required");
         }
         if (since > Year.now().getValue()) {
-            throw new IllegalArgumentException("Supplier start year cannot be in the future");
+            throw new BusinessRuleException("Supplier start year cannot be in the future");
         }
         if (status == null) {
-            throw new IllegalArgumentException("Supplier status is required");
+            throw new BusinessRuleException("Supplier status is required");
         }
         this.ruc = ruc;
         this.name = name.trim();
@@ -47,7 +48,7 @@ public class Supplier extends User {
 
     public void review(SupplierStatus newStatus, String note) {
         if (newStatus == null) {
-            throw new IllegalArgumentException("Supplier review status is required");
+            throw new BusinessRuleException("Supplier review status is required");
         }
         this.status = newStatus;
         this.reviewNote = note == null ? "" : note.trim();

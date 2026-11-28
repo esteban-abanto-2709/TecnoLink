@@ -2,14 +2,15 @@ package com.tecnolink.tecnolink.quotes.domain;
 
 import com.tecnolink.tecnolink.quotes.domain.aggregates.Comparison;
 import com.tecnolink.tecnolink.quotes.domain.valueobjects.ProductSpecification;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
+import com.tecnolink.tecnolink.shared.domain.exceptions.ConflictException;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 class ComparisonTest {
     private static final LocalDate TODAY = LocalDate.of(2026, 11, 9);
@@ -22,28 +23,28 @@ class ComparisonTest {
     void rejectsRepeatedProducts() {
         Comparison comparison = of("a");
 
-        assertThatIllegalStateException().isThrownBy(() -> comparison.addProduct("a"));
+        assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> comparison.addProduct("a"));
     }
 
     @Test
     void allowsUpToFourProducts() {
         Comparison comparison = of("a", "b", "c", "d");
 
-        assertThatIllegalStateException().isThrownBy(() -> comparison.addProduct("e"));
+        assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> comparison.addProduct("e"));
     }
 
     @Test
     void cannotRemoveAProductThatIsNotThere() {
         Comparison comparison = of("a");
 
-        assertThatIllegalArgumentException().isThrownBy(() -> comparison.removeProduct("b"));
+        assertThatExceptionOfType(BusinessRuleException.class).isThrownBy(() -> comparison.removeProduct("b"));
     }
 
     @Test
     void tableNeedsAtLeastTwoProducts() {
         Comparison comparison = of("a");
 
-        assertThatIllegalStateException().isThrownBy(() -> comparison.buildTable(List.of()));
+        assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> comparison.buildTable(List.of()));
     }
 
     @Test

@@ -8,6 +8,7 @@ import com.tecnolink.tecnolink.orders.domain.model.aggregates.Order;
 import com.tecnolink.tecnolink.orders.domain.model.entities.OrderDetail;
 import com.tecnolink.tecnolink.orders.domain.model.enums.PaymentMethod;
 import com.tecnolink.tecnolink.orders.domain.repositories.OrderRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,13 +42,13 @@ public class OrderService {
         Set<String> itemIds = new HashSet<>();
         for (OrderItem item : items) {
             if (!itemIds.add(item.itemId())) {
-                throw new IllegalArgumentException("Item " + item.itemId() + " is repeated");
+                throw new BusinessRuleException("Item " + item.itemId() + " is repeated");
             }
         }
         List<OrderDetail> details = new ArrayList<>();
         for (OrderItem item : items) {
             ListingSummary listing = catalogService.findActiveListing(item.itemId())
-                    .orElseThrow(() -> new IllegalArgumentException(
+                    .orElseThrow(() -> new BusinessRuleException(
                             "Item not found or not available: " + item.itemId()));
             catalogService.reserveStock(item.itemId(), item.quantity());
             details.add(new OrderDetail(item.itemId(), listing.name(), item.quantity(), listing.price(),

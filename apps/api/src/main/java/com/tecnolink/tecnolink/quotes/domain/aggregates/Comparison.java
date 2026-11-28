@@ -1,6 +1,8 @@
 package com.tecnolink.tecnolink.quotes.domain.aggregates;
 
 import com.tecnolink.tecnolink.quotes.domain.valueobjects.ProductSpecification;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
+import com.tecnolink.tecnolink.shared.domain.exceptions.ConflictException;
 import com.tecnolink.tecnolink.shared.domain.model.aggregates.AbstractDomainAggregateRoot;
 
 import java.time.LocalDate;
@@ -20,8 +22,8 @@ public class Comparison extends AbstractDomainAggregateRoot<Comparison> {
     }
 
     public Comparison(Long id, String clientId, LocalDate createdOn, List<String> productIds) {
-        if (clientId == null || clientId.isBlank()) throw new IllegalArgumentException("Client id is required");
-        if (createdOn == null) throw new IllegalArgumentException("Created on is required");
+        if (clientId == null || clientId.isBlank()) throw new BusinessRuleException("Client id is required");
+        if (createdOn == null) throw new BusinessRuleException("Created on is required");
         this.id = id;
         this.clientId = clientId.trim();
         this.createdOn = createdOn;
@@ -29,22 +31,22 @@ public class Comparison extends AbstractDomainAggregateRoot<Comparison> {
     }
 
     public void addProduct(String productId) {
-        if (productId == null || productId.isBlank()) throw new IllegalArgumentException("Product id is required");
+        if (productId == null || productId.isBlank()) throw new BusinessRuleException("Product id is required");
         if (productIds.contains(productId))
-            throw new IllegalStateException("Product " + productId + " is already in the comparison");
+            throw new ConflictException("Product " + productId + " is already in the comparison");
         if (productIds.size() == MAX_PRODUCTS)
-            throw new IllegalStateException("A comparison allows up to " + MAX_PRODUCTS + " products");
+            throw new ConflictException("A comparison allows up to " + MAX_PRODUCTS + " products");
         productIds.add(productId);
     }
 
     public void removeProduct(String productId) {
         if (!productIds.remove(productId))
-            throw new IllegalArgumentException("Product " + productId + " is not in the comparison");
+            throw new BusinessRuleException("Product " + productId + " is not in the comparison");
     }
 
     public Map<String, List<String>> buildTable(List<ProductSpecification> specifications) {
         if (productIds.size() < MIN_PRODUCTS)
-            throw new IllegalStateException("A comparison needs at least " + MIN_PRODUCTS + " products");
+            throw new ConflictException("A comparison needs at least " + MIN_PRODUCTS + " products");
         Map<String, List<String>> table = new LinkedHashMap<>();
         for (ProductSpecification specification : specifications) {
             int column = productIds.indexOf(specification.productId());

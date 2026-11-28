@@ -5,6 +5,7 @@ import com.tecnolink.tecnolink.catalog.application.dtos.CategoryDto;
 import com.tecnolink.tecnolink.catalog.application.queries.GetCategoryQuery;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Category;
 import com.tecnolink.tecnolink.catalog.domain.repositories.CategoryRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -18,7 +19,7 @@ public class GetCategoryQueryHandler {
 
     public CategoryDto handle(GetCategoryQuery query) {
         Category category = categoryRepository.findById(query.categoryId())
-                .orElseThrow(() -> new IllegalArgumentException("Category not found"));
+                .orElseThrow(() -> new BusinessRuleException("Category not found"));
 
         return CategoryAssembler.toDto(category);
     }

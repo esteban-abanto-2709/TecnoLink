@@ -1,5 +1,6 @@
 package com.tecnolink.tecnolink.quotes.domain.valueobjects;
 
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
@@ -11,7 +12,7 @@ public record QuoteAmounts(double subtotal, double igv, double total) {
     public QuoteAmounts {
         requireValid(subtotal);
         if (exact(subtotal).add(exact(igv)).compareTo(exact(total)) != 0)
-            throw new IllegalArgumentException("Total must be the subtotal plus the IGV");
+            throw new BusinessRuleException("Total must be the subtotal plus the IGV");
     }
 
     public static QuoteAmounts ofSubtotal(double subtotal) {
@@ -21,10 +22,10 @@ public record QuoteAmounts(double subtotal, double igv, double total) {
     }
 
     private static void requireValid(double subtotal) {
-        if (!(subtotal > 0)) throw new IllegalArgumentException("Subtotal must be greater than 0");
-        if (subtotal > MAX_SUBTOTAL) throw new IllegalArgumentException("Subtotal cannot exceed 9999999.99");
+        if (!(subtotal > 0)) throw new BusinessRuleException("Subtotal must be greater than 0");
+        if (subtotal > MAX_SUBTOTAL) throw new BusinessRuleException("Subtotal cannot exceed 9999999.99");
         if (exact(subtotal).stripTrailingZeros().scale() > DECIMALS)
-            throw new IllegalArgumentException("Subtotal allows up to 2 decimals");
+            throw new BusinessRuleException("Subtotal allows up to 2 decimals");
     }
 
     private static BigDecimal exact(double value) {

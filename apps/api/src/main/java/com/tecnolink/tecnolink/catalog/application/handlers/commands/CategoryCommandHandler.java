@@ -8,6 +8,7 @@ import com.tecnolink.tecnolink.catalog.application.dtos.CategoryDto;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Category;
 import com.tecnolink.tecnolink.catalog.domain.repositories.CategoryRepository;
 import com.tecnolink.tecnolink.shared.domain.events.DomainEventDispatcher;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,7 +102,7 @@ public class CategoryCommandHandler {
     ) {
 
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new BusinessRuleException(
                     "Category name is required"
             );
         }
@@ -113,7 +114,7 @@ public class CategoryCommandHandler {
             if (!category.getId().equals(exceptId)
                     && normalize(category.getName()).equals(target)) {
 
-                throw new IllegalArgumentException(
+                throw new BusinessRuleException(
                         "Category " + name.trim() + " already exists"
                 );
             }

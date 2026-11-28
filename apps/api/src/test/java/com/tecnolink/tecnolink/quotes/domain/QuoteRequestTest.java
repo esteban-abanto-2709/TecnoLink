@@ -4,12 +4,14 @@ import com.tecnolink.tecnolink.quotes.domain.aggregates.QuoteRequest;
 import com.tecnolink.tecnolink.quotes.domain.events.QuoteAnsweredEvent;
 import com.tecnolink.tecnolink.quotes.domain.events.QuoteRequestedEvent;
 import com.tecnolink.tecnolink.quotes.domain.valueobjects.QuoteRequestStatus;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
+import com.tecnolink.tecnolink.shared.domain.exceptions.ConflictException;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 class QuoteRequestTest {
@@ -35,7 +37,8 @@ class QuoteRequestTest {
 
     @Test
     void rejectsAQuantityBelowOne() {
-        assertThatIllegalArgumentException().isThrownBy(() -> new QuoteRequest("client", "listing", 0, "need", TODAY));
+        assertThatExceptionOfType(BusinessRuleException.class)
+                .isThrownBy(() -> new QuoteRequest("client", "listing", 0, "need", TODAY));
     }
 
     @Test
@@ -72,7 +75,8 @@ class QuoteRequestTest {
     void cannotBeAnsweredTwice() {
         QuoteRequest request = answered();
 
-        assertThatIllegalStateException().isThrownBy(() -> request.answer(7, 100, "conditions", null, TODAY));
+        assertThatExceptionOfType(ConflictException.class)
+                .isThrownBy(() -> request.answer(7, 100, "conditions", null, TODAY));
     }
 
     @Test
@@ -93,13 +97,13 @@ class QuoteRequestTest {
     void expiresOnlyAfterTheValidity() {
         QuoteRequest request = answered();
 
-        assertThatIllegalStateException().isThrownBy(() -> request.expire(TODAY.plusDays(7)));
+        assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> request.expire(TODAY.plusDays(7)));
         request.expire(TODAY.plusDays(8));
         assertThat(request.getStatus()).isEqualTo(QuoteRequestStatus.EXPIRED);
     }
 
     @Test
     void onlyAnAnsweredRequestCanExpire() {
-        assertThatIllegalStateException().isThrownBy(() -> saved().expire(TODAY.plusDays(30)));
+        assertThatExceptionOfType(ConflictException.class).isThrownBy(() -> saved().expire(TODAY.plusDays(30)));
     }
 }

@@ -1,12 +1,13 @@
 package com.tecnolink.tecnolink.iam.domain;
 
 import com.tecnolink.tecnolink.iam.domain.model.aggregates.Client;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 class ClientTest {
     private static Client client(String dni) {
@@ -25,7 +26,7 @@ class ClientTest {
 
     @Test
     void rejectsADniWithoutEightDigits() {
-        assertThatIllegalArgumentException().isThrownBy(() -> client("123"));
+        assertThatExceptionOfType(BusinessRuleException.class).isThrownBy(() -> client("123"));
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.tecnolink.tecnolink.quotes.domain.entities;
 
 import com.tecnolink.tecnolink.quotes.domain.valueobjects.QuoteAmounts;
 
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import java.time.LocalDate;
 
 public class Quote {
@@ -18,10 +19,10 @@ public class Quote {
 
     public Quote(Long id, LocalDate issueDate, int validityDays, QuoteAmounts amounts, String conditions,
                  String notes) {
-        if (issueDate == null) throw new IllegalArgumentException("Issue date is required");
-        if (validityDays < 1) throw new IllegalArgumentException("Validity must be at least 1 day");
-        if (amounts == null) throw new IllegalArgumentException("Amounts are required");
-        if (conditions == null || conditions.isBlank()) throw new IllegalArgumentException("Conditions are required");
+        if (issueDate == null) throw new BusinessRuleException("Issue date is required");
+        if (validityDays < 1) throw new BusinessRuleException("Validity must be at least 1 day");
+        if (amounts == null) throw new BusinessRuleException("Amounts are required");
+        if (conditions == null || conditions.isBlank()) throw new BusinessRuleException("Conditions are required");
         this.id = id;
         this.issueDate = issueDate;
         this.validityDays = validityDays;

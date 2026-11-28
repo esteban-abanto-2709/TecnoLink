@@ -5,6 +5,7 @@ import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Product;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.TechService;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ServicePricing;
 import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.Specification;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
 import com.tecnolink.tecnolink.suppliers.domain.model.enums.SupplierStatus;
@@ -100,7 +101,7 @@ public class SupplierService {
     private Supplier getSupplierAllowedToPublish(String supplierId) {
         Supplier supplier = getSupplier(supplierId);
         if (supplier.isSuspended()) {
-            throw new IllegalArgumentException("Supplier " + supplierId + " is suspended");
+            throw new BusinessRuleException("Supplier " + supplierId + " is suspended");
         }
         return supplier;
     }

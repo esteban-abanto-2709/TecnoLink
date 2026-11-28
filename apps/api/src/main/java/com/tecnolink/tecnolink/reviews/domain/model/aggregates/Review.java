@@ -1,5 +1,6 @@
 package com.tecnolink.tecnolink.reviews.domain.model.aggregates;
 
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import java.time.LocalDate;
 
 public class Review {
@@ -12,20 +13,20 @@ public class Review {
 
     public Review(Long id, String clientId, String targetId, int rating, String comment, LocalDate date) {
         if (clientId == null || clientId.isBlank()) {
-            throw new IllegalArgumentException("Review client is required");
+            throw new BusinessRuleException("Review client is required");
         }
         if (targetId == null || targetId.isBlank()) {
-            throw new IllegalArgumentException("Review target is required");
+            throw new BusinessRuleException("Review target is required");
         }
         if (rating < 1 || rating > 5) {
-            throw new IllegalArgumentException("Review rating must be between 1 and 5");
+            throw new BusinessRuleException("Review rating must be between 1 and 5");
         }
         if (date == null) {
-            throw new IllegalArgumentException("Review date is required");
+            throw new BusinessRuleException("Review date is required");
         }
         String trimmedComment = comment == null ? "" : comment.trim();
         if (trimmedComment.length() > 1000) {
-            throw new IllegalArgumentException("Review comment must be at most 1000 characters");
+            throw new BusinessRuleException("Review comment must be at most 1000 characters");
         }
         this.id = id;
         this.clientId = clientId;

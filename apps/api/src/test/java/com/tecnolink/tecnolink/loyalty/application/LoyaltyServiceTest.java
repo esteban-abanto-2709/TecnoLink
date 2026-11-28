@@ -6,6 +6,7 @@ import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsMovement;
 import com.tecnolink.tecnolink.loyalty.domain.model.valueobjects.PointsSummary;
 import com.tecnolink.tecnolink.loyalty.domain.repositories.BenefitRepository;
 import com.tecnolink.tecnolink.loyalty.domain.repositories.PointsMovementRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,7 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -98,7 +99,8 @@ class LoyaltyServiceTest {
         givenABenefit("shipping", 201);
         givenMovements(OLDER);
 
-        assertThatIllegalArgumentException().isThrownBy(() -> service.redeem("demo-client", "shipping"));
+        assertThatExceptionOfType(BusinessRuleException.class)
+                .isThrownBy(() -> service.redeem("demo-client", "shipping"));
 
         verify(movementRepository, never()).save(any());
     }
@@ -109,7 +111,8 @@ class LoyaltyServiceTest {
         givenABenefit("discount", 50);
         givenMovements(OLDER, NEWER);
 
-        assertThatIllegalArgumentException().isThrownBy(() -> service.redeem("demo-client", "discount"));
+        assertThatExceptionOfType(BusinessRuleException.class)
+                .isThrownBy(() -> service.redeem("demo-client", "discount"));
 
         verify(movementRepository, never()).save(any());
     }
@@ -125,8 +128,10 @@ class LoyaltyServiceTest {
     void rejectsAwardingZeroOrNegativePoints() {
         givenAClient();
 
-        assertThatIllegalArgumentException().isThrownBy(() -> service.awardPoints("demo-client", 0, "Compra"));
-        assertThatIllegalArgumentException().isThrownBy(() -> service.awardPoints("demo-client", -5, "Compra"));
+        assertThatExceptionOfType(BusinessRuleException.class)
+                .isThrownBy(() -> service.awardPoints("demo-client", 0, "Compra"));
+        assertThatExceptionOfType(BusinessRuleException.class)
+                .isThrownBy(() -> service.awardPoints("demo-client", -5, "Compra"));
 
         verify(movementRepository, never()).save(any());
     }

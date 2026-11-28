@@ -3,6 +3,7 @@ package com.tecnolink.tecnolink.catalog.domain.model.aggregates;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ListingStatus;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ServicePricing;
 
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -17,7 +18,7 @@ public class TechService extends Listing {
                        ServicePricing pricing, String coverage, String modality, String estimatedDuration) {
         super(id, name, categoryId, supplierId, price, description, images, publishedOn, status);
         if (pricing == null) {
-            throw new IllegalArgumentException("Service pricing is required");
+            throw new BusinessRuleException("Service pricing is required");
         }
         this.pricing = pricing;
         this.coverage = coverage == null ? null : coverage.trim();

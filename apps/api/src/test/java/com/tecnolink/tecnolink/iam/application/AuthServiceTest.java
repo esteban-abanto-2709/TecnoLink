@@ -5,6 +5,7 @@ import com.tecnolink.tecnolink.iam.domain.model.aggregates.Client;
 import com.tecnolink.tecnolink.iam.domain.model.enums.Role;
 import com.tecnolink.tecnolink.iam.domain.repositories.AccountRepository;
 import com.tecnolink.tecnolink.iam.domain.repositories.ClientRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.UnauthorizedException;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
@@ -21,7 +22,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 class AuthServiceTest {
     private final Map<String, Client> saved = new HashMap<>();
@@ -107,7 +107,7 @@ class AuthServiceTest {
 
     @Test
     void doesNotRegisterAdmins() {
-        assertThatIllegalArgumentException().isThrownBy(() -> register(Role.ADMIN));
+        assertThatExceptionOfType(BusinessRuleException.class).isThrownBy(() -> register(Role.ADMIN));
         assertThat(saved).isEmpty();
         assertThat(savedSuppliers).isEmpty();
     }
@@ -127,7 +127,7 @@ class AuthServiceTest {
 
     @Test
     void requiresABusinessNameForSuppliers() {
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(BusinessRuleException.class)
                 .isThrownBy(() -> register(Role.SUPPLIER, null, "20123456789"));
         assertThat(savedSuppliers).isEmpty();
     }

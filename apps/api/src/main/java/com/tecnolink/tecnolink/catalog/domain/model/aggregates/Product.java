@@ -3,6 +3,8 @@ package com.tecnolink.tecnolink.catalog.domain.model.aggregates;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ListingStatus;
 import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.Specification;
 
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
+import com.tecnolink.tecnolink.shared.domain.exceptions.ConflictException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,7 +48,7 @@ public class Product extends Listing {
 
     public void decreaseStock(int quantity) {
         if (quantity > stock) {
-            throw new IllegalStateException("Not enough stock for product " + getId());
+            throw new ConflictException("Not enough stock for product " + getId());
         }
         stock -= quantity;
     }
@@ -69,7 +71,7 @@ public class Product extends Listing {
 
     private static void checkStock(int stock) {
         if (stock < 0) {
-            throw new IllegalArgumentException("Product stock cannot be negative");
+            throw new BusinessRuleException("Product stock cannot be negative");
         }
     }
 
@@ -77,7 +79,7 @@ public class Product extends Listing {
         Set<String> names = new HashSet<>();
         for (Specification spec : specs) {
             if (!names.add(spec.name().trim().toLowerCase(Locale.ROOT))) {
-                throw new IllegalArgumentException("Specification " + spec.name() + " is repeated");
+                throw new BusinessRuleException("Specification " + spec.name() + " is repeated");
             }
         }
         return new ArrayList<>(specs);

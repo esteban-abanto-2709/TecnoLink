@@ -1,5 +1,7 @@
 package com.tecnolink.tecnolink.shared.interfaces.rest;
 
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
+import com.tecnolink.tecnolink.shared.domain.exceptions.ConflictException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.UnauthorizedException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -54,6 +56,16 @@ public class RestExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleDataConflict(DataIntegrityViolationException ex) {
         return ResponseEntity.status(409).body(ApiError.of("The request conflicts with existing data"));
+    }
+
+    @ExceptionHandler(BusinessRuleException.class)
+    public ResponseEntity<ApiError> handleBusinessRule(BusinessRuleException ex) {
+        return ResponseEntity.badRequest().body(ApiError.of(ex.getMessage()));
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<ApiError> handleConflict(ConflictException ex) {
+        return ResponseEntity.status(409).body(ApiError.of(ex.getMessage()));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

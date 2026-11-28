@@ -3,14 +3,15 @@ package com.tecnolink.tecnolink.catalog.domain;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Product;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ListingStatus;
 import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.Specification;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
+import com.tecnolink.tecnolink.shared.domain.exceptions.ConflictException;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 class ProductTest {
     private static final Specification RAM = new Specification("RAM", "16", "GB");
@@ -25,10 +26,10 @@ class ProductTest {
         List<Specification> repeated = List.of(RAM, new Specification("ram", "8", "GB"));
         Product product = product(List.of(RAM));
 
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(BusinessRuleException.class)
                 .isThrownBy(() -> product(repeated))
                 .withMessage("Specification ram is repeated");
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(BusinessRuleException.class)
                 .isThrownBy(() -> product.update("Laptop", "Lenovo", 100, "nueva", repeated, null))
                 .withMessage("Specification ram is repeated");
     }
@@ -74,7 +75,7 @@ class ProductTest {
     void updateRejectsNegativeStock() {
         Product product = product(List.of(RAM));
 
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(BusinessRuleException.class)
                 .isThrownBy(() -> product.update("Laptop", "Lenovo", 100, "nueva", null, -1))
                 .withMessage("Product stock cannot be negative");
     }
@@ -104,7 +105,7 @@ class ProductTest {
         Product product = product(List.of(RAM));
         product.update("Laptop", "Lenovo", 100, "nueva", null, 10);
 
-        assertThatIllegalStateException()
+        assertThatExceptionOfType(ConflictException.class)
                 .isThrownBy(() -> product.decreaseStock(11))
                 .withMessage("Not enough stock for product laptop");
         assertThat(product.getStock()).isEqualTo(10);

@@ -12,6 +12,7 @@ import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.Specification;
 import com.tecnolink.tecnolink.catalog.domain.repositories.CategoryRepository;
 import com.tecnolink.tecnolink.catalog.domain.repositories.ProductRepository;
 import com.tecnolink.tecnolink.catalog.domain.repositories.TechServiceRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 
@@ -59,7 +60,7 @@ public class CatalogService {
 
     public Category createCategory(String name, CategoryKind kind) {
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Category name is required");
+            throw new BusinessRuleException("Category name is required");
         }
         checkCategoryNameIsFree(name, null);
         String id = slugify(name);
@@ -67,7 +68,7 @@ public class CatalogService {
             id = "categoria-" + System.currentTimeMillis();
         }
         if (categoryRepository.findById(id).isPresent()) {
-            throw new IllegalArgumentException("Category " + id + " already exists");
+            throw new BusinessRuleException("Category " + id + " already exists");
         }
         return categoryRepository.save(new Category(id, name, kind, null));
     }
@@ -93,7 +94,7 @@ public class CatalogService {
         String target = normalize(name == null ? "" : name.trim());
         for (Category category : categoryRepository.findAll()) {
             if (!category.getId().equals(exceptId) && normalize(category.getName()).equals(target)) {
-                throw new IllegalArgumentException("Category " + name.trim() + " already exists");
+                throw new BusinessRuleException("Category " + name.trim() + " already exists");
             }
         }
     }
@@ -179,10 +180,10 @@ public class CatalogService {
     private void checkCategoryAccepts(String categoryId, CategoryKind kind) {
         Category category = getCategory(categoryId);
         if (!category.isActive()) {
-            throw new IllegalArgumentException("Category " + categoryId + " is not active");
+            throw new BusinessRuleException("Category " + categoryId + " is not active");
         }
         if (category.getKind() != kind) {
-            throw new IllegalArgumentException("Category " + categoryId + " does not accept " + kind);
+            throw new BusinessRuleException("Category " + categoryId + " does not accept " + kind);
         }
     }
 

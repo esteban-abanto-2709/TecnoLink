@@ -14,6 +14,16 @@ changelog y se borra de aquí.
 
 ---
 
+## [TD-020] Dos compras simultáneas pueden pisarse el descuento de stock
+- **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/catalog/application/CatalogService.java` (`reserveStock`)
+- **Riesgo:** 2/10
+- **Problema:** `reserveStock` lee el producto, descuenta en memoria y guarda, sin lock ni versión. Si dos compras del
+  mismo equipo llegan a la vez, las dos leen el mismo stock y la segunda sobrescribe a la primera: se venden más
+  unidades de las que había.
+- **Impacto futuro:** en la demo no pasa (un solo usuario a la vez). Se corrige con `@Version` en la entidad JPA
+  (bloqueo optimista, el conflicto da 409) o con un `UPDATE ... SET stock = stock - ? WHERE stock >= ?`.
+- **Fecha:** 2026-11-28 · **Estado:** Abierto
+
 ## [TD-013] El handler global convierte cualquier excepción genérica de Java en respuesta de negocio
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/shared/interfaces/rest/RestExceptionHandler.java`
 - **Riesgo:** 3/10
@@ -22,7 +32,7 @@ changelog y se borra de aquí.
   así que no se puede cambiar solo desde `quotes`.
 - **Impacto futuro:** un fallo técnico puede verse como un 409 con nombres de clases. Se corrige con excepciones de
   dominio propias en todos los módulos.
-- **Fecha:** 2026-11-08 · **Estado:** Abierto
+- **Fecha:** 2026-11-08 · **Estado:** En progreso (2026-11-28)
 
 ## [TD-012] MySQL ignora mayúsculas al validar ids
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/quotes/infrastructure/persistence/jpa/adapters/`

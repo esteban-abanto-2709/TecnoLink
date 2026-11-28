@@ -8,6 +8,8 @@ import com.tecnolink.tecnolink.orders.domain.model.aggregates.Order;
 import com.tecnolink.tecnolink.orders.domain.model.entities.OrderDetail;
 import com.tecnolink.tecnolink.orders.domain.model.enums.PaymentMethod;
 import com.tecnolink.tecnolink.orders.domain.repositories.OrderRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
+import com.tecnolink.tecnolink.shared.domain.exceptions.ConflictException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,8 +24,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
@@ -87,10 +87,10 @@ class OrderServiceTest {
     void rejectsTheOrderWhenTheStockRunsOut() {
         givenAClient();
         givenAListing("lenovo-ideapad-3", "Lenovo IdeaPad 3", 2899.90);
-        doThrow(new IllegalStateException("Not enough stock for product lenovo-ideapad-3"))
+        doThrow(new ConflictException("Not enough stock for product lenovo-ideapad-3"))
                 .when(catalogService).reserveStock("lenovo-ideapad-3", 11);
 
-        assertThatIllegalStateException()
+        assertThatExceptionOfType(ConflictException.class)
                 .isThrownBy(() -> service.place("demo-client", List.of(new OrderItem("lenovo-ideapad-3", 11)),
                         PaymentMethod.CASH))
                 .withMessage("Not enough stock for product lenovo-ideapad-3");
@@ -130,7 +130,7 @@ class OrderServiceTest {
         givenAClient();
         when(catalogService.findActiveListing("missing")).thenReturn(Optional.empty());
 
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(BusinessRuleException.class)
                 .isThrownBy(() -> service.place("demo-client", List.of(new OrderItem("missing", 1)),
                         PaymentMethod.CASH))
                 .withMessage("Item not found or not available: missing");
@@ -142,7 +142,7 @@ class OrderServiceTest {
     void rejectsARepeatedItem() {
         givenAClient();
 
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(BusinessRuleException.class)
                 .isThrownBy(() -> service.place("demo-client",
                         List.of(new OrderItem("cable", 1), new OrderItem("cable", 2)), PaymentMethod.CASH))
                 .withMessage("Item cable is repeated");

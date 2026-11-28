@@ -5,6 +5,7 @@ import com.tecnolink.tecnolink.iam.domain.model.aggregates.Client;
 import com.tecnolink.tecnolink.iam.domain.model.enums.Role;
 import com.tecnolink.tecnolink.iam.domain.repositories.AccountRepository;
 import com.tecnolink.tecnolink.iam.domain.repositories.ClientRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.UnauthorizedException;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
@@ -50,7 +51,7 @@ public class AuthService {
                         normalizedEmail, hashedPassword, phone, businessName, ruc, district, description);
                 yield new Session(id, supplier.getName(), normalizedEmail, Role.SUPPLIER, id);
             }
-            default -> throw new IllegalArgumentException("Only client and supplier accounts can be registered");
+            default -> throw new BusinessRuleException("Only client and supplier accounts can be registered");
         };
     }
 

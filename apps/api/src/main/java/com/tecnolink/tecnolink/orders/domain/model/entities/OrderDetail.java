@@ -1,5 +1,7 @@
 package com.tecnolink.tecnolink.orders.domain.model.entities;
 
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
+
 public class OrderDetail {
     private final String listingId;
     private final String name;
@@ -9,16 +11,16 @@ public class OrderDetail {
 
     public OrderDetail(String listingId, String name, int quantity, double unitPrice, double subtotal) {
         if (listingId == null || listingId.isBlank()) {
-            throw new IllegalArgumentException("Order detail listing is required");
+            throw new BusinessRuleException("Order detail listing is required");
         }
         if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Order detail name is required");
+            throw new BusinessRuleException("Order detail name is required");
         }
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Order detail quantity must be greater than zero");
+            throw new BusinessRuleException("Order detail quantity must be greater than zero");
         }
         if (unitPrice < 0 || subtotal < 0) {
-            throw new IllegalArgumentException("Order detail amounts cannot be negative");
+            throw new BusinessRuleException("Order detail amounts cannot be negative");
         }
         this.listingId = listingId;
         this.name = name;

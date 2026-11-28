@@ -7,6 +7,7 @@ import com.tecnolink.tecnolink.iam.domain.model.enums.Role;
 import com.tecnolink.tecnolink.loyalty.application.LoyaltyService;
 import com.tecnolink.tecnolink.reviews.domain.model.aggregates.Review;
 import com.tecnolink.tecnolink.reviews.domain.repositories.ReviewRepository;
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,7 +20,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -89,7 +90,7 @@ class ReviewServiceTest {
     void rejectsAnAuthorThatIsNotAClient() {
         when(authService.isClient("techperu")).thenReturn(false);
 
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(BusinessRuleException.class)
                 .isThrownBy(() -> service.publish("techperu", "lenovo-ideapad-3", 5, "bien"))
                 .withMessage("Client not found: techperu");
 
@@ -102,7 +103,7 @@ class ReviewServiceTest {
         when(catalogService.findListingName("missing")).thenReturn(Optional.empty());
         when(supplierService.findSupplierName("missing")).thenReturn(Optional.empty());
 
-        assertThatIllegalArgumentException()
+        assertThatExceptionOfType(BusinessRuleException.class)
                 .isThrownBy(() -> service.publish("demo-client", "missing", 5, "bien"))
                 .withMessage("Review target not found: missing");
 

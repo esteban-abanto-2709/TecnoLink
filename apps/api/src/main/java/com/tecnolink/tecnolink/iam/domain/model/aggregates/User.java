@@ -2,6 +2,7 @@ package com.tecnolink.tecnolink.iam.domain.model.aggregates;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import java.time.LocalDate;
 
 public abstract class User {
@@ -17,19 +18,19 @@ public abstract class User {
     protected User(String id, String firstName, String lastName, String email, String password,
                    String phone, LocalDate registeredOn, boolean active) {
         if (id == null || id.isBlank()) {
-            throw new IllegalArgumentException("User id is required");
+            throw new BusinessRuleException("User id is required");
         }
         if (firstName == null || firstName.isBlank()) {
-            throw new IllegalArgumentException("User first name is required");
+            throw new BusinessRuleException("User first name is required");
         }
         if (lastName == null || lastName.isBlank()) {
-            throw new IllegalArgumentException("User last name is required");
+            throw new BusinessRuleException("User last name is required");
         }
         if (email == null || !email.contains("@")) {
-            throw new IllegalArgumentException("User email is not valid");
+            throw new BusinessRuleException("User email is not valid");
         }
         if (password == null || password.length() < 8) {
-            throw new IllegalArgumentException("User password must have at least 8 characters");
+            throw new BusinessRuleException("User password must have at least 8 characters");
         }
         this.id = id;
         this.firstName = firstName;
