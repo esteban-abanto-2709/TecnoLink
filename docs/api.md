@@ -101,8 +101,8 @@ Contrato definido por el backend (recurso por agregado y filtros con `?param=`).
 
 | Endpoint | Reemplaza en el front | Diferencias |
 |---|---|---|
-| `POST /api/v1/auth/register` | `/register` (`signIn`, `registerSupplier`) | Body `{ firstName, lastName, email, password, phone?, role, businessName?, ruc?, district?, description? }`. El front hoy pide un solo `name`: para cliente se parte en nombre y apellido; para proveedor `name` pasa a `businessName` y se agregan nombre y apellido del contacto. `role` en mayúsculas y solo `CLIENT` o `SUPPLIER`. Contraseña de 8 a 72 caracteres. Responde `201 Session`. Correo o RUC repetido da `409`. El proveedor nace `PENDING` (sin sello de verificado) |
-| `POST /api/v1/auth/login` | `/login` (`signIn`) | Body `{ email, password }` → `Session`. **La API valida la contraseña**: si no coincide, `401 {"error": "Invalid email or password"}` (el front hoy deja entrar con cualquier clave). El correo no distingue mayúsculas |
+| `POST /api/v1/auth/register` | `/register` (`signIn`, `registerSupplier`) | Body `{ firstName, lastName, email, password, phone?, role, businessName?, ruc?, district?, description? }`. El front manda nombre y apellido separados (en proveedor, los del contacto) y la razón social como `businessName`; valida la contraseña antes de enviarla. `role` en mayúsculas y solo `CLIENT` o `SUPPLIER`. Contraseña de 8 a 72 caracteres. Responde `201 Session`. Correo o RUC repetido da `409`. El proveedor nace `PENDING` (sin sello de verificado) |
+| `POST /api/v1/auth/login` | `/login` (`signIn`) | Body `{ email, password }` → `Session`. **La API valida la contraseña**: si no coincide, `401 {"error": "Invalid email or password"}`; el front muestra su propio mensaje. El correo no distingue mayúsculas |
 | `GET /api/v1/users/{userId}` | — | Devuelve la `Session` del usuario (para recuperar la sesión al recargar). `404` si no existe. Reemplaza a `/auth/me` hasta RM-030 |
 
 `Session` = `{ userId, name, email, role, supplierId }`. El front agrega `userId` a su tipo `Session` y lo usa en las
@@ -110,6 +110,7 @@ rutas `/users/{userId}/...` en vez de `demo-client`. Para un proveedor `supplier
 social; para cliente y administrador `supplierId` es `null`. Usuarios del seed (contraseña `demo1234`):
 `cliente@tecnolink.pe` (cliente), `admin@tecnolink.pe` (administrador) y `ventas@techperu.pe` (proveedor demo del
 front; los otros 4 proveedores siguen el patrón `ventas@<id>.pe`).
+El proveedor registrado tiene un UUID como id; hasta RM-047 el panel lo lee del store local `src/lib/suppliers.ts`.
 
 ## Reseñas (RM-022)
 

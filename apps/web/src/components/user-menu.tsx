@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
@@ -87,12 +88,14 @@ export function UserMenu() {
       />
 
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel>
-          {session.email}
-          <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
-            {roleLabels[session.role]}
-          </span>
-        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>
+            {session.email}
+            <span className="mt-0.5 block text-xs font-normal text-muted-foreground">
+              {roleLabels[session.role]}
+            </span>
+          </DropdownMenuLabel>
+        </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
 
@@ -107,19 +110,21 @@ export function UserMenu() {
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-          Cambiar de rol
-        </DropdownMenuLabel>
-        <DropdownMenuRadioGroup
-          value={session.role}
-          onValueChange={handleRoleChange}
-        >
-          {(Object.keys(roleLabels) as Role[]).map((role) => (
-            <DropdownMenuRadioItem key={role} value={role}>
-              {roleLabels[role]}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        <DropdownMenuGroup>
+          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+            Cambiar de rol
+          </DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={session.role}
+            onValueChange={handleRoleChange}
+          >
+            {(Object.keys(roleLabels) as Role[]).map((role) => (
+              <DropdownMenuRadioItem key={role} value={role}>
+                {roleLabels[role]}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
 
         <DropdownMenuSeparator />
 

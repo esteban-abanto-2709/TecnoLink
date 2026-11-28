@@ -11,7 +11,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
-import { roleHome, signIn, type Role } from "@/lib/session";
+import { ApiError } from "@/lib/api";
+import {
+  registerAccount,
+  roleHome,
+  type RegisterInput,
+  type Role,
+} from "@/lib/session";
 import { registerSupplier } from "@/lib/suppliers";
 import { isValidRuc } from "@/lib/utils";
 
@@ -28,18 +34,55 @@ const accountTypes: { id: Role; label: string; description: string }[] = [
   },
 ];
 
+function errorMessage(error: unknown): string {
+  if (error instanceof ApiError && error.status === 409) {
+    return "Ese correo o RUC ya está registrado.";
+  }
+  if (error instanceof ApiError && error.status === 400) {
+    return "Revisa los datos del formulario.";
+  }
+  if (error instanceof ApiError && error.status === 0) {
+    return "No pudimos conectar con el servidor. Intenta de nuevo.";
+  }
+  return "No pudimos crear la cuenta. Intenta de nuevo.";
+}
+
 export default function Page() {
   const router = useRouter();
   const [role, setRole] = useState<Role>("client");
   const [accepted, setAccepted] = useState(false);
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
 
   const isSupplier = role === "supplier";
+
+  async function register(input: RegisterInput) {
+    setError("");
+    setPending(true);
+    try {
+      const session = await registerAccount(input);
+      if (input.role === "supplier") {
+        registerSupplier({
+          id: session.userId,
+          name: session.name,
+          ruc: input.ruc ?? "",
+          phone: input.phone ?? "",
+          district: input.district ?? "",
+          description: input.description ?? "",
+        });
+      }
+      router.push(roleHome[session.role]);
+    } catch (cause) {
+      setError(errorMessage(cause));
+      setPending(false);
+    }
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") ?? "").trim();
+    const firstName = String(data.get("firstName") ?? "").trim();
+    const lastName = String(data.get("lastName") ?? "").trim();
     const email = String(data.get("email") ?? "").trim();
     const password = String(data.get("password") ?? "");
     const confirmation = String(data.get("confirmation") ?? "");
@@ -54,13 +97,14 @@ export default function Page() {
       return;
     }
 
+    const account = { firstName, lastName, email, password, role };
+
     if (!isSupplier) {
-      setError("");
-      signIn({ userId: "", name, email, role });
-      router.push(roleHome.client);
+      register(account);
       return;
     }
 
+    const businessName = String(data.get("name") ?? "").trim();
     const ruc = String(data.get("ruc") ?? "").trim();
     const phone = String(data.get("phone") ?? "").trim();
     const district = String(data.get("district") ?? "").trim();
@@ -83,16 +127,14 @@ export default function Page() {
       return;
     }
 
-    setError("");
-    const supplier = registerSupplier({
-      name,
+    register({
+      ...account,
+      businessName,
       ruc,
       phone,
       district,
       description,
     });
-    signIn({ userId: "", name, email, role, supplierId: supplier.id });
-    router.push(roleHome.supplier);
   }
 
   return (
@@ -145,18 +187,40 @@ export default function Page() {
       ) : null}
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-6">
-        <div className="space-y-2">
-          <Label htmlFor="name">
-            {isSupplier ? "Razón social o nombre comercial" : "Nombre completo"}
-          </Label>
-          <Input
-            id="name"
-            name="name"
-            required
-            autoComplete={isSupplier ? "organization" : "name"}
-            placeholder={isSupplier ? "Importaciones TechPerú" : undefined}
-          />
-        </div>
+        {isSupplier ? (
+          <div className="space-y-2">
+            <Label htmlFor="name">Razón social o nombre comercial</Label>
+            <Input
+              id="name"
+              name="name"
+              required
+              autoComplete="organization"
+              placeholder="Importaciones TechPerú"
+            />
+          </div>
+        ) : (
+          <>
+            <div className="space-y-2">
+              <Label htmlFor="firstName">Nombres</Label>
+              <Input
+                id="firstName"
+                name="firstName"
+                required
+                autoComplete="given-name"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lastName">Apellidos</Label>
+              <Input
+                id="lastName"
+                name="lastName"
+                required
+                autoComplete="family-name"
+              />
+            </div>
+          </>
+        )}
 
         {isSupplier ? (
           <>
@@ -194,6 +258,26 @@ export default function Page() {
                 required
                 autoComplete="tel"
                 placeholder="(01) 562 4471"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="firstName">Nombres del contacto</Label>
+              <Input
+                id="firstName"
+                name="firstName"
+                required
+                autoComplete="given-name"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="lastName">Apellidos del contacto</Label>
+              <Input
+                id="lastName"
+                name="lastName"
+                required
+                autoComplete="family-name"
               />
             </div>
           </>
@@ -269,8 +353,14 @@ export default function Page() {
           </p>
         ) : null}
 
-        <Button type="submit" className="w-full">
-          {isSupplier ? "Registrar mi negocio" : "Crear cuenta"}
+        <Button type="submit" className="w-full" disabled={pending}>
+          {isSupplier
+            ? pending
+              ? "Registrando…"
+              : "Registrar mi negocio"
+            : pending
+              ? "Creando cuenta…"
+              : "Crear cuenta"}
         </Button>
       </form>
 

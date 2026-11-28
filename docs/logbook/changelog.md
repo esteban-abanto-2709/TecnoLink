@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-041] Sesión contra `iam` (2026-11-28 00:13)
+Login, botones de cuenta demo, cambio de rol y registro de cliente y proveedor van contra `iam`; la sesión
+guarda el `userId` real.
+
 ## [RM-040] Base para conectar el front (2026-11-27 19:47)
 CORS en la API para `localhost:3000` y Vercel, cliente `src/lib/api.ts` en el front y el servicio `web` en
 `apps/docker`: `docker compose up` levanta front, API y MySQL.

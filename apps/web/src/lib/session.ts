@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-import { apiSend, fromApiEnum } from "@/lib/api";
+import { apiSend, fromApiEnum, toApiEnum } from "@/lib/api";
 
 export type Role = "client" | "supplier" | "admin";
 
@@ -12,6 +12,27 @@ export type Session = {
   email: string;
   role: Role;
   supplierId?: string;
+};
+
+export type RegisterInput = {
+  firstName: string;
+  lastName: string;
+  email: string;
+  password: string;
+  role: Role;
+  phone?: string;
+  businessName?: string;
+  ruc?: string;
+  district?: string;
+  description?: string;
+};
+
+type ApiSession = {
+  userId: string;
+  name: string;
+  email: string;
+  role: string;
+  supplierId: string | null;
 };
 
 export const roleLabels: Record<Role, string> = {
@@ -103,17 +124,7 @@ export function signOut() {
   update(null);
 }
 
-export async function signInWithPassword(
-  email: string,
-  password: string
-): Promise<Session> {
-  const data = await apiSend<{
-    userId: string;
-    name: string;
-    email: string;
-    role: string;
-    supplierId: string | null;
-  }>("POST", "/auth/login", { email, password });
+function signInFromApi(data: ApiSession): Session {
   const next: Session = {
     ...data,
     role: fromApiEnum<Role>(data.role),
@@ -121,6 +132,24 @@ export async function signInWithPassword(
   };
   signIn(next);
   return next;
+}
+
+export async function signInWithPassword(
+  email: string,
+  password: string
+): Promise<Session> {
+  return signInFromApi(
+    await apiSend<ApiSession>("POST", "/auth/login", { email, password })
+  );
+}
+
+export async function registerAccount(input: RegisterInput): Promise<Session> {
+  return signInFromApi(
+    await apiSend<ApiSession>("POST", "/auth/register", {
+      ...input,
+      role: toApiEnum(input.role),
+    })
+  );
 }
 
 export async function switchRole(role: Role): Promise<Session> {

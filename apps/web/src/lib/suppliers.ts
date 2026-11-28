@@ -4,7 +4,6 @@ import { useSyncExternalStore } from "react";
 
 import { suppliers as mockSuppliers } from "@/data/catalog";
 import type { Supplier } from "@/data/types";
-import { slugify } from "@/lib/utils";
 
 const STORAGE_KEY = "tecnolink-suppliers";
 const EMPTY: Supplier[] = [];
@@ -45,19 +44,8 @@ function getServerSnapshot(): Supplier[] {
   return EMPTY;
 }
 
-function uniqueId(name: string): string {
-  const base = slugify(name) || "proveedor";
-  const taken = [
-    ...mockSuppliers.map((supplier) => supplier.id),
-    ...registered.map((supplier) => supplier.id),
-  ];
-  if (!taken.includes(base)) return base;
-  let suffix = 2;
-  while (taken.includes(`${base}-${suffix}`)) suffix += 1;
-  return `${base}-${suffix}`;
-}
-
 export function registerSupplier(input: {
+  id: string;
   name: string;
   ruc: string;
   phone: string;
@@ -66,7 +54,6 @@ export function registerSupplier(input: {
 }): Supplier {
   const supplier: Supplier = {
     ...input,
-    id: uniqueId(input.name),
     since: new Date().getFullYear(),
     verified: false,
   };
