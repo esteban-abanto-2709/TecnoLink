@@ -42,6 +42,24 @@ services:
       start_period: 60s
       start_interval: 2s
 
+  web:
+    container_name: tecnolink-web
+    restart: unless-stopped
+    environment:
+      - API_URL=http://api:8080
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - tecnolink-network
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO /dev/null http://127.0.0.1:3000/ || exit 1" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+
 volumes:
   mysql_data:
 

@@ -76,7 +76,7 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 
 | # | RM | Funcionalidad | Depende de | Estado |
 |---|---|---|---|---|
-| 1 | RM-040 | Base: CORS, cliente `src/lib/api.ts` y el front en Docker | — | En progreso |
+| 1 | RM-040 | Base: CORS, cliente `src/lib/api.ts` y el front en Docker | — | Hecho |
 | 2 | RM-041 | Sesión contra `iam` | RM-040 | Pendiente |
 | 3 | RM-042 | Catálogo público | RM-040 | Pendiente |
 | 4 | RM-043 | Reseñas | RM-041, RM-042 | Pendiente |
@@ -86,13 +86,6 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 | 8 | RM-047 | Panel del proveedor | RM-041, RM-042, RM-044 | Pendiente |
 | 9 | RM-048 | Panel del administrador | RM-041 | Pendiente |
 | 10 | RM-049 | Limpieza del mock | RM-040 a RM-048 | Pendiente |
-
-## [RM-040] Base para conectar el front
-- **Objetivo:** CORS en la API, cliente `src/lib/api.ts` (errores y enums), variables `API_URL` (servidor) y
-  `NEXT_PUBLIC_API_URL` (navegador), y el front como servicio `web` de `apps/docker`.
-- **Hecho cuando:** con `docker compose up`, `localhost:3000` carga y una llamada desde el navegador a
-  `localhost:8080` pasa CORS; un origen distinto se rechaza.
-- **Fecha:** 2026-11-27 · **Estado:** En progreso
 
 ## [RM-041] Sesión contra `iam`
 - **Objetivo:** `/login` y `/register` usan `POST /auth/login` y el registro de cliente y proveedor; `switchRole`

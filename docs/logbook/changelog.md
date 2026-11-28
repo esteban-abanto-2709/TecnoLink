@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-040] Base para conectar el front (2026-11-27 19:47)
+CORS en la API para `localhost:3000` y Vercel, cliente `src/lib/api.ts` en el front y el servicio `web` en
+`apps/docker`: `docker compose up` levanta front, API y MySQL.
+
 ## [TD-016] El seed no sigue el catálogo del mock del front (2026-11-27 16:59)
 `seed.sql` carga todo `catalog.ts` con sus ids: categorías, proveedores con su usuario, productos con
 especificaciones, servicios, reseñas, cotizaciones, pedidos, beneficios y puntos de `demo-client`.

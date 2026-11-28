@@ -1,7 +1,7 @@
 # Docker
 
-Levanta la **API** (`apps/api`) y su **MySQL** con Docker Compose. Solo hace falta
-Docker: Java y Maven van dentro de la imagen.
+Levanta el **front** (`apps/web`), la **API** (`apps/api`) y su **MySQL** con Docker
+Compose; solo hace falta Docker.
 
 ## Inicio rápido
 
@@ -13,6 +13,7 @@ docker compose up -d --build --wait
 
 | Servicio | Contenedor | URL |
 |---|---|---|
+| Web | `tecnolink-web` | `http://localhost:3000` |
 | API | `tecnolink-api` | `http://localhost:8080/api/v1/...` |
 | Swagger | `tecnolink-api` | `http://localhost:8080/swagger-ui/index.html` |
 | Salud | `tecnolink-api` | `http://localhost:8080/actuator/health` |
@@ -23,8 +24,10 @@ arranca vacía.
 
 ## Datos de prueba
 
-`scripts/seed.sql` (en la raíz del repo) carga un cliente, un proveedor, una
-categoría y dos productos. Con la API ya arriba, porque necesita las tablas:
+`scripts/seed.sql` (en la raíz del repo) carga el contenido del mock del front
+(`apps/web/src/data/catalog.ts`): proveedores, catálogo, reseñas, cotizaciones,
+pedidos, beneficios y puntos de `demo-client`. Con la API ya arriba, porque
+necesita las tablas:
 
 ```bash
 docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /scripts/seed.sql'
@@ -39,12 +42,12 @@ Un archivo base y uno por entorno, que Compose fusiona:
 ```
 apps/docker/
 ├── compose.yaml           # lo común: servicios, healthchecks, red, volumen
-├── compose.override.yaml  # desarrollo: construye la API, publica 8080 y 3306, monta scripts/ (se carga solo)
+├── compose.override.yaml  # desarrollo: construye la API y el front, publica 3000, 8080 y 3306, monta scripts/ (se carga solo)
 ├── .env.example           # plantilla; funciona tal cual en desarrollo
 └── .env                   # uno por máquina (ignorado por git)
 ```
 
-Los nombres son fijos: proyecto `tecnolink`, contenedores `tecnolink-{sql,api}` y
+Los nombres son fijos: proyecto `tecnolink`, contenedores `tecnolink-{sql,api,web}` y
 volumen `tecnolink_mysql_data`.
 
 ## Variables
@@ -78,6 +81,7 @@ arriba ocupa el 8080: es una o la otra.
 docker compose up -d --build --wait   # construir y levantar todo
 docker compose ps                     # estado y healthcheck
 docker compose logs -f api            # ver los logs de la API
+docker compose logs -f web            # ver los logs del front
 docker compose down                   # detener (conserva los datos)
 docker compose down -v                # detener y borrar la base
 ```
@@ -91,3 +95,8 @@ El `Dockerfile` está en `apps/api` y tiene dos etapas:
    quedan en una caché de BuildKit y no se descargan en cada build.
 2. **runtime:** una imagen solo con la JRE recibe el `.jar` y lo ejecuta con un
    usuario sin privilegios.
+
+El front usa `apps/web/Dockerfile`, en tres etapas: dependencias con pnpm,
+`next build` con `NEXT_PUBLIC_API_URL` como build arg, y un runtime solo con la
+salida `standalone`. Dentro de Docker el servidor de Next llama a la API por
+`API_URL=http://api:8080` y el navegador por `http://localhost:8080`.
