@@ -38,6 +38,13 @@ docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQ
 
 Se puede correr varias veces: `INSERT IGNORE` no duplica.
 
+`scripts/team-seed.sql` agrega las cuentas del equipo (cliente, proveedor y
+administrador por integrante, contraseña `demo1234`) con compras, publicaciones,
+cotizaciones, reseñas y puntos propios. También se carga al crear el volumen; los
+tests e2e no lo cargan, así que después de correrlos hay que recrear la base con
+`docker compose down -v`. Para recargarlo a mano, el mismo comando con
+`/scripts/team-seed.sql`.
+
 ## Cómo está organizado
 
 Un archivo base y uno por entorno, que Compose fusiona:

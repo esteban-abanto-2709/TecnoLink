@@ -5,6 +5,7 @@ services:
     volumes:
       - ../../scripts:/scripts:ro
       - ../../scripts/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ../../scripts/team-seed.sql:/docker-entrypoint-initdb.d/03-team-seed.sql:ro
 
   api:
     build:
