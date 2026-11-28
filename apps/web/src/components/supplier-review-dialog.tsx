@@ -16,30 +16,40 @@ import {
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  reviewSupplier,
-  supplierStatusLabels,
-  type SupplierStatus,
-} from "@/lib/admin";
+import { reviewSupplier, supplierStatusLabels } from "@/lib/admin";
+import { ApiError } from "@/lib/api";
+import type { SupplierStatus } from "@/lib/catalog";
 
 type SupplierReviewDialogProps = {
   supplierId: string;
   supplierName: string;
   status: SupplierStatus;
   note: string;
+  onReviewed: () => void;
 };
+
+function errorMessage(status: number | undefined) {
+  if (status === 400) return "Revisa el estado y la observación.";
+  if (status === 404) return "Este proveedor ya no existe.";
+  if (status === 0) {
+    return "No pudimos conectar con el servidor. Intenta de nuevo.";
+  }
+  return "No pudimos guardar la revisión. Intenta de nuevo.";
+}
 
 export function SupplierReviewDialog({
   supplierId,
   supplierName,
   status,
   note,
+  onReviewed,
 }: SupplierReviewDialogProps) {
   const [open, setOpen] = useState(false);
   const [next, setNext] = useState<SupplierStatus>(status);
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const observation = String(data.get("note") ?? "").trim();
@@ -50,8 +60,18 @@ export function SupplierReviewDialog({
     }
 
     setError("");
-    reviewSupplier(supplierId, next, observation);
-    setOpen(false);
+    setPending(true);
+    try {
+      await reviewSupplier(supplierId, next, observation);
+      setOpen(false);
+      onReviewed();
+    } catch (cause) {
+      setError(
+        errorMessage(cause instanceof ApiError ? cause.status : undefined)
+      );
+    } finally {
+      setPending(false);
+    }
   }
 
   return (
@@ -122,7 +142,9 @@ export function SupplierReviewDialog({
                 </Button>
               }
             />
-            <Button type="submit">Guardar revisión</Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Guardando…" : "Guardar revisión"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

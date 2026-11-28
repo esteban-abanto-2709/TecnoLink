@@ -18,23 +18,30 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { CategoryKind } from "@/data/types";
-import {
-  createCategory,
-  isDuplicateCategory,
-  renameCategory,
-} from "@/lib/admin";
+import { createCategory, renameCategory } from "@/lib/admin";
+import { ApiError } from "@/lib/api";
 
 type CategoryDialogProps = {
   category?: { id: string; name: string; kind: CategoryKind };
+  onSaved: () => void;
 };
 
-export function CategoryDialog({ category }: CategoryDialogProps) {
+function errorMessage(status: number | undefined) {
+  if (status === 400) return "Ya existe una categoría con ese nombre.";
+  if (status === 0) {
+    return "No pudimos conectar con el servidor. Intenta de nuevo.";
+  }
+  return "No pudimos guardar la categoría. Intenta de nuevo.";
+}
+
+export function CategoryDialog({ category, onSaved }: CategoryDialogProps) {
   const isEdit = category !== undefined;
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<CategoryKind>(category?.kind ?? "product");
   const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const name = String(data.get("name") ?? "").trim();
@@ -44,18 +51,23 @@ export function CategoryDialog({ category }: CategoryDialogProps) {
       return;
     }
 
-    if (isDuplicateCategory(name, category?.id)) {
-      setError("Ya existe una categoría con ese nombre.");
-      return;
-    }
-
     setError("");
-    if (isEdit) {
-      renameCategory(category.id, name);
-    } else {
-      createCategory(name, kind);
+    setPending(true);
+    try {
+      if (isEdit) {
+        await renameCategory(category.id, name);
+      } else {
+        await createCategory(name, kind);
+      }
+      setOpen(false);
+      onSaved();
+    } catch (cause) {
+      setError(
+        errorMessage(cause instanceof ApiError ? cause.status : undefined)
+      );
+    } finally {
+      setPending(false);
     }
-    setOpen(false);
   }
 
   return (
@@ -134,7 +146,9 @@ export function CategoryDialog({ category }: CategoryDialogProps) {
                 </Button>
               }
             />
-            <Button type="submit">{isEdit ? "Guardar" : "Crear"}</Button>
+            <Button type="submit" disabled={pending}>
+              {pending ? "Guardando…" : isEdit ? "Guardar" : "Crear"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

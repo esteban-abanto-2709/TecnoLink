@@ -1,17 +1,84 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { LayoutGrid, Package, Store } from "lucide-react";
 
 import { ButtonLink } from "@/components/button-link";
-import { products, services } from "@/data/catalog";
-import { useAdminCategories, useAdminSuppliers } from "@/lib/admin";
+import { SignInNotice } from "@/components/sign-in-notice";
+import {
+  getAdminCategories,
+  getAdminSuppliers,
+  type AdminCategory,
+  type AdminSupplier,
+} from "@/lib/admin";
+import { searchCatalog } from "@/lib/catalog";
+import { useSession } from "@/lib/session";
+
+type Result =
+  | {
+      failed: false;
+      categories: AdminCategory[];
+      suppliers: AdminSupplier[];
+      listings: number;
+    }
+  | { failed: true };
 
 export default function Page() {
-  const categories = useAdminCategories();
-  const suppliers = useAdminSuppliers();
+  const isAdmin = useSession()?.role === "admin";
+  const [result, setResult] = useState<Result | null>(null);
 
+  useEffect(() => {
+    if (!isAdmin) return;
+    let active = true;
+    Promise.all([
+      getAdminCategories(),
+      getAdminSuppliers(),
+      searchCatalog({}),
+    ]).then(
+      ([categories, suppliers, items]) => {
+        if (active) {
+          setResult({
+            failed: false,
+            categories,
+            suppliers,
+            listings: items.length,
+          });
+        }
+      },
+      () => {
+        if (active) setResult({ failed: true });
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [isAdmin]);
+
+  if (!isAdmin || !result || result.failed) {
+    return (
+      <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
+        <h1 className="text-2xl font-semibold">Panel de administración</h1>
+        {!isAdmin ? (
+          <div className="mt-8">
+            <SignInNotice
+              as="administrador"
+              action="ver el panel de administración"
+            />
+          </div>
+        ) : result?.failed ? (
+          <p role="alert" className="mt-8 text-destructive">
+            No pudimos cargar los datos. Intenta de nuevo.
+          </p>
+        ) : (
+          <p className="mt-8 text-muted-foreground">Cargando…</p>
+        )}
+      </main>
+    );
+  }
+
+  const { categories, suppliers, listings } = result;
   const activeCategories = categories.filter((category) => category.active);
-  const pending = suppliers.filter((row) => row.status === "pending");
+  const pending = suppliers.filter((supplier) => supplier.status === "pending");
 
   const metrics = [
     {
@@ -26,7 +93,7 @@ export default function Page() {
     },
     {
       label: "Publicaciones en el catálogo",
-      value: products.length + services.length,
+      value: listings,
       icon: Package,
     },
   ];

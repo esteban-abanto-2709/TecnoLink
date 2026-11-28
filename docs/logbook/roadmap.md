@@ -84,13 +84,8 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 | 6 | RM-045 | Pedidos | RM-041, RM-042 | Hecho |
 | 7 | RM-046 | Puntos y beneficios | RM-041 | Hecho |
 | 8 | RM-047 | Panel del proveedor | RM-041, RM-042, RM-044 | Hecho |
-| 9 | RM-048 | Panel del administrador | RM-041 | Pendiente |
+| 9 | RM-048 | Panel del administrador | RM-041 | Hecho |
 | 10 | RM-049 | Limpieza del mock | RM-040 a RM-048 | Pendiente |
-
-## [RM-048] Panel del administrador
-- **Objetivo:** `/admin/categories` y `/admin/suppliers` usan `/admin/categories` y `/admin/suppliers`.
-- **Hecho cuando:** desactivar una categoría la saca de la búsqueda y suspender un proveedor le impide publicar.
-- **Fecha:** 2026-11-27 · **Estado:** Abierto
 
 ## [RM-049] Limpieza del mock
 - **Objetivo:** borrar los datos de `src/data/catalog.ts` y los stores que la API reemplazó (el carrito se queda),

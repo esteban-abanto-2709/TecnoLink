@@ -13,6 +13,10 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [RM-048] Panel del administrador (2026-11-28 01:23)
+Categorías y proveedores se gestionan en la API desde `/admin`.
+Se borraron los stores locales de administración y de proveedores.
+
 ## [RM-047] Panel del proveedor (2026-11-28 01:17)
 Publicaciones, panel y bandeja del proveedor usan la API. La respuesta va con subtotal sin IGV y vigencia en días,
 y el panel avisa si la cuenta está suspendida.

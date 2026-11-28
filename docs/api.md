@@ -73,6 +73,10 @@ pantallas de publicaciones piden iniciar sesión, y los errores se muestran con 
 | `GET /api/v1/suppliers` y `/suppliers/{id}` | — | Ahora también traen `status`, `reviewNote` y `reviewedOn`. `verified` pasa a ser `true` solo si `status = VERIFIED`: el sello público cambia cuando el admin revisa (en el front hoy no cambia) |
 | `POST/PUT /api/v1/suppliers/{id}/...` | `ListingForm` | **Regla nueva**: un proveedor `SUSPENDED` no puede publicar ni editar, da `400 {"error": "Supplier X is suspended"}`. El front debería avisarlo en el panel `/supplier` |
 
+Las pantallas de `/admin` leen y cambian categorías y proveedores en la API y recargan tras cada cambio. Piden sesión
+de administrador. El aviso de nombre de categoría repetido sale del `400` de la API: el front ya no lo valida por su
+cuenta.
+
 ## Puntos y beneficios (RM-025)
 
 | Endpoint | Reemplaza en el front | Diferencias |

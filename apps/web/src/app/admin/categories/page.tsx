@@ -1,13 +1,81 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 import { CategoryDialog } from "@/components/category-dialog";
 import { CategoryIcon } from "@/components/category-icon";
+import { SignInNotice } from "@/components/sign-in-notice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { toggleCategory, useAdminCategories } from "@/lib/admin";
+import {
+  getAdminCategories,
+  setCategoryActive,
+  type AdminCategory,
+} from "@/lib/admin";
+import { useSession } from "@/lib/session";
+
+type Result =
+  | { failed: false; categories: AdminCategory[] }
+  | { failed: true };
 
 export default function Page() {
-  const categories = useAdminCategories();
+  const isAdmin = useSession()?.role === "admin";
+  const [result, setResult] = useState<Result | null>(null);
+  const [reload, setReload] = useState(0);
+  const [pendingIds, setPendingIds] = useState<string[]>([]);
+  const [toggleFailed, setToggleFailed] = useState(false);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    let active = true;
+    getAdminCategories().then(
+      (categories) => {
+        if (active) setResult({ failed: false, categories });
+      },
+      () => {
+        if (active) setResult({ failed: true });
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, reload]);
+
+  const refresh = () => setReload((count) => count + 1);
+
+  async function handleToggle({ id, active }: AdminCategory) {
+    setToggleFailed(false);
+    setPendingIds((ids) => [...ids, id]);
+    try {
+      await setCategoryActive(id, !active);
+      refresh();
+    } catch {
+      setToggleFailed(true);
+    } finally {
+      setPendingIds((ids) => ids.filter((item) => item !== id));
+    }
+  }
+
+  if (!isAdmin || !result || result.failed) {
+    return (
+      <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
+        <h1 className="text-2xl font-semibold">Gestión de categorías</h1>
+        {!isAdmin ? (
+          <div className="mt-8">
+            <SignInNotice as="administrador" action="gestionar las categorías" />
+          </div>
+        ) : result?.failed ? (
+          <p role="alert" className="mt-8 text-destructive">
+            No pudimos cargar los datos. Intenta de nuevo.
+          </p>
+        ) : (
+          <p className="mt-8 text-muted-foreground">Cargando…</p>
+        )}
+      </main>
+    );
+  }
+
+  const { categories } = result;
   const active = categories.filter((category) => category.active).length;
 
   return (
@@ -20,8 +88,14 @@ export default function Page() {
             deja de ofrecerse al publicar y de aparecer en los filtros.
           </p>
         </div>
-        <CategoryDialog />
+        <CategoryDialog onSaved={refresh} />
       </div>
+
+      {toggleFailed ? (
+        <p role="alert" className="mt-8 text-sm text-destructive">
+          No pudimos cambiar el estado de la categoría. Intenta de nuevo.
+        </p>
+      ) : null}
 
       <ul className="mt-8 divide-y divide-border border-y border-border">
         {categories.map((category) => (
@@ -45,11 +119,12 @@ export default function Page() {
             </Badge>
 
             <div className="flex gap-2">
-              <CategoryDialog category={category} />
+              <CategoryDialog category={category} onSaved={refresh} />
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => toggleCategory(category.id)}
+                disabled={pendingIds.includes(category.id)}
+                onClick={() => handleToggle(category)}
               >
                 {category.active ? "Desactivar" : "Reactivar"}
               </Button>
