@@ -18,9 +18,11 @@ import org.springframework.stereotype.Service;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class CatalogService {
@@ -194,13 +196,18 @@ public class CatalogService {
     public List<CatalogItem> search(String query, String categoryId, CategoryKind kind,
                                     Double minPrice, Double maxPrice, Map<String, String> supplierNames) {
         List<String> terms = words(query);
+        Set<String> activeCategories = new HashSet<>();
+        for (Category category : getCategories()) {
+            activeCategories.add(category.getId());
+        }
         List<CatalogItem> results = new ArrayList<>();
 
         for (Product product : productRepository.findAll()) {
             CatalogItem item = new CatalogItem(product.getId(), CategoryKind.PRODUCT, product.getName(),
                     product.getCategoryId(), product.getSupplierId(), product.getPrice(), null,
                     product.getDescription());
-            if (matches(item, product.getBrand(), terms, categoryId, kind, minPrice, maxPrice, supplierNames)) {
+            if (activeCategories.contains(item.categoryId())
+                    && matches(item, product.getBrand(), terms, categoryId, kind, minPrice, maxPrice, supplierNames)) {
                 results.add(item);
             }
         }
@@ -209,7 +216,8 @@ public class CatalogService {
             CatalogItem item = new CatalogItem(service.getId(), CategoryKind.SERVICE, service.getName(),
                     service.getCategoryId(), service.getSupplierId(), service.getPrice(), service.getPricing(),
                     service.getDescription());
-            if (matches(item, "", terms, categoryId, kind, minPrice, maxPrice, supplierNames)) {
+            if (activeCategories.contains(item.categoryId())
+                    && matches(item, "", terms, categoryId, kind, minPrice, maxPrice, supplierNames)) {
                 results.add(item);
             }
         }
