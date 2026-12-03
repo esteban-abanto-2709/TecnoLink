@@ -19,8 +19,8 @@ docker compose up -d --build --wait
 | Salud | `tecnolink-api` | `http://localhost:8080/actuator/health` |
 | MySQL | `tecnolink-sql` | `localhost:3306`, base `tecnolink` |
 
-Al crear el volumen, MySQL corre `db/schema.sql` (las tablas) y, en
-desarrollo, `db/seed.sql` (los datos de prueba). La API solo valida que las
+Al crear el volumen, MySQL corre `db/schema.sql` (las tablas), `db/seed.sql` y
+`db/team-seed.sql` (los datos de prueba). La API solo valida que las
 tablas calcen con sus entidades (`ddl-auto=validate`) y no arranca si no calzan.
 Si cambia una entidad, hay que cambiar `schema.sql` y recrear la base con
 `docker compose down -v`.
@@ -53,7 +53,7 @@ Un archivo base y uno por entorno, que Compose fusiona:
 apps/docker/
 ├── compose.yaml           # lo común: servicios, builds, healthchecks, red, volumen
 ├── compose.override.yaml  # desarrollo: publica 3000, 8080 y 3306, monta db/ y carga el seed al crear el volumen
-├── compose.prod.yaml      # despliegue: sin puertos publicados, sale por Cloudflare Tunnel
+├── compose.prod.yaml      # despliegue: sin puertos publicados, carga el seed, sale por Cloudflare Tunnel
 ├── .env.example           # plantilla; funciona tal cual en desarrollo
 └── .env                   # uno por máquina (ignorado por git)
 ```
@@ -95,7 +95,7 @@ docker compose -f compose.yaml -f compose.prod.yaml logs tunnel | grep trycloudf
 ```
 
 Al pasar los `-f`, Compose ignora `compose.override.yaml`. La base nace con las
-tablas y sin datos de prueba. El link cambia cada vez que se reinicia el túnel y
+tablas y los datos de prueba, incluidas las cuentas con contraseña `demo1234`. El link cambia cada vez que se reinicia el túnel y
 cualquiera que lo tenga entra: compártelo solo con el grupo.
 
 Para detenerlo: `docker compose -f compose.yaml -f compose.prod.yaml down`.
