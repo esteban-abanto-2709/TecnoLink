@@ -1,7 +1,7 @@
 package com.tecnolink.tecnolink.loyalty.interfaces.rest.documentation;
 
-import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsMovement;
-import com.tecnolink.tecnolink.loyalty.domain.model.valueobjects.PointsSummary;
+import com.tecnolink.tecnolink.loyalty.application.dtos.PointsMovementDto;
+import com.tecnolink.tecnolink.loyalty.application.dtos.PointsSummaryDto;
 import com.tecnolink.tecnolink.loyalty.interfaces.rest.dto.RedeemBenefitRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -18,7 +18,7 @@ public interface PointsApi {
         @ApiResponse(responseCode = "404", description = "El usuario no es un cliente"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
-    PointsSummary summary(
+    PointsSummaryDto summary(
             @Parameter(description = "Identificador del cliente", required = true, example = "demo-client") String userId);
 
     @Operation(summary = "Canjear beneficio", description = "Canjea un beneficio con los puntos del cliente y devuelve el movimiento.")
@@ -28,7 +28,7 @@ public interface PointsApi {
         @ApiResponse(responseCode = "404", description = "Cliente o beneficio inexistente"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
-    ResponseEntity<PointsMovement> redeem(
+    ResponseEntity<PointsMovementDto> redeem(
             @Parameter(description = "Identificador del cliente", required = true, example = "demo-client") String userId,
             RedeemBenefitRequest request);
 }

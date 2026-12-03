@@ -1,11 +1,11 @@
 package com.tecnolink.tecnolink.catalog.interfaces.rest;
 
 import com.tecnolink.tecnolink.catalog.application.CatalogService;
+import com.tecnolink.tecnolink.catalog.application.dtos.CatalogItemDto;
 import com.tecnolink.tecnolink.catalog.application.dtos.CategoryDto;
 import com.tecnolink.tecnolink.catalog.application.handlers.queries.GetCategoriesQueryHandler;
 import com.tecnolink.tecnolink.catalog.application.queries.GetCategoriesQuery;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.CategoryKind;
-import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.CatalogItem;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
 import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
 import io.swagger.v3.oas.annotations.Operation;
@@ -56,7 +56,7 @@ public class CatalogController {
             summary = "Buscar y filtrar catálogo",
             description = "Permite consultar el catálogo utilizando texto, categoría, tipo y rango de precios."
     )
-    public List<CatalogItem> search(
+    public List<CatalogItemDto> search(
             @Parameter(description = "Texto de búsqueda")
             @RequestParam(required = false) String query,
 

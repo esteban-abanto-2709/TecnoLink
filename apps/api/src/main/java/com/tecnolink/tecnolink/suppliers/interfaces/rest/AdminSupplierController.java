@@ -1,7 +1,8 @@
 package com.tecnolink.tecnolink.suppliers.interfaces.rest;
 
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
-import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
+import com.tecnolink.tecnolink.suppliers.application.assemblers.SupplierAssembler;
+import com.tecnolink.tecnolink.suppliers.application.dtos.SupplierDto;
 import com.tecnolink.tecnolink.suppliers.interfaces.rest.documentation.AdminSupplierApi;
 import com.tecnolink.tecnolink.suppliers.interfaces.rest.dto.ReviewSupplierRequest;
 import jakarta.validation.Valid;
@@ -26,13 +27,13 @@ public class AdminSupplierController implements AdminSupplierApi {
 
     @Override
     @GetMapping
-    public List<Supplier> all() {
-        return supplierService.getSuppliers();
+    public List<SupplierDto> all() {
+        return supplierService.getSuppliers().stream().map(SupplierAssembler::toDto).toList();
     }
 
     @Override
     @PatchMapping("/{id}/review")
-    public Supplier review(@PathVariable String id, @Valid @RequestBody ReviewSupplierRequest request) {
-        return supplierService.reviewSupplier(id, request.status(), request.note());
+    public SupplierDto review(@PathVariable String id, @Valid @RequestBody ReviewSupplierRequest request) {
+        return SupplierAssembler.toDto(supplierService.reviewSupplier(id, request.status(), request.note()));
     }
 }

@@ -49,6 +49,8 @@ Las tarjetas del catálogo muestran la categoría en la miniatura porque `/catal
 
 El proveedor no trae `reputation`: su valoración es el `average` de `GET /api/v1/reviews?targetId={supplierId}`, igual que `ratingFor(supplierId)` en el front.
 
+`SupplierDto` = `{ id, name, ruc, phone, district, description, since, verified, status, reviewNote, reviewedOn }`. No salen la contraseña, el correo, el nombre del contacto, la región, la fecha de registro ni el estado de la cuenta.
+
 ## Publicaciones del proveedor (RM-026)
 
 | Endpoint | Reemplaza en el front | Diferencias |
@@ -70,7 +72,7 @@ pantallas de publicaciones piden iniciar sesión, y los errores se muestran con 
 
 | Endpoint | Reemplaza en el front | Diferencias |
 |---|---|---|
-| `GET /api/v1/admin/suppliers` | `useAdminSuppliers()` | **Forma plana**: devuelve `Supplier[]` con los campos de revisión adentro (`status`, `reviewNote`, `reviewedOn`), no `{ supplier, status, note, reviewedOn }`. El front la adapta en `src/data`. `status` va en mayúsculas. `reviewedOn` es `null` si nunca se revisó (el front usa `""`) y `reviewNote` es `""` |
+| `GET /api/v1/admin/suppliers` | `useAdminSuppliers()` | **Forma plana**: devuelve `SupplierDto[]` con los campos de revisión adentro (`status`, `reviewNote`, `reviewedOn`), no `{ supplier, status, note, reviewedOn }`. El front la adapta en `src/data`. `status` va en mayúsculas. `reviewedOn` es `null` si nunca se revisó (el front usa `""`) y `reviewNote` es `""` |
 | `PATCH /api/v1/admin/suppliers/{id}/review` | `reviewSupplier(id, status, note)` | Body `{ status, note }`. Responde el proveedor actualizado |
 | `GET /api/v1/suppliers` y `/suppliers/{id}` | — | Ahora también traen `status`, `reviewNote` y `reviewedOn`. `verified` pasa a ser `true` solo si `status = VERIFIED`: el sello público cambia cuando el admin revisa (en el front hoy no cambia) |
 | `POST/PUT /api/v1/suppliers/{id}/...` | `ListingForm` | **Regla nueva**: un proveedor `SUSPENDED` no puede publicar ni editar, da `400 {"error": "Supplier X is suspended"}`. El front debería avisarlo en el panel `/supplier` |
@@ -84,11 +86,11 @@ cuenta.
 | Endpoint | Reemplaza en el front | Diferencias |
 |---|---|---|
 | `GET /api/v1/benefits` | `benefits` | Igual |
-| `GET /api/v1/users/{userId}/points` | `usePoints()` | Responde `{ balance, movements, usedBenefits }`. **`usedBenefits` es una lista**, no un `Set`. Los movimientos traen además `userId`. El front ya no calcula puntos de compras y reseñas al vuelo: la API los guarda como movimientos. Un `userId` que no es de un cliente da `404 {"error": "Client X not found"}` |
+| `GET /api/v1/users/{userId}/points` | `usePoints()` | Responde `{ balance, movements, usedBenefits }`. **`usedBenefits` es una lista**, no un `Set`. El front ya no calcula puntos de compras y reseñas al vuelo: la API los guarda como movimientos. Un `userId` que no es de un cliente da `404 {"error": "Client X not found"}` |
 | `POST /api/v1/users/{userId}/points/redemptions` | `redeemBenefit(benefitId)` | Body `{ benefitId }`. Responde `201` con el movimiento. **La API valida** saldo suficiente y que no se haya canjeado antes (400 si no); el front además deshabilita el botón y muestra su propio mensaje. Un `userId` que no es de un cliente da `404 {"error": "Client X not found"}` |
 | — | `pointsBalance()` | Sale de `balance` |
 
-El usuario va en la ruta. El front usa el `userId` de la sesión; sin sesión de cliente, `/points` pide iniciar sesión. Después de canjear vuelve a pedir el resumen. Los movimientos traen además `type` (`EARN` o `REDEEM`) y `benefitId` en `null` cuando no son canjes.
+El usuario va en la ruta. El front usa el `userId` de la sesión; sin sesión de cliente, `/points` pide iniciar sesión. Después de canjear vuelve a pedir el resumen. Cada movimiento trae `{ id, date, description, points, benefitId }`, con `benefitId` en `null` cuando no es un canje.
 
 ## Cotizaciones y comparador (RM-023)
 

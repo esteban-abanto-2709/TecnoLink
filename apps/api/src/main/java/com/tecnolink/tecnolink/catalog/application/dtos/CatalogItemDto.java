@@ -1,9 +1,9 @@
-package com.tecnolink.tecnolink.catalog.domain.model.valueobjects;
+package com.tecnolink.tecnolink.catalog.application.dtos;
 
 import com.tecnolink.tecnolink.catalog.domain.model.enums.CategoryKind;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ServicePricing;
 
-public record CatalogItem(
+public record CatalogItemDto(
         String id,
         CategoryKind kind,
         String name,

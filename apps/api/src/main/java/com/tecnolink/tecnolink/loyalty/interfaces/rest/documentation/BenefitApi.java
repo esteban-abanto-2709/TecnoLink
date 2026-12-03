@@ -1,6 +1,6 @@
 package com.tecnolink.tecnolink.loyalty.interfaces.rest.documentation;
 
-import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.Benefit;
+import com.tecnolink.tecnolink.loyalty.application.dtos.BenefitDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -15,5 +15,5 @@ public interface BenefitApi {
         @ApiResponse(responseCode = "200", description = "Operacion exitosa"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
-    List<Benefit> all();
+    List<BenefitDto> all();
 }

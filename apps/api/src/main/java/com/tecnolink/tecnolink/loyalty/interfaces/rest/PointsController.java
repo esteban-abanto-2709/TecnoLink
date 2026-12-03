@@ -1,8 +1,9 @@
 package com.tecnolink.tecnolink.loyalty.interfaces.rest;
 
 import com.tecnolink.tecnolink.loyalty.application.LoyaltyService;
-import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsMovement;
-import com.tecnolink.tecnolink.loyalty.domain.model.valueobjects.PointsSummary;
+import com.tecnolink.tecnolink.loyalty.application.assemblers.LoyaltyAssembler;
+import com.tecnolink.tecnolink.loyalty.application.dtos.PointsMovementDto;
+import com.tecnolink.tecnolink.loyalty.application.dtos.PointsSummaryDto;
 import com.tecnolink.tecnolink.loyalty.interfaces.rest.documentation.PointsApi;
 import com.tecnolink.tecnolink.loyalty.interfaces.rest.dto.RedeemBenefitRequest;
 import jakarta.validation.Valid;
@@ -26,15 +27,15 @@ public class PointsController implements PointsApi {
 
     @Override
     @GetMapping
-    public PointsSummary summary(@PathVariable String userId) {
-        return loyaltyService.getSummary(userId);
+    public PointsSummaryDto summary(@PathVariable String userId) {
+        return LoyaltyAssembler.toDto(loyaltyService.getSummary(userId));
     }
 
     @Override
     @PostMapping("/redemptions")
-    public ResponseEntity<PointsMovement> redeem(@PathVariable String userId,
-                                                 @Valid @RequestBody RedeemBenefitRequest request) {
-        PointsMovement movement = loyaltyService.redeem(userId, request.benefitId());
-        return ResponseEntity.status(201).body(movement);
+    public ResponseEntity<PointsMovementDto> redeem(@PathVariable String userId,
+                                                    @Valid @RequestBody RedeemBenefitRequest request) {
+        return ResponseEntity.status(201)
+                .body(LoyaltyAssembler.toDto(loyaltyService.redeem(userId, request.benefitId())));
     }
 }
