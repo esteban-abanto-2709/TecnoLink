@@ -7,8 +7,8 @@
 Curso: Marcos de Desarrollo Web · Docente: Robles Fernandez, Ivan · Sección 45315 · Lima, 2026
 
 **Integrantes:** Abanto García, Wilder Esteban (U23310744) · Gallardo Sicha, Benjamin
-Estuar (U24252186) · Condori Zegovia, Carlos Alberto · Naragio Chávez, Leyla Viviana
-(U24219412)
+Estuar (U24252186) · Condori Zegovia, Carlos Alberto (U23328458) · Machado Ninapaytan,
+Esperanza (U23269478) · Naragio Chávez, Leyla Viviana (U24219412)
 
 ---
 
@@ -134,6 +134,9 @@ transacciones monetarias reales.
 | Gestión del proveedor | Publicar productos y servicios y gestionar solicitudes de cotización. |
 | Administración | Gestionar categorías, proveedores, usuarios y contenido. |
 
+El prototipo se desarrolló directamente en código, como un Front-End navegable en Next.js;
+después, ese mismo Front-End se conectó a la API.
+
 Las interfaces se diseñan buscando una experiencia sencilla, consistente y adaptable a
 distintos tamaños de pantalla.
 
@@ -141,7 +144,6 @@ distintos tamaños de pantalla.
 
 | Herramienta | Uso |
 |---|---|
-| Figma | Diseño de los prototipos de interfaz. |
 | Visual Studio Code | Entorno de desarrollo del Front-End. |
 | IntelliJ IDEA | Entorno de desarrollo del Back-End. |
 | Next.js y React | Interfaces y navegación de la aplicación web. |
@@ -245,7 +247,7 @@ publicaciones o productos destacados · publicidad dentro de la plataforma.
 |---|---|---|---|---|---|
 | HU-10 | Cliente | Consultar el perfil de un proveedor. | Datos básicos, oferta publicada, valoración y reseñas. | Media | Perfil de proveedor |
 | HU-11 | Cliente | Ver reseñas de otros usuarios. | Calificación, comentario y fecha; valoración promedio visible. | Alta | Reseñas / Detalle |
-| HU-12 | Cliente | Registrar una reseña luego de una compra. | Calificación y comentario; valida contenido; asocia la reseña a una compra válida. | Media | Registrar reseña |
+| HU-12 | Cliente | Registrar una reseña luego de una compra. | Calificación y comentario; valida contenido; se registra desde Mis compras, sobre un producto o servicio comprado. | Media | Registrar reseña |
 
 ### Fidelización
 
@@ -278,7 +280,7 @@ publicaciones o productos destacados · publicidad dentro de la plataforma.
 
 | Anexo | Contenido | Estado |
 |---|---|---|
-| 1 | Prototipo de interfaces | **Vacío en el Word.** No hay pantallas todavía. |
+| 1 | Prototipo de interfaces | Hecho en código (Next.js) en lugar de Figma, según lo acordado con el docente. El Word trae diez capturas de la versión actual. |
 | 2 | Lean Canvas | Transcrito en la sección 12. |
 | 3 | Historias de usuario | Transcrito en la sección 13. |
 
