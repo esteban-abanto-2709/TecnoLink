@@ -40,7 +40,7 @@ public class CatalogService {
         this.techServiceRepository = techServiceRepository;
     }
 
-    public List<Category> getCategories() {
+    private List<Category> getCategories() {
         List<Category> active = new ArrayList<>();
         for (Category category : categoryRepository.findAll()) {
             if (category.isActive()) active.add(category);
@@ -48,54 +48,9 @@ public class CatalogService {
         return active;
     }
 
-    public List<Category> getAllCategories() {
-        return categoryRepository.findAll();
-    }
-
-    public Category getCategory(String id) {
+    private Category getCategory(String id) {
         return categoryRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Category " + id + " not found"));
-    }
-
-    public Category createCategory(String name, CategoryKind kind) {
-        if (name == null || name.isBlank()) {
-            throw new BusinessRuleException("Category name is required");
-        }
-        checkCategoryNameIsFree(name, null);
-        String id = CatalogText.slugify(name);
-        if (id.isEmpty()) {
-            id = "categoria-" + System.currentTimeMillis();
-        }
-        if (categoryRepository.findById(id).isPresent()) {
-            throw new BusinessRuleException("Category " + id + " already exists");
-        }
-        return categoryRepository.save(new Category(id, name, kind, null));
-    }
-
-    public Category renameCategory(String id, String name) {
-        Category category = getCategory(id);
-        checkCategoryNameIsFree(name, id);
-        category.rename(name);
-        return categoryRepository.save(category);
-    }
-
-    public Category setCategoryActive(String id, boolean active) {
-        Category category = getCategory(id);
-        if (active) {
-            category.activate();
-        } else {
-            category.deactivate();
-        }
-        return categoryRepository.save(category);
-    }
-
-    private void checkCategoryNameIsFree(String name, String exceptId) {
-        String target = CatalogText.normalize(name == null ? "" : name.trim());
-        for (Category category : categoryRepository.findAll()) {
-            if (!category.getId().equals(exceptId) && CatalogText.normalize(category.getName()).equals(target)) {
-                throw new BusinessRuleException("Category " + name.trim() + " already exists");
-            }
-        }
     }
 
     public Product getProduct(String id) {

@@ -1,7 +1,9 @@
 package com.tecnolink.tecnolink.catalog.interfaces.rest;
 
 import com.tecnolink.tecnolink.catalog.application.CatalogService;
-import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Category;
+import com.tecnolink.tecnolink.catalog.application.dtos.CategoryDto;
+import com.tecnolink.tecnolink.catalog.application.handlers.queries.GetCategoriesQueryHandler;
+import com.tecnolink.tecnolink.catalog.application.queries.GetCategoriesQuery;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.CategoryKind;
 import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.CatalogItem;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
@@ -28,12 +30,15 @@ public class CatalogController {
 
     private final CatalogService catalogService;
     private final SupplierService supplierService;
+    private final GetCategoriesQueryHandler categoriesQueryHandler;
 
     public CatalogController(
             CatalogService catalogService,
-            SupplierService supplierService
+            SupplierService supplierService,
+            GetCategoriesQueryHandler categoriesQueryHandler
     ) {
         this.catalogService = catalogService;
+        this.categoriesQueryHandler = categoriesQueryHandler;
         this.supplierService = supplierService;
     }
 
@@ -42,8 +47,8 @@ public class CatalogController {
             summary = "Listar categorías",
             description = "Obtiene todas las categorías disponibles en el catálogo."
     )
-    public List<Category> categories() {
-        return catalogService.getCategories();
+    public List<CategoryDto> categories() {
+        return categoriesQueryHandler.handle(new GetCategoriesQuery(true));
     }
 
     @GetMapping("/catalog")
