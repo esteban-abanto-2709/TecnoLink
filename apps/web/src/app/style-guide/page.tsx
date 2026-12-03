@@ -122,7 +122,7 @@ export default function Page() {
                   <DialogTitle>Solicitud enviada</DialogTitle>
                   <DialogDescription>
                     El proveedor responderá con precio, vigencia y condiciones.
-                    Este prototipo no envía nada todavía.
+                    Este formulario es de muestra y no envía nada.
                   </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>

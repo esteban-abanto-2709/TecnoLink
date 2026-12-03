@@ -88,13 +88,10 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-border bg-muted/40">
       <div className="mx-auto w-full max-w-6xl px-6 py-10">
-        <h2 className="font-heading text-sm font-semibold">
-          Mapa del prototipo
-        </h2>
+        <h2 className="font-heading text-sm font-semibold">Mapa del sitio</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Las 23 pantallas del proyecto, con la historia de usuario que cubre
-          cada una. Todas son alcanzables sin iniciar sesión: este pie existe
-          mientras dure el prototipo y desaparece en la versión final.
+          Las pantallas de la plataforma, con la historia de usuario que cubre
+          cada una. Algunas piden iniciar sesión con el rol que corresponde.
         </p>
 
         <div className="mt-8 grid grid-cols-2 gap-8 sm:grid-cols-4">
@@ -124,20 +121,9 @@ export function SiteFooter() {
           ))}
         </div>
 
-        <div className="mt-10 space-y-1 border-t border-border pt-6 text-xs text-muted-foreground">
-          <p>
-            Tres pantallas dependen de lo que hayas hecho antes: el carrito y la
-            compra necesitan algo agregado, y las reseñas solo se habilitan sobre
-            una compra registrada.
-          </p>
-          <p>
-            El rol proveedor representa siempre a Importaciones TechPerú. El rol
-            activo se cambia desde el menú del header.
-          </p>
-          <p className="pt-2">
-            TecnoLink · Prototipo del curso Marcos de Desarrollo Web · Lima, 2026
-          </p>
-        </div>
+        <p className="mt-10 border-t border-border pt-6 text-xs text-muted-foreground">
+          TecnoLink · Proyecto del curso Marcos de Desarrollo Web · Lima, 2026
+        </p>
       </div>
     </footer>
   );
