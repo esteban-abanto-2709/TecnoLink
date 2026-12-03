@@ -27,6 +27,7 @@ public interface OrderApi {
         @ApiResponse(responseCode = "201", description = "Operacion exitosa"),
         @ApiResponse(responseCode = "400", description = "Item inexistente, no disponible o repetido, o body invalido"),
         @ApiResponse(responseCode = "404", description = "El usuario no es un cliente"),
+        @ApiResponse(responseCode = "409", description = "Stock insuficiente"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     ResponseEntity<OrderView> create(
