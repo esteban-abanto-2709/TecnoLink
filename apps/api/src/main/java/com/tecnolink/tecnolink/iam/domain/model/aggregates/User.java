@@ -1,7 +1,5 @@
 package com.tecnolink.tecnolink.iam.domain.model.aggregates;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import java.time.LocalDate;
 
@@ -58,7 +56,6 @@ public abstract class User {
         return email;
     }
 
-    @JsonIgnore
     public String getPassword() {
         return password;
     }
