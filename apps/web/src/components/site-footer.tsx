@@ -28,9 +28,9 @@ const sections: { title: string; screens: Screen[] }[] = [
         label: "Perfil de proveedor",
         hu: "HU-10",
       },
-      { href: "/cart", label: "Carrito" },
-      { href: "/checkout", label: "Compra simulada" },
-      { href: "/orders", label: "Mis compras y reseñas", hu: "HU-11/12" },
+      { href: "/cart", label: "Carrito", hu: "HU-21" },
+      { href: "/checkout", label: "Compra simulada", hu: "HU-22" },
+      { href: "/orders", label: "Mis compras y reseñas", hu: "HU-11/12/23" },
       { href: "/points", label: "Mis puntos", hu: "HU-13/14" },
       {
         href: "/quotes/new?item=lenovo-ideapad-3",

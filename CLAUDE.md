@@ -12,7 +12,7 @@ panorama y `docs/logbook/` para el estado.
 **Al empezar cualquier conversación, leer primero
 [`docs/informe-marcos-de-desarrollo-web.md`](docs/informe-marcos-de-desarrollo-web.md).**
 Ahí está la idea completa del proyecto: problema, actores, módulos, alcance, Lean
-Canvas y las 20 historias de usuario. Es el punto de partida, no un anexo.
+Canvas y las 23 historias de usuario. Es el punto de partida, no un anexo.
 
 **Etapa actual.** El front (`apps/web`) está integrado con la API (`apps/api`),
 que persiste en MySQL: el plan 11 del macro plan de
@@ -154,8 +154,8 @@ El avance por módulo está en el macro plan de `docs/logbook/roadmap.md`.
 - **Idioma — regla dura:** todo lo que el usuario **no ve** va en **inglés**
   (funciones, tipos, variables, rutas, nombres de archivo). Todo lo que el usuario
   **sí ve** (textos de UI) va en **español**. No mezclar.
-- **Trazabilidad con el informe:** las pantallas salen de las 20 historias de
-  usuario (HU-01…HU-20), sección 13 del informe derivado. Al construir una,
+- **Trazabilidad con el informe:** las pantallas salen de las 23 historias de
+  usuario (HU-01…HU-23), sección 13 del informe derivado. Al construir una,
   referenciar su código.
 - **Los datos salen de la API por `src/lib/*.ts`.** Cada módulo (`catalog`,
   `orders`, `points`, `quotes`, `listings`, `admin`...) expone funciones `async`
