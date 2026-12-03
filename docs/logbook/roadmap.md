@@ -24,7 +24,7 @@ Criterios de toda la API:
 - Arquitectura DDD + hexagonal: cada módulo con `domain/`, `application/`, `infrastructure/` e `interfaces/rest/`.
   Se sigue el buen estándar de Spring Boot; el estilo del profesor ya no obliga.
 - **APF2 (semana 8):** datos sintéticos en repositorios en memoria, cargados con el mismo contenido de `catalog.ts`.
-  **APF3 (semana 12):** MySQL con Spring Data (tablas en `scripts/schema.sql`, datos en `scripts/seed.sql`).
+  **APF3 (semana 12):** MySQL con Spring Data (tablas en `db/schema.sql`, datos en `db/seed.sql`).
   **Final (semana 18):** Spring Security.
 - **Lo del curso es la base, no el límite.** Se puede usar lo que no se vio en clase si se entiende y se sabe
   explicar. Swagger UI es parte del curso (semana 11) y la sustentación se hace con él.
@@ -92,7 +92,7 @@ propio mensaje en español según el código HTTP, nunca el texto de la API; el 
 
 Decisiones (2026-11-28): los tests viven en `apps/e2e`, paquete propio con su lockfile; corren en un contenedor con
 la imagen oficial de Playwright, como servicio de `apps/docker` bajo el profile `e2e`, contra `web` y `api`; antes
-de cada archivo de test se recarga `scripts/seed.sql`, así que usan las cuentas demo y corren en serie; solo
+de cada archivo de test se recarga `db/seed.sql`, así que usan las cuentas demo y corren en serie; solo
 Chromium, escritorio y un proyecto móvil; selectores por rol y texto visible, sin `data-testid`; video solo al
 fallar, salvo los recorridos de RM-057, que siempre graban. Cada RM crea sus propios datos de partida y no depende
 de otro test.

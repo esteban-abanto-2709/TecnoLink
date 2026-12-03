@@ -3,9 +3,9 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - ../../scripts:/scripts:ro
-      - ../../scripts/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
-      - ../../scripts/team-seed.sql:/docker-entrypoint-initdb.d/03-team-seed.sql:ro
+      - ../../db:/db:ro
+      - ../../db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ../../db/team-seed.sql:/docker-entrypoint-initdb.d/03-team-seed.sql:ro
 
   api:
     build:
@@ -49,7 +49,7 @@ services:
       - MYSQL_DATABASE=${MYSQL_DATABASE}
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
     volumes:
-      - ../../scripts:/scripts:ro
+      - ../../db:/db:ro
       - ../e2e/test-results:/e2e/test-results
       - ../e2e/playwright-report:/e2e/playwright-report
     depends_on:
