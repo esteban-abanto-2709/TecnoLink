@@ -160,11 +160,11 @@ Qué hace cada clase del módulo `orders`, por capa, para que Leyla pueda explic
 
 | Clase | Capa | Qué hace |
 |---|---|---|
-| `Order` | domain | Pedido de un cliente: exige cliente, fecha, total no negativo, método de pago y al menos un detalle. |
-| `OrderDetail` | domain | Línea del pedido: guarda el ítem, su nombre y precio al momento de comprar, la cantidad (mayor que cero) y el subtotal. |
+| `Order` | domain | Pedido de un cliente: exige cliente, fecha, total no negativo, método de pago y al menos un detalle. `place` calcula el total y rechaza ítems repetidos; `earnedPoints` da 1 punto por cada S/ 10. |
+| `OrderDetail` | domain | Línea del pedido: guarda el ítem, su nombre y precio al momento de comprar, la cantidad (mayor que cero) y el subtotal, que calcula `of`. |
 | `PaymentMethod` | domain | Enum del método de pago simulado: `TRANSFER`, `CASH` y `CARD`, las tres opciones del checkout. |
 | `OrderRepository` | domain | Puerto para guardar un pedido y listar los de un cliente, del más reciente al más antiguo. |
-| `OrderService` | application | Valida que el usuario sea cliente (`404` si no), rechaza ítems repetidos, toma nombre y precio del catálogo (solo ítems `ACTIVE`), calcula el total y suma `floor(total / 10)` puntos con `LoyaltyService`, todo en una transacción. |
+| `OrderService` | application | Valida que el usuario sea cliente (`404` si no), toma nombre y precio del catálogo (solo ítems `ACTIVE`), crea el pedido con `Order.place`, descuenta stock, guarda y suma con `LoyaltyService` los puntos que dice el pedido, todo en una transacción. |
 | `OrderItem` | application | Ítem y cantidad que pide el cliente, sin precio: el precio lo pone el servidor. |
 | `OrderView` | application | Pedido que devuelve la API: código `TL-AAAA-####`, fecha, método de pago, líneas, total y puntos ganados. |
 | `OrderLineView` | application | Línea de `OrderView`: ítem, nombre, cantidad y precio unitario. |

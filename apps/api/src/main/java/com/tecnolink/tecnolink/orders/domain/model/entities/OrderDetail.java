@@ -29,6 +29,10 @@ public class OrderDetail {
         this.subtotal = subtotal;
     }
 
+    public static OrderDetail of(String listingId, String name, int quantity, double unitPrice) {
+        return new OrderDetail(listingId, name, quantity, unitPrice, Math.round(unitPrice * quantity * 100) / 100.0);
+    }
+
     public String getListingId() {
         return listingId;
     }

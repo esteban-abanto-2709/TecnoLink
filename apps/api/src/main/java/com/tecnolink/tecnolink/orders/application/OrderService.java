@@ -16,9 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class OrderService {
@@ -39,26 +37,21 @@ public class OrderService {
     @Transactional
     public OrderView place(String clientId, List<OrderItem> items, PaymentMethod paymentMethod) {
         requireClient(clientId);
-        Set<String> itemIds = new HashSet<>();
-        for (OrderItem item : items) {
-            if (!itemIds.add(item.itemId())) {
-                throw new BusinessRuleException("Item " + item.itemId() + " is repeated");
-            }
-        }
         List<OrderDetail> details = new ArrayList<>();
         for (OrderItem item : items) {
             ListingSummary listing = catalogService.findActiveListing(item.itemId())
                     .orElseThrow(() -> new BusinessRuleException(
                             "Item not found or not available: " + item.itemId()));
-            catalogService.reserveStock(item.itemId(), item.quantity());
-            details.add(new OrderDetail(item.itemId(), listing.name(), item.quantity(), listing.price(),
-                    round2(listing.price() * item.quantity())));
+            details.add(OrderDetail.of(item.itemId(), listing.name(), item.quantity(), listing.price()));
         }
-        double total = round2(details.stream().mapToDouble(OrderDetail::getSubtotal).sum());
-        OrderView order = toView(orderRepository.save(new Order(null, clientId,
-                LocalDate.now(ZoneId.of("America/Lima")), total, paymentMethod, details)));
-        if (order.pointsEarned() > 0) {
-            loyaltyService.awardPoints(clientId, order.pointsEarned(), "Compra " + order.id());
+        Order placed = Order.place(clientId, LocalDate.now(ZoneId.of("America/Lima")), paymentMethod, details);
+        for (OrderItem item : items) {
+            catalogService.reserveStock(item.itemId(), item.quantity());
+        }
+        Order saved = orderRepository.save(placed);
+        OrderView order = toView(saved);
+        if (saved.earnedPoints() > 0) {
+            loyaltyService.awardPoints(clientId, saved.earnedPoints(), "Compra " + order.id());
         }
         return order;
     }
@@ -81,10 +74,6 @@ public class OrderService {
                         detail.getUnitPrice()))
                 .toList();
         return new OrderView(code, order.getDate(), order.getPaymentMethod(), lines, order.getTotal(),
-                (int) Math.floor(order.getTotal() / 10));
-    }
-
-    private static double round2(double amount) {
-        return Math.round(amount * 100) / 100.0;
+                order.earnedPoints());
     }
 }

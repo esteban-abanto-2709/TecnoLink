@@ -25,6 +25,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -141,12 +142,14 @@ class OrderServiceTest {
     @Test
     void rejectsARepeatedItem() {
         givenAClient();
+        givenAListing("cable", "Cable", 9.90);
 
         assertThatExceptionOfType(BusinessRuleException.class)
                 .isThrownBy(() -> service.place("demo-client",
                         List.of(new OrderItem("cable", 1), new OrderItem("cable", 2)), PaymentMethod.CASH))
                 .withMessage("Item cable is repeated");
 
+        verify(catalogService, never()).reserveStock(any(), anyInt());
         verify(orderRepository, never()).save(any());
     }
 

@@ -7,9 +7,13 @@ import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public class Order {
+    private static final int SOLES_PER_POINT = 10;
+
     private final Long id;
     private final String clientId;
     private final LocalDate date;
@@ -40,6 +44,25 @@ public class Order {
         this.total = total;
         this.paymentMethod = paymentMethod;
         this.details = new ArrayList<>(details);
+    }
+
+    public static Order place(String clientId, LocalDate date, PaymentMethod paymentMethod,
+                              List<OrderDetail> details) {
+        double total = 0;
+        if (details != null) {
+            Set<String> listingIds = new HashSet<>();
+            for (OrderDetail detail : details) {
+                if (!listingIds.add(detail.getListingId())) {
+                    throw new BusinessRuleException("Item " + detail.getListingId() + " is repeated");
+                }
+                total += detail.getSubtotal();
+            }
+        }
+        return new Order(null, clientId, date, Math.round(total * 100) / 100.0, paymentMethod, details);
+    }
+
+    public int earnedPoints() {
+        return (int) Math.floor(total / SOLES_PER_POINT);
     }
 
     public Long getId() {

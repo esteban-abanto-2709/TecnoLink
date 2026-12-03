@@ -68,4 +68,59 @@ class OrderTest {
         assertThat(order.getDetails()).containsExactly(laptop);
         assertThat(order.getPaymentMethod()).isEqualTo(PaymentMethod.TRANSFER);
     }
+
+    @Test
+    void detailComputesARoundedSubtotal() {
+        assertThat(OrderDetail.of("mouse", "Mouse", 2, 49.95).getSubtotal()).isEqualTo(99.90);
+        assertThat(OrderDetail.of("cable", "Cable", 3, 0.1).getSubtotal()).isEqualTo(0.3);
+    }
+
+    @Test
+    void placeComputesTheTotal() {
+        Order order = place(List.of(OrderDetail.of("laptop", "Laptop", 1, 2899.90),
+                OrderDetail.of("mouse", "Mouse", 2, 49.95)));
+
+        assertThat(order.getTotal()).isEqualTo(2999.80);
+        assertThat(order.getId()).isNull();
+    }
+
+    @Test
+    void placeRejectsRepeatedItems() {
+        assertThatExceptionOfType(BusinessRuleException.class)
+                .isThrownBy(() -> place(List.of(OrderDetail.of("cable", "Cable", 1, 9.90),
+                        OrderDetail.of("cable", "Cable", 2, 9.90))))
+                .withMessage("Item cable is repeated");
+    }
+
+    @Test
+    void placeRejectsEmptyOrNullDetails() {
+        assertThatExceptionOfType(BusinessRuleException.class)
+                .isThrownBy(() -> place(List.of()))
+                .withMessage("Order must have at least one detail");
+        assertThatExceptionOfType(BusinessRuleException.class)
+                .isThrownBy(() -> place(null))
+                .withMessage("Order must have at least one detail");
+    }
+
+    @Test
+    void earnsOnePointPerTenSoles() {
+        assertThat(totalOf(2999.80).earnedPoints()).isEqualTo(299);
+        assertThat(totalOf(9.90).earnedPoints()).isZero();
+        assertThat(totalOf(10).earnedPoints()).isEqualTo(1);
+    }
+
+    @Test
+    void rebuildingAnOrderKeepsTheGivenTotal() {
+        Order order = order(50, PaymentMethod.CARD, List.of(detail("Laptop", 1)));
+
+        assertThat(order.getTotal()).isEqualTo(50);
+    }
+
+    private static Order place(List<OrderDetail> details) {
+        return Order.place("demo-client", LocalDate.of(2026, 11, 27), PaymentMethod.CARD, details);
+    }
+
+    private static Order totalOf(double total) {
+        return order(total, PaymentMethod.CARD, List.of(detail("Laptop", 1)));
+    }
 }
