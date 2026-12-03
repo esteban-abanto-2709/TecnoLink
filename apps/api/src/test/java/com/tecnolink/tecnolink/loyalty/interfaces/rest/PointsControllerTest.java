@@ -1,8 +1,8 @@
 package com.tecnolink.tecnolink.loyalty.interfaces.rest;
 
 import com.tecnolink.tecnolink.loyalty.application.LoyaltyService;
+import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsAccount;
 import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsMovement;
-import com.tecnolink.tecnolink.loyalty.domain.model.valueobjects.PointsSummary;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -35,8 +35,10 @@ class PointsControllerTest {
 
     @Test
     void summaryExposesOnlyThePublicFields() throws Exception {
-        when(service.getSummary("demo-client"))
-                .thenReturn(new PointsSummary(50, List.of(movement()), List.of("b1")));
+        PointsMovement earned =
+                new PointsMovement("m0", "demo-client", LocalDate.of(2026, 11, 1), "Compra", 150, null);
+        when(service.getAccount("demo-client"))
+                .thenReturn(new PointsAccount("demo-client", List.of(earned, movement())));
 
         mvc().perform(get("/api/v1/users/demo-client/points"))
                 .andExpect(status().isOk())

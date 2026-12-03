@@ -4,8 +4,8 @@ import com.tecnolink.tecnolink.loyalty.application.dtos.BenefitDto;
 import com.tecnolink.tecnolink.loyalty.application.dtos.PointsMovementDto;
 import com.tecnolink.tecnolink.loyalty.application.dtos.PointsSummaryDto;
 import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.Benefit;
+import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsAccount;
 import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsMovement;
-import com.tecnolink.tecnolink.loyalty.domain.model.valueobjects.PointsSummary;
 
 public final class LoyaltyAssembler {
 
@@ -21,8 +21,8 @@ public final class LoyaltyAssembler {
                 movement.getPoints(), movement.getBenefitId());
     }
 
-    public static PointsSummaryDto toDto(PointsSummary summary) {
-        return new PointsSummaryDto(summary.balance(),
-                summary.movements().stream().map(LoyaltyAssembler::toDto).toList(), summary.usedBenefits());
+    public static PointsSummaryDto toDto(PointsAccount account) {
+        return new PointsSummaryDto(account.balance(),
+                account.getMovements().stream().map(LoyaltyAssembler::toDto).toList(), account.usedBenefits());
     }
 }
