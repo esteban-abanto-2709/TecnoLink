@@ -1,0 +1,20 @@
+services:
+  mysql:
+    volumes:
+      - ../../db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ../../db/team-seed.sql:/docker-entrypoint-initdb.d/03-team-seed.sql:ro
+
+  api:
+    environment:
+      - TECNOLINK_CORS_ALLOWEDORIGINS=https://*.trycloudflare.com
+
+  tunnel:
+    image: cloudflare/cloudflared:2025.11.1
+    container_name: tecnolink-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://web:3000
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - tecnolink-network

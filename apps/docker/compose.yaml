@@ -25,6 +25,9 @@ services:
       start_interval: 2s
 
   api:
+    build:
+      context: ../api
+      dockerfile: Dockerfile
     container_name: tecnolink-api
     restart: unless-stopped
     environment:
@@ -46,6 +49,12 @@ services:
       start_interval: 2s
 
   web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ""
+        API_PROXY_URL: http://api:8080
     container_name: tecnolink-web
     restart: unless-stopped
     environment:

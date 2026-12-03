@@ -5,9 +5,13 @@ const apiProxyUrl = process.env.API_PROXY_URL;
 const nextConfig: NextConfig = {
   output: "standalone",
   async rewrites() {
-    return apiProxyUrl
-      ? [{ source: "/api/v1/:path*", destination: `${apiProxyUrl}/api/v1/:path*` }]
-      : [];
+    if (!apiProxyUrl) return [];
+    return [
+      "/api/v1/:path*",
+      "/swagger-ui/:path*",
+      "/v3/api-docs",
+      "/v3/api-docs/:path*",
+    ].map((source) => ({ source, destination: `${apiProxyUrl}${source}` }));
   },
 };
 

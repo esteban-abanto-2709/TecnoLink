@@ -14,11 +14,10 @@ panorama y `docs/logbook/` para el estado.
 Ahí está la idea completa del proyecto: problema, actores, módulos, alcance, Lean
 Canvas y las 20 historias de usuario. Es el punto de partida, no un anexo.
 
-**Etapa actual.** El front (`apps/web`) es un prototipo completo, navegable de
-punta a punta con datos mock y sin pasarela de pago. La API (`apps/api`) ya
-persiste en MySQL y tiene todos sus módulos (ver el
-macro plan de [`docs/logbook/roadmap.md`](docs/logbook/roadmap.md)). Conectar
-ambos es el plan 11 de ese macro plan. No hay app móvil.
+**Etapa actual.** El front (`apps/web`) está integrado con la API (`apps/api`),
+que persiste en MySQL: el plan 11 del macro plan de
+[`docs/logbook/roadmap.md`](docs/logbook/roadmap.md) quitó los datos mock. Sin
+pasarela de pago ni Spring Security todavía (RM-030). No hay app móvil.
 
 ## Estructura
 
@@ -27,8 +26,10 @@ ambos es el plan 11 de ese macro plan. No hay app móvil.
 - `apps/api/` — API **Spring Boot** (Maven). Antes vivía en el repo
   `TecnoLink-backend` del grupo; se trajo con su historial. Al trabajar en él,
   seguir la sección **API (`apps/api`)** de este archivo.
+- `apps/e2e/` — tests de punta a punta con Playwright, paquete pnpm propio que
+  corre en el contenedor `e2e` de `apps/docker` (macro plan 12).
 - `apps/docker/` — Docker Compose con la API y su MySQL (`compose.yaml` base +
-  `compose.override.yaml` de desarrollo, `.env` por máquina). Ver su `README.md`.
+  `compose.override.yaml` de desarrollo, `compose.prod.yaml` de despliegue, `.env` por máquina). Ver su `README.md`.
 - `docs/` — material conceptual del proyecto, en markdown.
 - `docs/api.md` — endpoints, lo que cambia en el front al conectarse y contratos
   entre módulos de la API.
@@ -40,8 +41,8 @@ ambos es el plan 11 de ese macro plan. No hay app móvil.
 - `docs/logbook/` — seguimiento del proyecto (ver abajo).
 
 **Al agregar una ruta, agregarla también al mapa del pie de página**
-(`src/components/site-footer.tsx`). Es cómo el equipo descubre las pantallas
-mientras dure el prototipo, y `pnpm check` falla si alguna queda fuera.
+(`src/components/site-footer.tsx`). Es cómo el equipo descubre las pantallas,
+y `pnpm check` falla si alguna queda fuera.
 
 ## Documentos derivados — regla dura
 
@@ -62,10 +63,34 @@ original está mal, se corrige el original.
 
 - `pnpm build` — build de producción; **es la forma de validar** (corre el
   type-check de Next). `pnpm lint` solo revisa estilo, no tipos.
-- `pnpm check` — verifica los datos mock (ids únicos, referencias que existen,
-  totales que cuadran) y que el mapa del pie de página cubra **todas** las rutas,
-  una a una. Correrlo al tocar `src/data/` o al agregar una ruta.
+- `pnpm check` — verifica los formatos (`formatDate`, `formatServicePrice`,
+  `isValidRuc`) y que el mapa del pie de página cubra **todas** las rutas, una a
+  una. Correrlo al agregar una ruta.
+- Probar de punta a punta: el front corre como servicio `web` de `apps/docker`
+  (`localhost:3000`) junto a la API y MySQL; mismo procedimiento de Docker y seed
+  que la sección API.
+- Tests e2e (`apps/e2e`, Playwright): desde `apps/docker`,
+  `docker compose up -d --build --wait` y luego
+  `docker compose --profile e2e run --rm --build e2e`. Cada spec empieza con
+  `test.beforeAll(resetDatabase)` (vacía las tablas y carga el seed, porque el seed
+  usa `INSERT IGNORE`) y entra con `signInAs(page, role)`. Ojo con los locators:
+  `ButtonLink` queda con rol `button` al hidratar (no `link`), y el header repite
+  textos de la página ("Crear cuenta", el buscador), así que se acota con
+  `getByRole("banner")` o `getByRole("main")`. Bajar con
+  `docker compose --profile e2e down -v`.
 - **No levantar el dev server** (`pnpm dev`); la validación se hace con `build`.
+
+## Commits en este proyecto (reemplaza a "Git es mío" del CLAUDE.md global)
+
+- **Claude commitea cada paso.** La subsesión ejecuta y nunca toca git. El orquestador revisa el diff y corre las
+  verificaciones (y la prueba de punta a punta con Docker en el último paso). Si todo está bien, hace
+  `git add <solo los archivos del paso>` y `git commit -m "tipo(app/módulo): ..."`.
+- **Sin atribuciones:** nada de `Co-Authored-By` ni menciones a Claude. El commit sale como si lo hiciera Esteban.
+- **Sigue al siguiente paso sin esperar** y, al terminar la funcionalidad, entrega la lista de commits. Esteban los
+  revisa y hace el push.
+- **Nunca** `git add -A`/`.`, push, pull, merge, rebase, reset, stash ni ramas. Si un paso no pasa la revisión y no se
+  corrige dentro de su alcance, no se commitea: Claude se detiene y avisa.
+- **`CLAUDE.md` se commitea como cualquier archivo:** si un paso lo modifica, va en el mismo commit.
 
 ## API (`apps/api`)
 
@@ -88,20 +113,23 @@ El avance por módulo está en el macro plan de `docs/logbook/roadmap.md`.
   ```
 - Un módulo no usa repositorios ni dominio de otro: le pide las cosas a su `@Service`.
 - **Errores** centralizados en `RestExceptionHandler` con `ApiError`: `NotFoundException` y sus subclases → `404
-  {"error"}`, validación → `400 {"errors": [...]}`, reglas de dominio con `IllegalArgumentException` → `400 {"error"}`,
-  y conflictos de estado con `IllegalStateException` → `409 {"error"}`.
-- Ids `String` tipo slug, los mismos del mock del front. Enums en mayúsculas. Precios en `double`.
+  {"error"}`, validación → `400 {"errors": [...]}`, reglas de dominio con `BusinessRuleException` → `400 {"error"}`,
+  conflictos de estado con `ConflictException` → `409 {"error"}` (ambas en `shared/domain/exceptions`), y cualquier
+  otra excepción → `500 {"error": "Unexpected error"}` con el detalle solo en el log. No lanzar
+  `IllegalArgumentException`/`IllegalStateException` para reglas de negocio.
+- Ids `String` tipo slug (los registrados por `iam` son UUID). Enums en mayúsculas. Precios en `double`.
 - **Persistencia en MySQL** con Spring Data JPA (`application.properties`: `localhost:3306/tecnolink`). Las tablas
-  las crea Hibernate; los datos de prueba siguen el contenido de `apps/web/src/data/catalog.ts`.
+  salen de `db/schema.sql` (la API las valida con `ddl-auto=validate`; si cambia una entidad, se cambia el script);
+  `db/seed.sql` es la fuente de los datos de prueba. MySQL carga los dos al crear el volumen.
 - Si algo de la API no calza con lo que espera el front, se anota en `docs/api.md`.
 
 ### Forma de trabajar
 
 - Plan en pasos numerados; **cada paso es un commit** y deja el proyecto compilando con los tests en verde.
-  Al terminar un paso, Claude se detiene y entrega el nombre del commit. Esteban revisa, comitea y dice "sigue".
+  Claude lo commitea según "Commits en este proyecto".
 - Commits: `tipo(módulo): descripción en inglés, imperativo y minúscula`, por ejemplo `feat(catalog): ...`.
 - Verificación, desde `apps/docker` y sin Java local: revisar los puertos, `docker compose up -d --build --wait`, cargar
-  `scripts/seed.sql` (comando en `apps/docker/README.md`), probar con `curl` lo que cambió, caso feliz y errores, y
+  `db/seed.sql` (comando en `apps/docker/README.md`), probar con `curl` lo que cambió, caso feliz y errores, y
   terminar con `docker compose down -v`. La base es desechable. Si hace falta un dato que el seed no tiene, se agrega
   al seed. En el repo solo queda `TecnolinkApplicationTests`, que necesita MySQL levantado (TD-010).
 - Claude puede levantar lo que esté en `apps/docker`, siempre con `docker compose up -d`. **Antes revisa los puertos
@@ -129,33 +157,27 @@ El avance por módulo está en el macro plan de `docs/logbook/roadmap.md`.
 - **Trazabilidad con el informe:** las pantallas salen de las 20 historias de
   usuario (HU-01…HU-20), sección 13 del informe derivado. Al construir una,
   referenciar su código.
-- **Es un prototipo:** el estado vive en memoria (React) sobre datos mock. No se
-  arma persistencia, ni auth real, ni API. Si una pantalla necesita "guardar", el
-  prototipo simula el resultado y sigue.
-- **Datos en un solo lugar:** `src/data/` es la única fuente. Ninguna pantalla
-  define sus propios datos ni los duplica; si falta algo, se agrega ahí. Está
-  aislado a propósito: el día que haya API, se reemplaza esa capa sin tocar las
-  pantallas.
+- **Los datos salen de la API por `src/lib/*.ts`.** Cada módulo (`catalog`,
+  `orders`, `points`, `quotes`, `listings`, `admin`...) expone funciones `async`
+  sobre `src/lib/api.ts` y convierte enums con `fromApiEnum`/`toApiEnum`.
+  `src/data/types.ts` tiene los tipos del dominio; ya no hay datos mock.
+- **Páginas públicas desde el servidor, las del usuario desde el navegador.** Las
+  públicas (portada, búsqueda, fichas, perfil del proveedor) hacen `await` en el
+  servidor. Las del usuario son cliente: cargan en un `useEffect` con un tipo
+  `Result` atado al id de la sesión, muestran "Cargando…" y un error propio, y
+  recargan con un contador tras cada cambio.
+- **Errores con mensajes propios.** Cada formulario muestra su texto en español
+  según `ApiError.status` (0 = sin conexión), nunca el texto de la API.
 - **Estado de cliente en stores de módulo, no en Context.** El carrito
-  (`src/lib/cart.ts`) y la sesión (`src/lib/session.ts`) son el patrón: un módulo
-  con su valor, `useSyncExternalStore` para leerlo y funciones sueltas para
-  mutarlo. Sin provider en el layout, y con `getServerSnapshot` para que la
-  hidratación no reviente. Lo que se guarda entre recargas va a `localStorage`
-  dentro del mismo módulo.
-- **Mock abajo, aportes del usuario encima.** `src/data/` es la base inmutable; lo
-  que el usuario genera (pedidos, reseñas) vive en su store local y se fusiona con
-  el mock **solo en componentes cliente** (`Rating`, `ReviewList`, `/orders`,
-  `/compare`). Un componente servidor ve únicamente el mock, así que cualquier
-  pantalla que deba reflejar lo que hizo el usuario tiene que ser cliente.
-- **El proveedor activo sale de la sesión.** Las pantallas de `/supplier` usan
-  `useActiveSupplierId()` (`src/lib/session.ts`): el proveedor que registró la
-  cuenta, o `DEMO_SUPPLIER_ID` como respaldo cuando se entra sin registrarse. Los
-  proveedores registrados viven en `src/lib/suppliers.ts` y se fusionan con los
-  del mock; `isMockSupplier()` dice si tienen perfil público, porque
-  `/suppliers/[id]` es servidor y solo ve el mock.
-- **Sin guardas de rol.** Cualquier rol llega a cualquier ruta: es un prototipo y
-  hay que poder recorrer las tres experiencias sin fricción. El rol activo decide
-  qué muestra el menú del header y a dónde redirige al entrar, nada más.
+  (`src/lib/cart.ts`), la sesión (`src/lib/session.ts`) y la comparación
+  (`src/lib/compare.ts`, solo guarda su id) son el patrón: `useSyncExternalStore`,
+  funciones sueltas para mutar, `getServerSnapshot` y `localStorage` dentro del
+  módulo. El carrito sigue solo en el navegador.
+- **Cada rol pide su sesión.** `useClientId()`, `useSupplierId()` y
+  `useSession()?.role === "admin"` (`src/lib/session.ts`) dan el usuario de las
+  rutas `/users/{id}/...` y demás; sin el rol correcto la página muestra
+  `<SignInNotice as="cliente|proveedor|administrador" />`. El cambio de rol del
+  menú entra con las cuentas demo del seed (contraseña `demo1234`).
 - **Precios y fechas por `src/lib/format.ts`.** Soles con `Intl` en `es-PE`, y las
   fechas ISO se parsean a fecha local — construirlas con `new Date("2026-07-14")`
   corre el día en Lima.
