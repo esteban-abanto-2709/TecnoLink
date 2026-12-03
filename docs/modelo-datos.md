@@ -3,7 +3,7 @@
 Tablas de cada módulo de `apps/api`. Todos los módulos persisten en **MySQL con Spring Data JPA**, con las piezas
 del profesor en `infrastructure/persistence/jpa/`: `entities/` (`...JpaEntity`), `repositories/`
 (`...JpaRepository`), `mappers/` (`...PersistenceMapper`) y `adapters/` (`...RepositoryAdapter`, que implementa el
-repositorio del dominio). Las tablas salen de `scripts/schema.sql`; la API las valida al arrancar (`spring.jpa.hibernate.ddl-auto=validate`).
+repositorio del dominio). Las tablas salen de `db/schema.sql`; la API las valida al arrancar (`spring.jpa.hibernate.ddl-auto=validate`).
 
 Las entidades del diagrama de clases del equipo están en español; en el código y en las tablas van en inglés (ver
 [`responsabilidades.md`](responsabilidades.md)). En cada diagrama, las tablas de otros módulos solo muestran las

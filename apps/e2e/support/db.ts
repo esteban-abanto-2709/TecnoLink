@@ -22,7 +22,7 @@ export async function resetDatabase(): Promise<void> {
     }
     await connection.query("SET FOREIGN_KEY_CHECKS = 1");
     await connection.query(
-      await readFile(process.env.SEED_PATH ?? "/scripts/seed.sql", "utf8")
+      await readFile(process.env.SEED_PATH ?? "/db/seed.sql", "utf8")
     );
   } finally {
     await connection.end();

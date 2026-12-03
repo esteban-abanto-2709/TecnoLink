@@ -19,31 +19,31 @@ docker compose up -d --build --wait
 | Salud | `tecnolink-api` | `http://localhost:8080/actuator/health` |
 | MySQL | `tecnolink-sql` | `localhost:3306`, base `tecnolink` |
 
-Al crear el volumen, MySQL corre `scripts/schema.sql` (las tablas) y, en
-desarrollo, `scripts/seed.sql` (los datos de prueba). La API solo valida que las
+Al crear el volumen, MySQL corre `db/schema.sql` (las tablas) y, en
+desarrollo, `db/seed.sql` (los datos de prueba). La API solo valida que las
 tablas calcen con sus entidades (`ddl-auto=validate`) y no arranca si no calzan.
 Si cambia una entidad, hay que cambiar `schema.sql` y recrear la base con
 `docker compose down -v`.
 
 ## Datos de prueba
 
-`scripts/seed.sql` (en la raíz del repo) es la fuente de los datos de prueba:
+`db/seed.sql` (en la raíz del repo) es la fuente de los datos de prueba:
 proveedores, catálogo, reseñas, cotizaciones, pedidos, beneficios y puntos de
 `demo-client`. Se carga solo al crear el volumen. Para recargarlo sobre una base
 que ya existe:
 
 ```bash
-docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /scripts/seed.sql'
+docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE" < /db/seed.sql'
 ```
 
 Se puede correr varias veces: `INSERT IGNORE` no duplica.
 
-`scripts/team-seed.sql` agrega las cuentas del equipo (cliente, proveedor y
+`db/team-seed.sql` agrega las cuentas del equipo (cliente, proveedor y
 administrador por integrante, contraseña `demo1234`) con compras, publicaciones,
 cotizaciones, reseñas y puntos propios. También se carga al crear el volumen; los
 tests e2e no lo cargan, así que después de correrlos hay que recrear la base con
 `docker compose down -v`. Para recargarlo a mano, el mismo comando con
-`/scripts/team-seed.sql`.
+`/db/team-seed.sql`.
 
 ## Cómo está organizado
 
@@ -52,7 +52,7 @@ Un archivo base y uno por entorno, que Compose fusiona:
 ```
 apps/docker/
 ├── compose.yaml           # lo común: servicios, healthchecks, red, volumen
-├── compose.override.yaml  # desarrollo: construye la API y el front, publica 3000, 8080 y 3306, monta scripts/ y carga el seed al crear el volumen
+├── compose.override.yaml  # desarrollo: construye la API y el front, publica 3000, 8080 y 3306, monta db/ y carga el seed al crear el volumen
 ├── .env.example           # plantilla; funciona tal cual en desarrollo
 └── .env                   # uno por máquina (ignorado por git)
 ```
@@ -92,7 +92,7 @@ link entra a tu entorno: compártelo solo con el grupo.
 
 ## Tests e2e
 
-Los tests de Playwright viven en `apps/e2e` y corren en el contenedor `tecnolink-e2e` (perfil `e2e`) contra `web`, `api` y `mysql`. Antes de cada archivo de test vacían la base y cargan `scripts/seed.sql`, así que usan las cuentas demo.
+Los tests de Playwright viven en `apps/e2e` y corren en el contenedor `tecnolink-e2e` (perfil `e2e`) contra `web`, `api` y `mysql`. Antes de cada archivo de test vacían la base y cargan `db/seed.sql`, así que usan las cuentas demo.
 
 ```bash
 docker compose up -d --build --wait
@@ -111,7 +111,7 @@ Luego arranca `TecnolinkApplication` desde IntelliJ. Si la API en Docker está
 arriba ocupa el 8080: es una o la otra.
 
 Con Docker, el esquema y el seed ya vienen cargados. Si usas un MySQL local en
-vez del contenedor, corre `scripts/schema.sql` (y si quieres, `scripts/seed.sql`)
+vez del contenedor, corre `db/schema.sql` (y si quieres, `db/seed.sql`)
 una vez antes de arrancar la API.
 
 ## Comandos
