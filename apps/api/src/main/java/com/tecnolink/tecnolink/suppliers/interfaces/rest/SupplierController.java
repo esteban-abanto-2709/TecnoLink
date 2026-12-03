@@ -1,9 +1,12 @@
 package com.tecnolink.tecnolink.suppliers.interfaces.rest;
 
-import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Product;
-import com.tecnolink.tecnolink.catalog.domain.model.aggregates.TechService;
+import com.tecnolink.tecnolink.catalog.application.assemblers.ProductAssembler;
+import com.tecnolink.tecnolink.catalog.application.assemblers.TechServiceAssembler;
+import com.tecnolink.tecnolink.catalog.application.dtos.ProductDto;
+import com.tecnolink.tecnolink.catalog.application.dtos.TechServiceDto;
 import com.tecnolink.tecnolink.suppliers.application.SupplierService;
-import com.tecnolink.tecnolink.suppliers.domain.model.aggregates.Supplier;
+import com.tecnolink.tecnolink.suppliers.application.assemblers.SupplierAssembler;
+import com.tecnolink.tecnolink.suppliers.application.dtos.SupplierDto;
 import com.tecnolink.tecnolink.suppliers.interfaces.rest.documentation.SupplierApi;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -24,25 +27,25 @@ public class SupplierController implements SupplierApi {
 
     @Override
     @GetMapping
-    public List<Supplier> all() {
-        return supplierService.getSuppliers();
+    public List<SupplierDto> all() {
+        return supplierService.getSuppliers().stream().map(SupplierAssembler::toDto).toList();
     }
 
     @Override
     @GetMapping("/{id}")
-    public Supplier one(@PathVariable String id) {
-        return supplierService.getSupplier(id);
+    public SupplierDto one(@PathVariable String id) {
+        return SupplierAssembler.toDto(supplierService.getSupplier(id));
     }
 
     @Override
     @GetMapping("/{id}/products")
-    public List<Product> products(@PathVariable String id) {
-        return supplierService.getProducts(id);
+    public List<ProductDto> products(@PathVariable String id) {
+        return supplierService.getProducts(id).stream().map(ProductAssembler::toDto).toList();
     }
 
     @Override
     @GetMapping("/{id}/services")
-    public List<TechService> services(@PathVariable String id) {
-        return supplierService.getServices(id);
+    public List<TechServiceDto> services(@PathVariable String id) {
+        return supplierService.getServices(id).stream().map(TechServiceAssembler::toDto).toList();
     }
 }

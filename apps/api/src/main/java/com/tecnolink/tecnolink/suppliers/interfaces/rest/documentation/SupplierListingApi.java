@@ -1,7 +1,7 @@
 package com.tecnolink.tecnolink.suppliers.interfaces.rest.documentation;
 
-import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Product;
-import com.tecnolink.tecnolink.catalog.domain.model.aggregates.TechService;
+import com.tecnolink.tecnolink.catalog.application.dtos.ProductDto;
+import com.tecnolink.tecnolink.catalog.application.dtos.TechServiceDto;
 import com.tecnolink.tecnolink.suppliers.interfaces.rest.dto.PublishProductRequest;
 import com.tecnolink.tecnolink.suppliers.interfaces.rest.dto.PublishServiceRequest;
 import com.tecnolink.tecnolink.suppliers.interfaces.rest.dto.UpdateProductRequest;
@@ -22,7 +22,7 @@ public interface SupplierListingApi {
         @ApiResponse(responseCode = "404", description = "Proveedor o categoria inexistente"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
-    ResponseEntity<Product> publishProduct(
+    ResponseEntity<ProductDto> publishProduct(
             @Parameter(description = "Identificador del proveedor", required = true, example = "techperu") String supplierId,
             PublishProductRequest request);
 
@@ -33,7 +33,7 @@ public interface SupplierListingApi {
         @ApiResponse(responseCode = "404", description = "Proveedor o publicacion inexistente, o publicacion de otro proveedor"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
-    Product editProduct(
+    ProductDto editProduct(
             @Parameter(description = "Identificador del proveedor", required = true, example = "techperu") String supplierId,
             @Parameter(description = "Identificador del producto", required = true) String productId,
             UpdateProductRequest request);
@@ -45,7 +45,7 @@ public interface SupplierListingApi {
         @ApiResponse(responseCode = "404", description = "Proveedor o categoria inexistente"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
-    ResponseEntity<TechService> publishService(
+    ResponseEntity<TechServiceDto> publishService(
             @Parameter(description = "Identificador del proveedor", required = true, example = "techperu") String supplierId,
             PublishServiceRequest request);
 
@@ -56,7 +56,7 @@ public interface SupplierListingApi {
         @ApiResponse(responseCode = "400", description = "Solicitud invalida o proveedor suspendido"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
-    TechService editService(
+    TechServiceDto editService(
             @Parameter(description = "Identificador del proveedor", required = true, example = "techperu") String supplierId,
             @Parameter(description = "Identificador del servicio", required = true) String serviceId,
             UpdateServiceRequest request);
