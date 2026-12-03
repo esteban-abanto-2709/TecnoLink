@@ -56,9 +56,6 @@ de Lima Metropolitana.
 - **Arquitectura:** contextos delimitados, Context Map y lenguaje ubicuo en
   [docs/arquitectura-ddd.md](docs/arquitectura-ddd.md).
 
-> El informe entregado lista HTML5, CSS3, Bootstrap y JavaScript. El repositorio
-> usa Next.js, React y Tailwind; falta reconciliar esa tabla con el docente.
-
 ## Cómo levantarlo
 
 ### Requisitos

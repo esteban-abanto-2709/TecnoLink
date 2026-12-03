@@ -78,7 +78,7 @@ comparación, cotización y adquisición simulada.
 3. Implementar la comparación de características de equipos electrónicos.
 4. Estandarizar la solicitud y presentación de cotizaciones.
 5. Incorporar un sistema de reseñas.
-6. Implementar un programa de fidelización con puntos o beneficios por compras.
+6. Implementar un programa de fidelización con puntos o beneficios por compras y reseñas.
 7. Facilitar al proveedor la publicación y exposición de su oferta.
 8. Implementar un flujo de compra simulado completo dentro de la plataforma.
 
@@ -99,10 +99,8 @@ transacciones monetarias reales.
 - No gestiona logística ni entrega física de productos.
 - No sustituye la garantía que da cada proveedor.
 - **No integra pasarela de pago real.**
-- **En este primer avance las funcionalidades se representan con interfaces Front-End y
-  navegación simulada.**
-- La precisión de la información publicada será responsabilidad del proveedor en etapas
-  funcionales futuras.
+- Las funcionalidades trabajan con una API y una base de datos reales; **solo el pago es simulado**.
+- La precisión de la información publicada será responsabilidad del proveedor.
 
 ## 8. Actores del sistema
 
@@ -132,29 +130,30 @@ transacciones monetarias reales.
 | Compra | Agregar productos o servicios y completar un proceso de compra simulada. |
 | Proveedores | Consultar información, oferta y reputación del proveedor. |
 | Reseñas | Consultar y registrar opiniones y valoraciones. |
-| Fidelización | Acumular y consultar puntos o beneficios por compras. |
+| Fidelización | Acumular y consultar puntos o beneficios por compras y reseñas. |
 | Gestión del proveedor | Publicar productos y servicios y gestionar solicitudes de cotización. |
 | Administración | Gestionar categorías, proveedores, usuarios y contenido. |
 
 Las interfaces se diseñan buscando una experiencia sencilla, consistente y adaptable a
 distintos tamaños de pantalla.
 
-## 11. Herramientas declaradas en el informe
+## 11. Herramientas utilizadas
 
 | Herramienta | Uso |
 |---|---|
 | Figma | Diseño de los prototipos de interfaz. |
 | Visual Studio Code | Entorno de desarrollo del Front-End. |
-| HTML5 | Estructura y contenido de las interfaces. |
-| CSS3 | Estilos y presentación visual. |
-| Bootstrap | Componentes visuales y adaptación responsive. |
-| JavaScript | Interacciones y comportamiento dinámico. |
+| IntelliJ IDEA | Entorno de desarrollo del Back-End. |
+| Next.js y React | Interfaces y navegación de la aplicación web. |
+| TypeScript | Lenguaje del Front-End, con tipado estático. |
+| Tailwind CSS | Estilos y adaptación responsive. |
+| Java y Spring Boot | API REST con DDD y arquitectura hexagonal. |
+| MySQL | Base de datos relacional. |
+| Docker | Ejecución de la aplicación, la API y la base de datos en contenedores. |
+| Swagger (OpenAPI) | Documentación y prueba de los endpoints. |
+| JUnit y Playwright | Pruebas automáticas de la API y de punta a punta. |
 | Git | Control de versiones. |
 | GitHub | Repositorio, documentación y trabajo colaborativo. |
-
-> **Discrepancia pendiente.** El repositorio se construye con **Next.js 16, React 19 y
-> Tailwind CSS v4**, no con Bootstrap y JavaScript plano. Hay que reconciliar esta tabla
-> con el docente o actualizar el informe.
 
 ## 12. Lean Canvas
 
@@ -252,7 +251,7 @@ publicaciones o productos destacados · publicidad dentro de la plataforma.
 
 | ID | Rol | Historia | Criterios de aceptación | Prio | Pantalla |
 |---|---|---|---|---|---|
-| HU-13 | Cliente | Acumular puntos por mis compras. | Muestra puntos ganados; actualiza saldo; informa la regla de acumulación. | Media | Mis puntos |
+| HU-13 | Cliente | Acumular puntos por mis compras y reseñas. | Muestra puntos ganados; actualiza saldo; informa la regla de acumulación. | Media | Mis puntos |
 | HU-14 | Cliente | Consultar mis puntos y beneficios disponibles. | Saldo, movimientos y beneficios; distingue disponibles y usados. | Media | Mis puntos |
 
 ### Gestión del proveedor
