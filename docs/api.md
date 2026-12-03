@@ -86,11 +86,11 @@ cuenta.
 | Endpoint | Reemplaza en el front | Diferencias |
 |---|---|---|
 | `GET /api/v1/benefits` | `benefits` | Igual |
-| `GET /api/v1/users/{userId}/points` | `usePoints()` | Responde `{ balance, movements, usedBenefits }`. **`usedBenefits` es una lista**, no un `Set`. Los movimientos traen además `userId`. El front ya no calcula puntos de compras y reseñas al vuelo: la API los guarda como movimientos. Un `userId` que no es de un cliente da `404 {"error": "Client X not found"}` |
+| `GET /api/v1/users/{userId}/points` | `usePoints()` | Responde `{ balance, movements, usedBenefits }`. **`usedBenefits` es una lista**, no un `Set`. El front ya no calcula puntos de compras y reseñas al vuelo: la API los guarda como movimientos. Un `userId` que no es de un cliente da `404 {"error": "Client X not found"}` |
 | `POST /api/v1/users/{userId}/points/redemptions` | `redeemBenefit(benefitId)` | Body `{ benefitId }`. Responde `201` con el movimiento. **La API valida** saldo suficiente y que no se haya canjeado antes (400 si no); el front además deshabilita el botón y muestra su propio mensaje. Un `userId` que no es de un cliente da `404 {"error": "Client X not found"}` |
 | — | `pointsBalance()` | Sale de `balance` |
 
-El usuario va en la ruta. El front usa el `userId` de la sesión; sin sesión de cliente, `/points` pide iniciar sesión. Después de canjear vuelve a pedir el resumen. Los movimientos traen además `type` (`EARN` o `REDEEM`) y `benefitId` en `null` cuando no son canjes.
+El usuario va en la ruta. El front usa el `userId` de la sesión; sin sesión de cliente, `/points` pide iniciar sesión. Después de canjear vuelve a pedir el resumen. Cada movimiento trae `{ id, date, description, points, benefitId }`, con `benefitId` en `null` cuando no es un canje.
 
 ## Cotizaciones y comparador (RM-023)
 
