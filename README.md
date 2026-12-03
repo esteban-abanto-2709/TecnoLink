@@ -36,8 +36,8 @@ quedan sin exposición.
 - **Cotizaciones** — solicitud y respuesta con un formato estandarizado.
 - **Compra** — flujo completo, sin transacción monetaria real.
 - **Proveedores** — perfil, oferta y reputación.
-- **Reseñas** — calificación y comentario asociados a una compra.
-- **Fidelización** — puntos y beneficios por compras.
+- **Reseñas** — calificación y comentario de productos, servicios y proveedores.
+- **Fidelización** — puntos por compras y reseñas, canjeables por beneficios.
 - **Gestión del proveedor** — publicaciones y bandeja de cotizaciones.
 - **Administración** — categorías, proveedores, usuarios y contenido.
 
@@ -56,8 +56,84 @@ de Lima Metropolitana.
 - **Arquitectura:** contextos delimitados, Context Map y lenguaje ubicuo en
   [docs/arquitectura-ddd.md](docs/arquitectura-ddd.md).
 
-> El informe entregado lista HTML5, CSS3, Bootstrap y JavaScript. El repositorio
-> usa Next.js, React y Tailwind; falta reconciliar esa tabla con el docente.
+## Cómo levantarlo
+
+### Requisitos
+
+- **Docker** (Docker Desktop en Windows o Mac) y **Git**.
+- Los puertos 3000, 8080 y 3306 libres.
+
+### Desde cero
+
+```bash
+git clone https://github.com/esteban-abanto-2709/TecnoLink.git
+cd TecnoLink/apps/docker
+cp .env.example .env
+docker compose up -d --build --wait
+```
+
+Los comandos sirven igual en PowerShell y en Bash. El `.env.example` funciona
+tal cual en local. El primer build tarda varios minutos. En el primer arranque
+MySQL crea la base con las tablas y los datos de prueba.
+
+| Servicio | URL |
+|---|---|
+| Web | `http://localhost:3000` |
+| API | `http://localhost:8080/api/v1` |
+| Swagger | `http://localhost:8080/swagger-ui/index.html` (también en `http://localhost:3000/swagger-ui/index.html`) |
+
+### Cuentas de prueba
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Cliente | `cliente@tecnolink.pe` | `demo1234` |
+| Proveedor | `ventas@techperu.pe` | `demo1234` |
+| Administrador | `admin@tecnolink.pe` | `demo1234` |
+
+Cada integrante del equipo tiene además sus propias cuentas en
+[`db/team-seed.sql`](db/team-seed.sql), con la misma contraseña.
+
+### Detener y reiniciar
+
+Desde `apps/docker`:
+
+```bash
+docker compose down      # detiene y conserva los datos
+docker compose down -v   # detiene y borra la base; al volver a levantar se recrea con los datos de prueba
+```
+
+Si tenías un `.env` antiguo sin `MYSQL_USER` y `MYSQL_PASSWORD`, agrégalos y
+recrea la base con `down -v`.
+
+### Tests
+
+- **e2e (Playwright):** desde `apps/docker`,
+  `docker compose --profile e2e run --rm --build e2e`. Reinician la base, así que
+  después corre `docker compose down -v` para recuperar los datos del equipo.
+- **API:** desde `apps/api`, `./mvnw test` (`.\mvnw.cmd test` en PowerShell).
+  Necesita Java 21 o superior y el contenedor de MySQL arriba; lee las
+  credenciales de `apps/docker/.env`.
+
+### Base de datos
+
+En [`db/`](db/): `schema.sql` (las tablas), `seed.sql` (datos de demostración) y
+`team-seed.sql` (datos del equipo). MySQL los carga solos al crear el volumen.
+
+### Despliegue
+
+Se despliega en una máquina virtual (AWS EC2) con el mismo Docker.
+`compose.prod.yaml` no publica puertos: sale a internet por un Cloudflare Tunnel
+con un link HTTPS. Desde `apps/docker`:
+
+```bash
+cp .env.example .env   # cambia las contraseñas antes del primer arranque
+docker compose -f compose.yaml -f compose.prod.yaml up -d --build --wait
+docker compose -f compose.yaml -f compose.prod.yaml logs tunnel | grep trycloudflare.com
+```
+
+Para actualizar: `git pull` y
+`docker compose -f compose.yaml -f compose.prod.yaml up -d --build --no-deps --wait api web`,
+que conserva el link. Detalle en [`apps/docker/README.md`](apps/docker/README.md).
 
 ## Estructura del repositorio
 
@@ -70,9 +146,11 @@ TecnoLink/
 │   │   └── public/
 │   ├── api/                                   # API Spring Boot (Maven)
 │   │   └── src/main/java/com/tecnolink/tecnolink/
-│   └── docker/                                # Docker Compose: API y MySQL
+│   ├── e2e/                                   # Pruebas de punta a punta con Playwright
+│   └── docker/                                # Docker Compose: web, API, MySQL y despliegue
 ├── db/                                        # Esquema y datos de prueba de MySQL
 └── docs/
+    ├── arquitectura-ddd.md                    # Contextos, Context Map y lenguaje ubicuo
     ├── informe-marcos-de-desarrollo-web.md    # El informe, legible y versionable
     ├── originales/                            # Los entregables tal cual (.docx, .pdf)
     ├── api.md                                 # Endpoints, cambios en el front y contratos entre módulos

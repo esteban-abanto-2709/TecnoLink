@@ -13,6 +13,9 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-004] El informe dice que los puntos salen solo de las compras (2026-12-03 11:40)
+El Word y su markdown dicen que los puntos salen de compras y reseñas, y listan las herramientas reales de la aplicación.
+
 ## [TD-021] El login falla si el navegador tiene cookies grandes de otros proyectos en localhost (2026-12-03 09:54)
 Las llamadas a la API van con `credentials: "omit"`, porque la sesión vive en `localStorage`. Un e2e entra con más de 8 KB de cookies.
 
