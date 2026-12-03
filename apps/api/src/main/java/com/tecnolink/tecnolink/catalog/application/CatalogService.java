@@ -16,7 +16,6 @@ import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -41,7 +40,7 @@ public class CatalogService {
         this.techServiceRepository = techServiceRepository;
     }
 
-    public List<Category> getCategories() {
+    private List<Category> getCategories() {
         List<Category> active = new ArrayList<>();
         for (Category category : categoryRepository.findAll()) {
             if (category.isActive()) active.add(category);
@@ -49,54 +48,9 @@ public class CatalogService {
         return active;
     }
 
-    public List<Category> getAllCategories() {
-        return categoryRepository.findAll();
-    }
-
-    public Category getCategory(String id) {
+    private Category getCategory(String id) {
         return categoryRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Category " + id + " not found"));
-    }
-
-    public Category createCategory(String name, CategoryKind kind) {
-        if (name == null || name.isBlank()) {
-            throw new BusinessRuleException("Category name is required");
-        }
-        checkCategoryNameIsFree(name, null);
-        String id = slugify(name);
-        if (id.isEmpty()) {
-            id = "categoria-" + System.currentTimeMillis();
-        }
-        if (categoryRepository.findById(id).isPresent()) {
-            throw new BusinessRuleException("Category " + id + " already exists");
-        }
-        return categoryRepository.save(new Category(id, name, kind, null));
-    }
-
-    public Category renameCategory(String id, String name) {
-        Category category = getCategory(id);
-        checkCategoryNameIsFree(name, id);
-        category.rename(name);
-        return categoryRepository.save(category);
-    }
-
-    public Category setCategoryActive(String id, boolean active) {
-        Category category = getCategory(id);
-        if (active) {
-            category.activate();
-        } else {
-            category.deactivate();
-        }
-        return categoryRepository.save(category);
-    }
-
-    private void checkCategoryNameIsFree(String name, String exceptId) {
-        String target = normalize(name == null ? "" : name.trim());
-        for (Category category : categoryRepository.findAll()) {
-            if (!category.getId().equals(exceptId) && normalize(category.getName()).equals(target)) {
-                throw new BusinessRuleException("Category " + name.trim() + " already exists");
-            }
-        }
     }
 
     public Product getProduct(String id) {
@@ -188,7 +142,7 @@ public class CatalogService {
     }
 
     private String uniqueListingId(String name) {
-        String base = name == null ? "" : slugify(name);
+        String base = name == null ? "" : CatalogText.slugify(name);
         if (base.isEmpty()) {
             base = "publicacion";
         }
@@ -265,21 +219,9 @@ public class CatalogService {
     private List<String> words(String text) {
         if (text == null) return List.of();
         List<String> words = new ArrayList<>();
-        for (String word : normalize(text).split("[^a-z0-9]+")) {
+        for (String word : CatalogText.normalize(text).split("[^a-z0-9]+")) {
             if (!word.isEmpty()) words.add(word);
         }
         return words;
-    }
-
-    private String slugify(String text) {
-        return normalize(text.trim())
-                .replaceAll("[^a-z0-9]+", "-")
-                .replaceAll("^-|-$", "");
-    }
-
-    private String normalize(String text) {
-        return Normalizer.normalize(text, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase();
     }
 }

@@ -1,10 +1,13 @@
 package com.tecnolink.tecnolink.catalog.interfaces.rest;
 
-import com.tecnolink.tecnolink.catalog.application.CatalogService;
-import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Category;
+import com.tecnolink.tecnolink.catalog.application.dtos.CategoryDto;
+import com.tecnolink.tecnolink.catalog.application.handlers.commands.CategoryCommandHandler;
+import com.tecnolink.tecnolink.catalog.application.handlers.queries.GetCategoriesQueryHandler;
+import com.tecnolink.tecnolink.catalog.application.queries.GetCategoriesQuery;
 import com.tecnolink.tecnolink.catalog.interfaces.rest.dto.CategoryStatusRequest;
 import com.tecnolink.tecnolink.catalog.interfaces.rest.dto.CreateCategoryRequest;
 import com.tecnolink.tecnolink.catalog.interfaces.rest.dto.RenameCategoryRequest;
+import com.tecnolink.tecnolink.catalog.interfaces.rest.mappers.CategoryRestMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,10 +31,15 @@ import java.util.List;
 )
 public class CategoryAdminController {
 
-    private final CatalogService catalogService;
+    private final CategoryCommandHandler commandHandler;
+    private final GetCategoriesQueryHandler queryHandler;
 
-    public CategoryAdminController(CatalogService catalogService) {
-        this.catalogService = catalogService;
+    public CategoryAdminController(
+            CategoryCommandHandler commandHandler,
+            GetCategoriesQueryHandler queryHandler
+    ) {
+        this.commandHandler = commandHandler;
+        this.queryHandler = queryHandler;
     }
 
     @GetMapping
@@ -39,8 +47,8 @@ public class CategoryAdminController {
             summary = "Listar categorías",
             description = "Obtiene todas las categorías registradas en el catálogo."
     )
-    public List<Category> all() {
-        return catalogService.getAllCategories();
+    public List<CategoryDto> all() {
+        return queryHandler.handle(new GetCategoriesQuery(false));
     }
 
     @PostMapping
@@ -48,12 +56,11 @@ public class CategoryAdminController {
             summary = "Crear categoría",
             description = "Registra una nueva categoría en el catálogo."
     )
-    public ResponseEntity<Category> create(
+    public ResponseEntity<CategoryDto> create(
             @Valid @RequestBody CreateCategoryRequest request
     ) {
-        Category created = catalogService.createCategory(
-                request.name(),
-                request.kind()
+        CategoryDto created = commandHandler.handle(
+                CategoryRestMapper.toCommand(request)
         );
 
         return ResponseEntity
@@ -66,15 +73,14 @@ public class CategoryAdminController {
             summary = "Renombrar categoría",
             description = "Actualiza el nombre de una categoría existente."
     )
-    public Category rename(
+    public CategoryDto rename(
             @Parameter(description = "Identificador de la categoría")
             @PathVariable String id,
 
             @Valid @RequestBody RenameCategoryRequest request
     ) {
-        return catalogService.renameCategory(
-                id,
-                request.name()
+        return commandHandler.handle(
+                CategoryRestMapper.toCommand(id, request)
         );
     }
 
@@ -83,15 +89,14 @@ public class CategoryAdminController {
             summary = "Activar o desactivar categoría",
             description = "Permite cambiar el estado activo de una categoría."
     )
-    public Category changeStatus(
+    public CategoryDto changeStatus(
             @Parameter(description = "Identificador de la categoría")
             @PathVariable String id,
 
             @Valid @RequestBody CategoryStatusRequest request
     ) {
-        return catalogService.setCategoryActive(
-                id,
-                request.active()
+        return commandHandler.handle(
+                CategoryRestMapper.toCommand(id, request)
         );
     }
-}
+}
