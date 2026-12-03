@@ -13,6 +13,9 @@ Resumen en ≤2 líneas de lo que se hizo.
 
 ---
 
+## [TD-021] El login falla si el navegador tiene cookies grandes de otros proyectos en localhost (2026-12-03 09:54)
+Las llamadas a la API van con `credentials: "omit"`, porque la sesión vive en `localStorage`. Un e2e entra con más de 8 KB de cookies.
+
 ## [TD-022] Los campos de contraseña permiten ver lo que se escribe (2026-11-28 15:02)
 Nuevo `PasswordInput` con botón de ojo (lucide, `aria-label` y `aria-pressed`) en el login y en los dos campos del
 registro. El test de login busca la contraseña con `exact: true` para no chocar con el botón.

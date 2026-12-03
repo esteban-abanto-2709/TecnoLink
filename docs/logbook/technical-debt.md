@@ -14,20 +14,6 @@ changelog y se borra de aquí.
 
 ---
 
-## [TD-021] El login falla si el navegador tiene cookies grandes de otros proyectos en localhost
-- **Ubicación:** `apps/web/next.config.ts` (`rewrites` hacia la API) · `apps/api/src/main/resources/application.properties`
-- **Riesgo:** 7/10
-- **Problema:** el proxy de Next reenvía a la API todas las cookies del navegador para `localhost`, aunque TecnoLink
-  no usa ninguna. Si otros proyectos dejaron cookies grandes en `localhost`, la cabecera pasa de 8 KB, el Tomcat de
-  la API responde `400 Request header is too large` y el front muestra "No pudimos iniciar sesión". Fallan el
-  formulario y los botones "Entrar como ... demo", y también cualquier otra llamada a la API. Reproducido con
-  `curl` y una cookie de 9 KB: 400 con la cookie, 200 sin ella.
-- **Impacto futuro:** el que pruebe en un navegador con cookies de otros proyectos no puede entrar y no sabe por
-  qué. Se arregla subiendo `server.max-http-request-header-size` (p. ej. `64KB`) en la API, o haciendo que el
-  proxy no reenvíe la cabecera `Cookie`. Mientras tanto: borrar las cookies de `localhost` o usar una ventana
-  privada.
-- **Fecha:** 2026-11-28 · **Estado:** Abierto
-
 ## [TD-020] Dos compras simultáneas pueden pisarse el descuento de stock
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/catalog/application/CatalogService.java` (`reserveStock`)
 - **Riesgo:** 2/10

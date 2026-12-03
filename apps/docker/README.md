@@ -65,15 +65,21 @@ volumen `tecnolink_mysql_data`.
 | Variable | Para qué |
 |---|---|
 | `MYSQL_DATABASE` | base que se crea al iniciar |
-| `MYSQL_ROOT_PASSWORD` | contraseña de `root`; la misma de `spring.datasource.password` |
+| `MYSQL_USER` | usuario con el que la API entra a la base |
+| `MYSQL_PASSWORD` | contraseña de ese usuario |
+| `MYSQL_ROOT_PASSWORD` | contraseña de `root`; solo para administrar la base y para los e2e |
+
+Quien ya tenía un `.env` debe agregar las variables nuevas y recrear la base con `docker compose down -v`.
 
 **No las cambies después del primer arranque.** MySQL solo las aplica al crear el
 volumen; si las cambias luego, la API ya no se conecta. Para cambiarlas, borra el
 volumen con `docker compose down -v`.
 
-La API lee `application.properties`, pero el compose sobrescribe la conexión con
-las variables `SPRING_DATASOURCE_*`: dentro de Docker, MySQL está en `mysql:3306`,
-no en `localhost`.
+`application.properties` no trae credenciales. Fuera de Docker, la API lee
+`MYSQL_DATABASE`, `MYSQL_USER` y `MYSQL_PASSWORD` de este mismo `.env` (corriendo
+desde la raíz del repo o desde `apps/api`). Dentro de Docker, el compose pasa la
+conexión con `SPRING_DATASOURCE_*`, porque MySQL está en `mysql:3306`, no en
+`localhost`.
 
 ## Compartir con un link público (Cloudflare Tunnel)
 
@@ -112,7 +118,8 @@ arriba ocupa el 8080: es una o la otra.
 
 Con Docker, el esquema y el seed ya vienen cargados. Si usas un MySQL local en
 vez del contenedor, corre `db/schema.sql` (y si quieres, `db/seed.sql`)
-una vez antes de arrancar la API.
+una vez antes de arrancar la API. Ese MySQL necesita la base y el usuario del
+`.env` (`MYSQL_DATABASE`, `MYSQL_USER` y `MYSQL_PASSWORD`).
 
 ## Comandos
 

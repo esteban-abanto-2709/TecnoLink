@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { signInAs } from "../support/auth";
 import { resetDatabase } from "../support/db";
 
 test.beforeAll(resetDatabase);
@@ -21,6 +22,21 @@ test("una contraseña equivocada muestra el error", async ({ page }) => {
     "Correo o contraseña incorrectos."
   );
   await expect(page).toHaveURL("/login");
+});
+
+test("el login funciona con cookies grandes en el navegador", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await context.addCookies(
+    [0, 1, 2].map((i) => ({
+      name: `large-cookie-${i}`,
+      value: "x".repeat(3500),
+      url: baseURL!,
+    }))
+  );
+  await signInAs(page, "client");
 });
 
 test("el cliente entra con el formulario y la sesión sobrevive a una recarga", async ({
