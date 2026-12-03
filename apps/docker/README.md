@@ -98,6 +98,8 @@ Al pasar los `-f`, Compose ignora `compose.override.yaml`. La base nace con las
 tablas y los datos de prueba, incluidas las cuentas con contraseña `demo1234`. El link cambia cada vez que se reinicia el túnel y
 cualquiera que lo tenga entra: compártelo solo con el grupo.
 
+Swagger queda en `/swagger-ui/index.html` del mismo link.
+
 Para detenerlo: `docker compose -f compose.yaml -f compose.prod.yaml down`.
 
 ## Tests e2e
