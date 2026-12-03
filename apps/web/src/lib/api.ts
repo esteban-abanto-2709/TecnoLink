@@ -28,6 +28,7 @@ async function request<T>(
   try {
     response = await fetch(`${baseUrl()}/api/v1${path}`, {
       method,
+      credentials: "omit",
       headers:
         body === undefined
           ? undefined
