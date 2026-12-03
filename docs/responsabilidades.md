@@ -129,7 +129,7 @@ Qué hace cada clase del módulo `loyalty`, por capa, para que Esperanza pueda e
 | `PointsAccount` | domain | Cuenta de puntos de un cliente: calcula el saldo y los beneficios ya canjeados a partir de los movimientos, y `redeem` crea el canje solo si el saldo alcanza y el beneficio no se usó antes; corresponde a `CuentaFidelizacion` del diagrama y no se guarda. |
 | `BenefitRepository` | domain | Puerto para listar los beneficios y buscar uno por id. |
 | `PointsMovementRepository` | domain | Puerto para listar los movimientos de un cliente, guardarlos y generar el siguiente id. |
-| `LoyaltyService` | application | Lista beneficios y arma la cuenta del cliente con sus movimientos; solo los clientes tienen puntos (`404` si no). El canje lo decide `PointsAccount` y aquí se guarda; `awardPoints`, que usan `reviews` y `orders`, suma puntos. |
+| `LoyaltyService` | application | Lista beneficios y arma la cuenta del cliente con sus movimientos; solo los clientes tienen puntos (`404` si no). El canje lo decide `PointsAccount` y aquí se guarda, en una transacción; `awardPoints`, que usan `reviews` y `orders`, suma puntos. |
 | `LoyaltyAssembler` | application | Convierte beneficios, movimientos y la cuenta en los DTOs que devuelve la API. |
 | `BenefitDto`, `PointsMovementDto`, `PointsSummaryDto` | application | Respuestas de la API: solo los datos que usa el front. |
 | `BenefitJpaEntity` | infrastructure | Entidad de la tabla `benefits`. |

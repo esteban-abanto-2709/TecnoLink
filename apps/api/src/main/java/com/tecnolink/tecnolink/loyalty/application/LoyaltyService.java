@@ -8,6 +8,7 @@ import com.tecnolink.tecnolink.loyalty.domain.repositories.BenefitRepository;
 import com.tecnolink.tecnolink.loyalty.domain.repositories.PointsMovementRepository;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -36,6 +37,7 @@ public class LoyaltyService {
         return new PointsAccount(userId, movementRepository.findByUserId(userId));
     }
 
+    @Transactional
     public PointsMovement redeem(String userId, String benefitId) {
         requireClient(userId);
         Benefit benefit = benefitRepository.findById(benefitId)

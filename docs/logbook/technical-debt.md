@@ -24,6 +24,16 @@ changelog y se borra de aquí.
   (bloqueo optimista, el conflicto da 409) o con un `UPDATE ... SET stock = stock - ? WHERE stock >= ?`.
 - **Fecha:** 2026-11-28 · **Estado:** Abierto
 
+## [TD-023] Dos movimientos de puntos simultáneos pueden chocar
+- **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/loyalty/infrastructure/persistence/jpa/adapters/PointsMovementRepositoryAdapter.java` (`nextId`)
+- **Riesgo:** 3/10
+- **Problema:** el id del movimiento sale de contar las filas (`pts-NNN`). Si dos movimientos se crean a la vez, los
+  dos cuentan lo mismo y el segundo falla por clave repetida, aunque el canje corra en una transacción.
+- **Impacto futuro:** en la demo no pasa (un solo usuario a la vez). Se corrige con un id autogenerado o un UUID; al
+  hacerlo hay que bloquear la cuenta o poner una clave única por cliente y beneficio, porque hoy ese choque también
+  evita que un beneficio se canjee dos veces.
+- **Fecha:** 2026-12-03 · **Estado:** Abierto
+
 ## [TD-012] MySQL ignora mayúsculas al validar ids
 - **Ubicación:** `apps/api/src/main/java/com/tecnolink/tecnolink/quotes/infrastructure/persistence/jpa/adapters/`
 - **Riesgo:** 2/10
