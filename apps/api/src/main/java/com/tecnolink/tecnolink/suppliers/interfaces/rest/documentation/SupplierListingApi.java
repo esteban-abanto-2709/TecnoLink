@@ -52,8 +52,8 @@ public interface SupplierListingApi {
     @Operation(summary = "Editar servicio", description = "Actualiza un servicio del proveedor.")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "Operacion exitosa"),
-        @ApiResponse(responseCode = "400", description = "Solicitud invalida, categoria inactiva o de otro tipo, o proveedor suspendido"),
         @ApiResponse(responseCode = "400", description = "Solicitud invalida o proveedor suspendido"),
+        @ApiResponse(responseCode = "404", description = "Proveedor o publicacion inexistente, o publicacion de otro proveedor"),
         @ApiResponse(responseCode = "500", description = "Error interno del servidor")
     })
     TechServiceDto editService(

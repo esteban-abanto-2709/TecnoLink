@@ -4,13 +4,11 @@ import com.tecnolink.tecnolink.catalog.application.dtos.CategoryDto;
 import com.tecnolink.tecnolink.catalog.application.handlers.commands.CategoryCommandHandler;
 import com.tecnolink.tecnolink.catalog.application.handlers.queries.GetCategoriesQueryHandler;
 import com.tecnolink.tecnolink.catalog.application.queries.GetCategoriesQuery;
+import com.tecnolink.tecnolink.catalog.interfaces.rest.documentation.CategoryAdminApi;
 import com.tecnolink.tecnolink.catalog.interfaces.rest.dto.CategoryStatusRequest;
 import com.tecnolink.tecnolink.catalog.interfaces.rest.dto.CreateCategoryRequest;
 import com.tecnolink.tecnolink.catalog.interfaces.rest.dto.RenameCategoryRequest;
 import com.tecnolink.tecnolink.catalog.interfaces.rest.mappers.CategoryRestMapper;
-import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,11 +23,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/admin/categories")
-@Tag(
-        name = "Category Administration",
-        description = "Operaciones administrativas para la gestión de categorías"
-)
-public class CategoryAdminController {
+public class CategoryAdminController implements CategoryAdminApi {
 
     private final CategoryCommandHandler commandHandler;
     private final GetCategoriesQueryHandler queryHandler;
@@ -42,20 +36,14 @@ public class CategoryAdminController {
         this.queryHandler = queryHandler;
     }
 
+    @Override
     @GetMapping
-    @Operation(
-            summary = "Listar categorías",
-            description = "Obtiene todas las categorías registradas en el catálogo."
-    )
     public List<CategoryDto> all() {
         return queryHandler.handle(new GetCategoriesQuery(false));
     }
 
+    @Override
     @PostMapping
-    @Operation(
-            summary = "Crear categoría",
-            description = "Registra una nueva categoría en el catálogo."
-    )
     public ResponseEntity<CategoryDto> create(
             @Valid @RequestBody CreateCategoryRequest request
     ) {
@@ -68,15 +56,10 @@ public class CategoryAdminController {
                 .body(created);
     }
 
+    @Override
     @PatchMapping("/{id}")
-    @Operation(
-            summary = "Renombrar categoría",
-            description = "Actualiza el nombre de una categoría existente."
-    )
     public CategoryDto rename(
-            @Parameter(description = "Identificador de la categoría")
             @PathVariable String id,
-
             @Valid @RequestBody RenameCategoryRequest request
     ) {
         return commandHandler.handle(
@@ -84,15 +67,10 @@ public class CategoryAdminController {
         );
     }
 
+    @Override
     @PatchMapping("/{id}/status")
-    @Operation(
-            summary = "Activar o desactivar categoría",
-            description = "Permite cambiar el estado activo de una categoría."
-    )
     public CategoryDto changeStatus(
-            @Parameter(description = "Identificador de la categoría")
             @PathVariable String id,
-
             @Valid @RequestBody CategoryStatusRequest request
     ) {
         return commandHandler.handle(
