@@ -32,11 +32,13 @@ Todas las rutas llevan el prefijo `/api/v1`. El estado de cada módulo está en 
 
 | Provee | Qué expone | Lo usan |
 |---|---|---|
-| `catalog` (Carlos) | `CatalogService`: consultar producto o servicio por id; crear y editar publicaciones | `suppliers` (publicaciones del proveedor) · `reviews` (nombre del destino) · `orders` (nombre y precio del ítem) |
-| `suppliers` (Esperanza) | `SupplierService`: consultar proveedor por id; registrar proveedor | `catalog` (búsqueda por nombre del proveedor) · `iam` (registro de proveedores y nombre en la sesión) · `reviews` (nombre del proveedor reseñado) |
+| `catalog` (Carlos) | `CatalogService`: consultar producto o servicio por id, nombre y precio de un ítem activo, descontar stock; crear y editar publicaciones | `suppliers` (publicaciones del proveedor) · `quotes` (producto o publicación activa y sus especificaciones) · `reviews` (nombre del destino) · `orders` (nombre, precio y stock del ítem) |
+| `suppliers` (Esperanza) | `SupplierService`: consultar un proveedor o solo su nombre por id; registrar proveedor | `catalog` (búsqueda por nombre del proveedor) · `iam` (registro de proveedores y nombre en la sesión) · `quotes` (rechazar proveedores suspendidos) · `reviews` (nombre del proveedor reseñado) |
 | `loyalty` (Esperanza) | `LoyaltyService.awardPoints`: sumar puntos a un usuario | `reviews` (50 puntos por reseña) · `orders` (1 punto por cada S/ 10) |
-| `iam` (Benjamin) | `AuthService.isClient`: saber si un id es de un cliente; `getUser`: consultar un usuario por id; tablas `users`, `clients`, `administrators` | `quotes` (cliente válido al cotizar y comparar) · `reviews` (autor cliente y su nombre) · `orders` (cliente válido). Las tablas de `quotes`, `orders`, `reviews` y `loyalty` tienen FK a `clients` |
+| `iam` (Benjamin) | `AuthService.isClient`: saber si un id es de un cliente; `getUser`: consultar un usuario por id; tablas `users`, `clients`, `administrators` | `quotes` (cliente válido al cotizar y comparar) · `reviews` (autor cliente y su nombre) · `orders` (cliente válido) · `loyalty` (la cuenta de puntos es de un cliente) · `suppliers` (`Supplier` hereda de `User`). Las tablas de `quotes`, `orders`, `reviews` y `loyalty` tienen FK a `clients` o `users` |
 | `shared` (Esteban) | `NotFoundException`, `RestExceptionHandler`, eventos de dominio | Todos |
+
+El detalle de cada relación está en [arquitectura-ddd.md](arquitectura-ddd.md).
 
 ## Clases de iam (para la exposición)
 
