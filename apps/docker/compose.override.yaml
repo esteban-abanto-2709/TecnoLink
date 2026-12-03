@@ -8,34 +8,14 @@ services:
       - ../../db/team-seed.sql:/docker-entrypoint-initdb.d/03-team-seed.sql:ro
 
   api:
-    build:
-      context: ../api
-      dockerfile: Dockerfile
     environment:
-      - TECNOLINK_CORS_ALLOWEDORIGINS=http://localhost:3000,http://web:3000,https://*.trycloudflare.com
+      - TECNOLINK_CORS_ALLOWEDORIGINS=http://localhost:3000,http://web:3000
     ports:
       - "8080:8080"
 
   web:
-    build:
-      context: ../web
-      dockerfile: Dockerfile
-      args:
-        NEXT_PUBLIC_API_URL: ""
-        API_PROXY_URL: http://api:8080
     ports:
       - "3000:3000"
-
-  tunnel:
-    image: cloudflare/cloudflared:2025.11.1
-    container_name: tecnolink-tunnel
-    profiles: [ tunnel ]
-    command: tunnel --no-autoupdate --url http://web:3000
-    depends_on:
-      web:
-        condition: service_healthy
-    networks:
-      - tecnolink-network
 
   e2e:
     build:

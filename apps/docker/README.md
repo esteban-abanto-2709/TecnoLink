@@ -51,8 +51,9 @@ Un archivo base y uno por entorno, que Compose fusiona:
 
 ```
 apps/docker/
-├── compose.yaml           # lo común: servicios, healthchecks, red, volumen
-├── compose.override.yaml  # desarrollo: construye la API y el front, publica 3000, 8080 y 3306, monta db/ y carga el seed al crear el volumen
+├── compose.yaml           # lo común: servicios, builds, healthchecks, red, volumen
+├── compose.override.yaml  # desarrollo: publica 3000, 8080 y 3306, monta db/ y carga el seed al crear el volumen
+├── compose.prod.yaml      # despliegue: sin puertos publicados, sale por Cloudflare Tunnel
 ├── .env.example           # plantilla; funciona tal cual en desarrollo
 └── .env                   # uno por máquina (ignorado por git)
 ```
@@ -81,20 +82,23 @@ desde la raíz del repo o desde `apps/api`). Dentro de Docker, el compose pasa l
 conexión con `SPRING_DATASOURCE_*`, porque MySQL está en `mysql:3306`, no en
 `localhost`.
 
-## Compartir con un link público (Cloudflare Tunnel)
+## Desplegar con un link público (Cloudflare Tunnel)
 
-Para que el grupo pruebe sin instalar nada, el perfil `tunnel` agrega el
-contenedor `tecnolink-tunnel`, que publica el front en un link aleatorio de
-`trycloudflare.com` (sin cuenta de Cloudflare):
+`compose.prod.yaml` no publica ningún puerto: el contenedor `tecnolink-tunnel` saca
+el front en un link aleatorio de `trycloudflare.com` (sin cuenta de Cloudflare).
+En el servidor, desde `apps/docker`:
 
 ```bash
-docker compose --profile tunnel up -d --build --wait
-docker compose logs tunnel | grep trycloudflare.com
+cp .env.example .env   # y cambiar las contraseñas antes del primer arranque
+docker compose -f compose.yaml -f compose.prod.yaml up -d --build --wait
+docker compose -f compose.yaml -f compose.prod.yaml logs tunnel | grep trycloudflare.com
 ```
 
-El link cambia cada vez que se levanta el túnel y deja de funcionar al bajarlo
-(`docker compose --profile tunnel down`). Mientras esté arriba, cualquiera con el
-link entra a tu entorno: compártelo solo con el grupo.
+Al pasar los `-f`, Compose ignora `compose.override.yaml`. La base nace con las
+tablas y sin datos de prueba. El link cambia cada vez que se reinicia el túnel y
+cualquiera que lo tenga entra: compártelo solo con el grupo.
+
+Para detenerlo: `docker compose -f compose.yaml -f compose.prod.yaml down`.
 
 ## Tests e2e
 
@@ -126,7 +130,6 @@ una vez antes de arrancar la API. Ese MySQL necesita la base y el usuario del
 ```bash
 # desde apps/docker/
 docker compose up -d --build --wait   # construir y levantar todo
-docker compose --profile tunnel up -d --build --wait   # lo mismo, más el link público
 docker compose --profile e2e run --rm --build e2e     # correr los tests e2e
 docker compose ps                     # estado y healthcheck
 docker compose logs -f api            # ver los logs de la API
@@ -151,6 +154,5 @@ runtime solo con la salida `standalone`. Dentro de Docker el servidor de Next ll
 a la API por `API_URL=http://api:8080`, y el navegador la llama en el mismo origen
 (`/api/v1/...`), que Next reenvía a `API_PROXY_URL=http://api:8080`. Por eso
 funciona igual en `localhost:3000` y por el túnel. La API acepta los orígenes de
-`TECNOLINK_CORS_ALLOWEDORIGINS` (`localhost:3000` y `*.trycloudflare.com`).
-
-Al bajar con perfil, incluye el perfil: `docker compose --profile tunnel down -v`.
+`TECNOLINK_CORS_ALLOWEDORIGINS` (`localhost:3000` en desarrollo, `*.trycloudflare.com`
+en el despliegue).
