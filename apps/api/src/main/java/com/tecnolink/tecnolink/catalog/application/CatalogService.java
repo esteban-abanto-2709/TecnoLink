@@ -1,5 +1,6 @@
 package com.tecnolink.tecnolink.catalog.application;
 
+import com.tecnolink.tecnolink.catalog.application.dtos.CatalogItemDto;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Category;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Listing;
 import com.tecnolink.tecnolink.catalog.domain.model.aggregates.Product;
@@ -7,7 +8,6 @@ import com.tecnolink.tecnolink.catalog.domain.model.aggregates.TechService;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.CategoryKind;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ListingStatus;
 import com.tecnolink.tecnolink.catalog.domain.model.enums.ServicePricing;
-import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.CatalogItem;
 import com.tecnolink.tecnolink.catalog.domain.model.valueobjects.Specification;
 import com.tecnolink.tecnolink.catalog.domain.repositories.CategoryRepository;
 import com.tecnolink.tecnolink.catalog.domain.repositories.ProductRepository;
@@ -155,17 +155,17 @@ public class CatalogService {
         return id;
     }
 
-    public List<CatalogItem> search(String query, String categoryId, CategoryKind kind,
-                                    Double minPrice, Double maxPrice, Map<String, String> supplierNames) {
+    public List<CatalogItemDto> search(String query, String categoryId, CategoryKind kind,
+                                       Double minPrice, Double maxPrice, Map<String, String> supplierNames) {
         List<String> terms = words(query);
         Set<String> activeCategories = new HashSet<>();
         for (Category category : getCategories()) {
             activeCategories.add(category.getId());
         }
-        List<CatalogItem> results = new ArrayList<>();
+        List<CatalogItemDto> results = new ArrayList<>();
 
         for (Product product : productRepository.findAll()) {
-            CatalogItem item = new CatalogItem(product.getId(), CategoryKind.PRODUCT, product.getName(),
+            CatalogItemDto item = new CatalogItemDto(product.getId(), CategoryKind.PRODUCT, product.getName(),
                     product.getCategoryId(), product.getSupplierId(), product.getPrice(), null,
                     product.getDescription());
             if (activeCategories.contains(item.categoryId())
@@ -175,7 +175,7 @@ public class CatalogService {
         }
 
         for (TechService service : techServiceRepository.findAll()) {
-            CatalogItem item = new CatalogItem(service.getId(), CategoryKind.SERVICE, service.getName(),
+            CatalogItemDto item = new CatalogItemDto(service.getId(), CategoryKind.SERVICE, service.getName(),
                     service.getCategoryId(), service.getSupplierId(), service.getPrice(), service.getPricing(),
                     service.getDescription());
             if (activeCategories.contains(item.categoryId())
@@ -187,7 +187,7 @@ public class CatalogService {
         return results;
     }
 
-    private boolean matches(CatalogItem item, String brand, List<String> terms, String categoryId,
+    private boolean matches(CatalogItemDto item, String brand, List<String> terms, String categoryId,
                             CategoryKind kind, Double minPrice, Double maxPrice,
                             Map<String, String> supplierNames) {
         if (categoryId != null && !item.categoryId().equals(categoryId)) return false;
