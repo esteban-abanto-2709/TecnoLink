@@ -1,5 +1,6 @@
 package com.tecnolink.tecnolink.catalog.application.handlers.commands;
 
+import com.tecnolink.tecnolink.catalog.application.CatalogText;
 import com.tecnolink.tecnolink.catalog.application.assemblers.CategoryAssembler;
 import com.tecnolink.tecnolink.catalog.application.commands.CreateCategoryCommand;
 import com.tecnolink.tecnolink.catalog.application.commands.RenameCategoryCommand;
@@ -12,8 +13,6 @@ import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.UUID;
 
 @Service
 @Transactional
@@ -32,19 +31,23 @@ public class CategoryCommandHandler {
 
     public CategoryDto handle(CreateCategoryCommand command) {
 
+        if (command.name() == null || command.name().isBlank()) {
+            throw new BusinessRuleException("Category name is required");
+        }
+
         checkCategoryNameIsFree(command.name(), null);
 
-        String id = UUID.randomUUID().toString();
+        String id = CatalogText.slugify(command.name());
+        if (id.isEmpty()) {
+            id = "categoria-" + System.currentTimeMillis();
+        }
+        if (categoryRepository.findById(id).isPresent()) {
+            throw new BusinessRuleException("Category " + id + " already exists");
+        }
 
-        Category category = new Category(
-                id,
-                command.name(),
-                command.kind(),
-                null
-        );
+        Category category = Category.create(id, command.name(), command.kind(), null);
 
-        Category savedCategory =
-                categoryRepository.save(category);
+        Category savedCategory = categoryRepository.save(category);
 
         domainEventDispatcher.dispatch(category);
 
@@ -107,21 +110,17 @@ public class CategoryCommandHandler {
             );
         }
 
-        String target = normalize(name);
+        String target = CatalogText.normalize(name.trim());
 
         for (Category category : categoryRepository.findAll()) {
 
             if (!category.getId().equals(exceptId)
-                    && normalize(category.getName()).equals(target)) {
+                    && CatalogText.normalize(category.getName()).equals(target)) {
 
                 throw new BusinessRuleException(
                         "Category " + name.trim() + " already exists"
                 );
             }
         }
-    }
-
-    private String normalize(String text) {
-        return text.trim().toLowerCase();
     }
 }

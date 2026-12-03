@@ -16,7 +16,6 @@ import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 
-import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -63,7 +62,7 @@ public class CatalogService {
             throw new BusinessRuleException("Category name is required");
         }
         checkCategoryNameIsFree(name, null);
-        String id = slugify(name);
+        String id = CatalogText.slugify(name);
         if (id.isEmpty()) {
             id = "categoria-" + System.currentTimeMillis();
         }
@@ -91,9 +90,9 @@ public class CatalogService {
     }
 
     private void checkCategoryNameIsFree(String name, String exceptId) {
-        String target = normalize(name == null ? "" : name.trim());
+        String target = CatalogText.normalize(name == null ? "" : name.trim());
         for (Category category : categoryRepository.findAll()) {
-            if (!category.getId().equals(exceptId) && normalize(category.getName()).equals(target)) {
+            if (!category.getId().equals(exceptId) && CatalogText.normalize(category.getName()).equals(target)) {
                 throw new BusinessRuleException("Category " + name.trim() + " already exists");
             }
         }
@@ -188,7 +187,7 @@ public class CatalogService {
     }
 
     private String uniqueListingId(String name) {
-        String base = name == null ? "" : slugify(name);
+        String base = name == null ? "" : CatalogText.slugify(name);
         if (base.isEmpty()) {
             base = "publicacion";
         }
@@ -265,21 +264,9 @@ public class CatalogService {
     private List<String> words(String text) {
         if (text == null) return List.of();
         List<String> words = new ArrayList<>();
-        for (String word : normalize(text).split("[^a-z0-9]+")) {
+        for (String word : CatalogText.normalize(text).split("[^a-z0-9]+")) {
             if (!word.isEmpty()) words.add(word);
         }
         return words;
-    }
-
-    private String slugify(String text) {
-        return normalize(text.trim())
-                .replaceAll("[^a-z0-9]+", "-")
-                .replaceAll("^-|-$", "");
-    }
-
-    private String normalize(String text) {
-        return Normalizer.normalize(text, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase();
     }
 }

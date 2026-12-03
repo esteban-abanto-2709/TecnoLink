@@ -33,13 +33,12 @@ public class Category extends AbstractDomainAggregateRoot<Category> {
         this.description = description;
 
         rename(name);
+    }
 
-        registerDomainEvent(
-                new CategoryCreatedEvent(
-                        this.id,
-                        this.name
-                )
-        );
+    public static Category create(String id, String name, CategoryKind kind, String description) {
+        Category category = new Category(id, name, kind, description);
+        category.registerDomainEvent(new CategoryCreatedEvent(category.id, category.name));
+        return category;
     }
 
     public void rename(String newName) {
