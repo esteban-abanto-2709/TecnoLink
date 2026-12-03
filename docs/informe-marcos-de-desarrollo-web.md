@@ -270,6 +270,14 @@ publicaciones o productos destacados · publicidad dentro de la plataforma.
 | HU-18 | Administrador | Gestionar categorías. | Listar, crear, editar y desactivar; valida duplicados. | Media | Gestión de categorías |
 | HU-19 | Administrador | Revisar proveedores registrados. | Lista proveedores; permite revisar datos y cambiar estado; registra observación. | Media | Gestión de proveedores |
 
+### Compra
+
+| ID | Rol | Historia | Criterios de aceptación | Prio | Pantalla |
+|---|---|---|---|---|---|
+| HU-21 | Cliente | Agregar equipos y servicios a un carrito. | Agrega, cambia cantidades y quita; calcula el total; muestra los puntos a ganar. | Alta | Carrito |
+| HU-22 | Cliente | Completar una compra simulada. | Valida datos de entrega y forma de pago; verifica el stock; registra el pedido sin cobro real; suma puntos. | Alta | Compra simulada |
+| HU-23 | Cliente | Consultar mis compras. | Lista pedidos con fecha, productos y total; muestra puntos ganados; permite dejar una reseña. | Media | Mis compras |
+
 ### Navegación
 
 | ID | Rol | Historia | Criterios de aceptación | Prio | Pantalla |

@@ -170,8 +170,8 @@ publicaciones, administración, puntos y beneficios, cotizaciones con el compara
 reseñas, pedidos y usuarios. El avance por módulo está en el macro plan de
 [`docs/logbook/roadmap.md`](docs/logbook/roadmap.md).
 
-**Front: integrado con la API.** Las 23 pantallas están construidas y las 20 historias de
-usuario del informe (HU-01 … HU-20) están cubiertas, con los datos de la API.
+**Front: integrado con la API.** Las 23 pantallas están construidas y las 23 historias de
+usuario del informe (HU-01 … HU-23) están cubiertas, con los datos de la API.
 Se recorren de punta a punta las tres experiencias: cliente, proveedor y
 administrador.
 
