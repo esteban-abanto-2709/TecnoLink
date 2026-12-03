@@ -97,3 +97,117 @@ Son dependencias conocidas que no se refactorizan en esta entrega.
 Pares de entidades con clave foránea entre módulos: `ListingJpaEntity` -> `SupplierJpaEntity`; `OrderJpaEntity` -> `ClientJpaEntity`; `OrderDetailJpaEntity` -> `ListingJpaEntity`; `QuoteRequestJpaEntity` -> `ClientJpaEntity` y `ListingJpaEntity`; `ComparisonJpaEntity` -> `ClientJpaEntity`; `ReviewJpaEntity` -> `ClientJpaEntity`; `PointsMovementJpaEntity` -> `UserJpaEntity`. Además `SupplierJpaEntity` extiende `UserJpaEntity`.
 
 Sin dependencia de clases de dominio de otro módulo: `orders`, `reviews` y `loyalty` (usan servicios de aplicación y sus respuestas, como `ListingSummary`) y `quotes`, cuyo dominio y aplicación no conocen otros módulos: solo los toca `QuoteReferencesAdapter`. En los cuatro, las entidades JPA sí referencian a las de otro módulo, como se lista arriba.
+
+## Lenguaje ubicuo
+
+Las mismas palabras se usan al hablar, en el código y en la base de datos; el código está en inglés y el negocio en español, y cada tabla da la equivalencia.
+
+### `catalog`
+
+| Término | En el código | Qué significa | Regla principal |
+|---|---|---|---|
+| Publicación | `Listing` | Lo que un proveedor ofrece: producto o servicio | Nombre obligatorio, precio no negativo, con categoría y proveedor; nace `ACTIVE` |
+| Producto | `Product` | Publicación con marca, modelo, stock y especificaciones | Stock no negativo; no se puede descontar más stock del que hay |
+| Servicio | `TechService` | Publicación con tarifa, cobertura, modalidad y duración estimada | Debe tener `ServicePricing` |
+| Categoría | `Category`, `CategoryKind` | Agrupa publicaciones; es de producto (`PRODUCT`) o de servicio (`SERVICE`) | Id y tipo obligatorios; nace activa; el nombre no puede estar vacío ni repetirse |
+| Especificación | `Specification` | Característica de un producto: nombre, valor y unidad opcional | Nombre y valor obligatorios; un producto no repite el nombre |
+| Stock | `stock` en `Product` | Unidades disponibles | `decreaseStock` falla con `ConflictException` si la cantidad supera el stock |
+| Precio | `price` en `Listing`, `ServicePricing` | Monto de la publicación; en servicios, cómo se cobra: `FIXED` (fijo), `FROM` (desde) o `HOURLY` (por hora) | Nunca negativo |
+
+### `quotes`
+
+| Término | En el código | Qué significa | Regla principal |
+|---|---|---|---|
+| Solicitud de cotización | `QuoteRequest` | Pedido de un cliente a una publicación, con cantidad y requerimiento | Cantidad mínima 1; cliente, publicación y requerimiento obligatorios; nace `SENT` |
+| Cotización | `Quote` | Respuesta del proveedor: fecha de emisión, vigencia, montos, condiciones y notas | Vigencia mínima 1 día; condiciones obligatorias; solo se responde una solicitud `SENT` |
+| Monto | `QuoteAmounts` | Subtotal, IGV y total | IGV = 18 % del subtotal redondeado a 2 decimales (`HALF_UP`); total = subtotal + IGV; subtotal mayor que 0, máximo 9999999.99 y hasta 2 decimales |
+| Vigencia | `validityDays`, `validUntil()` | Días en que la cotización sigue vigente | Vale hasta `issueDate` + días, inclusive; después de esa fecha está vencida |
+| Comparación | `Comparison` | Lista de productos que un cliente pone lado a lado | Hasta 4 productos (`MAX_PRODUCTS`), sin repetir |
+| Cuadro comparativo | `Comparison.buildTable`, `ProductSpecification` | Una fila por especificación y una columna por producto | Necesita al menos 2 productos (`MIN_PRODUCTS`); si un producto no tiene la especificación, la celda lleva `-` |
+
+### `suppliers`
+
+| Término | En el código | Qué significa | Regla principal |
+|---|---|---|---|
+| Proveedor | `Supplier` | Vendedor con razón social, RUC, región, distrito y año de inicio | Nombre obligatorio; el año de inicio no puede ser futuro; es también un `User` |
+| RUC | `ruc` | Registro único de contribuyente | Exactamente 11 dígitos |
+| Revisión | `Supplier.review`, `SupplierService.reviewSupplier` | Decisión del administrador sobre el estado del proveedor | Fija el estado, la nota y la fecha de hoy; la expone `AdminSupplierController` |
+| Nota de revisión | `reviewNote`, `reviewedOn` | Motivo y fecha de la última revisión | Si no hay nota queda vacía |
+| Verificado | `SupplierStatus.VERIFIED`, `isVerified()` | Proveedor aprobado | Solo es un estado; ninguna regla lo exige para publicar |
+| Suspendido | `SupplierStatus.SUSPENDED`, `isSuspended()` | Proveedor bloqueado | No puede publicar ni editar (`SupplierService`) y `quotes` rechaza sus publicaciones |
+
+### `orders`
+
+| Término | En el código | Qué significa | Regla principal |
+|---|---|---|---|
+| Pedido | `Order` | Compra de un cliente, con fecha, total y método de pago | Debe tener al menos un detalle; total no negativo; `Order.place` suma los subtotales y redondea a 2 decimales |
+| Detalle | `OrderDetail` | Línea del pedido: publicación, nombre, cantidad, precio unitario y subtotal | Cantidad mayor que 0; una publicación no se repite en el mismo pedido |
+| Método de pago | `PaymentMethod` | `TRANSFER`, `CASH` o `CARD` | Obligatorio |
+| Puntos ganados | `Order.earnedPoints()` | Puntos que da la compra | 1 punto por cada 10 soles del total, redondeado hacia abajo; se suman al cliente si son más de 0 |
+
+### `reviews`
+
+| Término | En el código | Qué significa | Regla principal |
+|---|---|---|---|
+| Reseña | `Review` | Opinión de un cliente sobre un destino | Cliente, destino y fecha obligatorios; comentario de hasta 1000 caracteres; un cliente reseña una sola vez cada destino |
+| Calificación | `rating` | Nota entera | De 1 a 5 |
+| Destino | `targetId` | Id de lo reseñado: una publicación o un proveedor | Debe existir como publicación o como proveedor (`ReviewService.publish`) |
+| Promedio | `TargetReviews` | Promedio de calificaciones del destino | Redondeado a 1 decimal; sin reseñas no hay promedio (`null`) |
+
+### `loyalty`
+
+| Término | En el código | Qué significa | Regla principal |
+|---|---|---|---|
+| Cuenta de puntos | `PointsAccount` | Los movimientos de un cliente | El saldo (`balance()`) es la suma de los puntos de sus movimientos; solo clientes tienen cuenta |
+| Movimiento | `PointsMovement`, `MovementType` | Variación de puntos; `EARN` si es positiva y `REDEEM` si es negativa | Los puntos no pueden ser 0; `earn` exige puntos mayores que 0 |
+| Beneficio | `Benefit` | Premio que se obtiene con puntos, con un costo | Costo mayor que 0 |
+| Canje | `PointsAccount.redeem` | Cambiar puntos por un beneficio | Cada beneficio se canjea una sola vez; el saldo debe cubrir el costo |
+
+Los puntos se ganan por compra (ver `orders`) y 50 por cada reseña (`ReviewService.REVIEW_POINTS`).
+
+### `iam`
+
+| Término | En el código | Qué significa | Regla principal |
+|---|---|---|---|
+| Usuario | `User` | Persona con cuenta: nombre, apellido, correo, contraseña y teléfono | Correo con `@`; contraseña de al menos 8 caracteres |
+| Cliente | `Client` | Usuario que compra, cotiza, reseña y acumula puntos | DNI opcional, pero si se da son 8 dígitos |
+| Administrador | `Administrator` | Usuario que gestiona la plataforma | Cargo obligatorio |
+| Rol | `Role` | `CLIENT`, `SUPPLIER` o `ADMIN` | Un proveedor inicia sesión con el rol `SUPPLIER` |
+| Sesión | `Session` | Quién inició sesión: id, nombre, correo, rol y, si es proveedor, `supplierId` | `AuthService` la arma al registrar o iniciar sesión |
+
+### Palabras que cambian según el contexto
+
+| Palabra | Contexto y significado |
+|---|---|
+| Proveedor | `iam`: rol (`SUPPLIER`) y cuenta que inicia sesión. `suppliers`: vendedor con RUC y estado de revisión (`Supplier`). `catalog`: solo un id, `supplierId`, y su nombre para buscar |
+| Producto | `catalog`: `Product`, con precio, stock y especificaciones. `quotes`: un id dentro de una `Comparison` y las columnas de su cuadro (`ProductSpecification`) |
+| Precio | `catalog`: `price`, vigente y editable. `orders`: `unitPrice` en `OrderDetail`, copia fija del precio al comprar. `quotes`: subtotal que ofrece el proveedor más IGV (`QuoteAmounts`) |
+| Cliente | `iam`: la cuenta `Client`. En el resto: solo un `clientId` o `userId` |
+| Estado | Cada contexto tiene su propio enum: `ListingStatus`, `SupplierStatus`, `QuoteRequestStatus`; no se mezclan |
+
+### Estados y eventos
+
+| Objeto | Estados | Cómo cambia |
+|---|---|---|
+| `QuoteRequest` (`QuoteRequestStatus`) | `SENT`, `ANSWERED`, `EXPIRED` | `SENT` al crearse; `answer` lo pasa a `ANSWERED` (solo desde `SENT`); `expire` lo pasa a `EXPIRED` (solo desde `ANSWERED` y con la vigencia ya pasada). Además `statusOn` informa `EXPIRED` sin guardarlo cuando una `ANSWERED` ya venció |
+| `Supplier` (`SupplierStatus`) | `PENDING`, `VERIFIED`, `SUSPENDED` | `PENDING` al registrarse (`SupplierService.registerSupplier`); `review` lo cambia a cualquiera de los tres, sin restricción de orden |
+| `Listing` (`ListingStatus`) | `ACTIVE`, `PAUSED`, `ARCHIVED` | `CatalogService` siempre crea `ACTIVE` y el campo es `final`: ningún código cambia el estado después, así que `PAUSED` y `ARCHIVED` hoy no se alcanzan desde la aplicación. Solo `ACTIVE` se puede pedir o cotizar |
+| `Category` (`active`) | activa / inactiva | Nace activa; `SetCategoryActiveCommand` llama a `activate` o `deactivate` |
+
+```mermaid
+stateDiagram-v2
+    [*] --> SENT
+    SENT --> ANSWERED: answer
+    ANSWERED --> EXPIRED: expire (vigencia vencida)
+    EXPIRED --> [*]
+```
+
+| Evento | Cuándo se publica | Quién lo escucha | Qué hace |
+|---|---|---|---|
+| `QuoteRequestedEvent` | Al guardar una solicitud nueva (`announceRequested` en `QuoteRequestCommandHandler`) | `QuoteRequestEventHandler` | Escribe en el log: id, cliente y publicación |
+| `QuoteAnsweredEvent` | Al responder la solicitud (`QuoteRequest.answer`) | `QuoteRequestEventHandler` | Escribe en el log: id, cliente y total |
+| `CategoryCreatedEvent` | Al crear una categoría (`Category.create`) | `CategoryCreatedEventHandler` | Escribe en el log: id y nombre |
+
+Hoy los tres oyentes solo registran en el log; no disparan otro proceso. Vencer una solicitud (`expire`) no publica evento.
+
+Cómo viajan: el agregado, que hereda de `AbstractDomainAggregateRoot`, guarda sus eventos con `registerDomainEvent`; el handler de comandos llama a `DomainEventDispatcher.dispatch` y `SpringDomainEventDispatcher` los publica con `ApplicationEventPublisher` después del commit de la transacción (exige una activa). `CategoryCommandHandler` usa el mismo mecanismo que `QuoteRequestCommandHandler`.

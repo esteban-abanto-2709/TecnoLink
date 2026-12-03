@@ -53,6 +53,8 @@ de Lima Metropolitana.
 - **Front:** **Next.js 16** + **React 19** (App Router) · **Tailwind CSS v4** ·
   **TypeScript** (strict) · **pnpm** — `apps/web`.
 - **Back:** **Spring Boot 4.1** · **Java 21** · **Maven** · **MySQL** — `apps/api`.
+- **Arquitectura:** contextos delimitados, Context Map y lenguaje ubicuo en
+  [docs/arquitectura-ddd.md](docs/arquitectura-ddd.md).
 
 > El informe entregado lista HTML5, CSS3, Bootstrap y JavaScript. El repositorio
 > usa Next.js, React y Tailwind; falta reconciliar esa tabla con el docente.
