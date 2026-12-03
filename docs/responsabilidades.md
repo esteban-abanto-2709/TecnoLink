@@ -21,7 +21,7 @@ Según el diagrama de clases del equipo. Las entidades del diagrama están en es
 | **Naragio Chávez, Leyla Viviana** (U24219412) | Compra simulada | `orders` | `Pedido` → `Order` · `DetallePedido` → `OrderDetail` · `Carrito` e `ItemCarrito` no se implementan: el carrito vive en el front |
 | **Abanto García, Wilder Esteban** (U23310744) | Cotizaciones y comparador | `quotes` | `SolicitudCotizacion` → `QuoteRequest` · `Cotizacion` → `Quote` · `Comparacion` → `Comparison` |
 | **Condori Zegovia, Carlos Alberto** (U23328458) | Catálogo | `catalog` | `Publicacion` → `Listing` · `Producto` → `Product` · `Servicio` → `TechService` · `Categoria` → `Category` · `Especificacion` → `Specification` (value object del producto) |
-| **Machado Ninapaytan, Esperanza** (U23269478) | Proveedor, reseñas y fidelización | `suppliers`, `reviews`, `loyalty` | `Proveedor` → `Supplier` · `Resena` → `Review` · `CuentaFidelizacion` → `PointsSummary` (saldo calculado de los movimientos) · `MovimientoPuntos` → `PointsMovement` (además `Benefit`) |
+| **Machado Ninapaytan, Esperanza** (U23269478) | Proveedor, reseñas y fidelización | `suppliers`, `reviews`, `loyalty` | `Proveedor` → `Supplier` · `Resena` → `Review` · `CuentaFidelizacion` → `PointsAccount` (saldo calculado de los movimientos) · `MovimientoPuntos` → `PointsMovement` (además `Benefit`) |
 | **Gallardo Sicha, Benjamin Estuar** (U24252186) | Usuarios y acceso | `iam` | `Usuario` → `User` · `Cliente` → `Client` · `Administrador` → `Administrator` |
 
 La base común (`shared`: manejo de errores, eventos de dominio y Swagger) la expone Esteban.
@@ -124,12 +124,14 @@ Qué hace cada clase del módulo `loyalty`, por capa, para que Esperanza pueda e
 | Clase | Capa | Qué hace |
 |---|---|---|
 | `Benefit` | domain | Beneficio canjeable: exige id, nombre y un costo en puntos mayor que cero. |
-| `PointsMovement` | domain | Movimiento de puntos de un cliente: exige id, cliente, fecha y puntos distintos de cero; `MovementType` sale del signo de los puntos. |
+| `PointsMovement` | domain | Movimiento de puntos de un cliente: exige id, cliente, fecha y puntos distintos de cero; `MovementType` sale del signo de los puntos. `earn` crea un movimiento que suma y exige puntos mayores que cero. |
 | `MovementType` | domain | Enum del tipo de movimiento: `EARN` (suma) y `REDEEM` (canje). |
-| `PointsSummary` | domain | Saldo, movimientos y beneficios ya canjeados de un cliente; corresponde a `CuentaFidelizacion` del diagrama y no se guarda: se calcula de los movimientos. |
+| `PointsAccount` | domain | Cuenta de puntos de un cliente: calcula el saldo y los beneficios ya canjeados a partir de los movimientos, y `redeem` crea el canje solo si el saldo alcanza y el beneficio no se usó antes; corresponde a `CuentaFidelizacion` del diagrama y no se guarda. |
 | `BenefitRepository` | domain | Puerto para listar los beneficios y buscar uno por id. |
 | `PointsMovementRepository` | domain | Puerto para listar los movimientos de un cliente, guardarlos y generar el siguiente id. |
-| `LoyaltyService` | application | Lista beneficios y calcula el saldo sumando los movimientos, del más nuevo al más antiguo; solo los clientes tienen puntos (`404` si no); canjea si el saldo alcanza y una sola vez por beneficio; `awardPoints`, que usa `reviews`, suma puntos. |
+| `LoyaltyService` | application | Lista beneficios y arma la cuenta del cliente con sus movimientos; solo los clientes tienen puntos (`404` si no). El canje lo decide `PointsAccount` y aquí se guarda; `awardPoints`, que usan `reviews` y `orders`, suma puntos. |
+| `LoyaltyAssembler` | application | Convierte beneficios, movimientos y la cuenta en los DTOs que devuelve la API. |
+| `BenefitDto`, `PointsMovementDto`, `PointsSummaryDto` | application | Respuestas de la API: solo los datos que usa el front. |
 | `BenefitJpaEntity` | infrastructure | Entidad de la tabla `benefits`. |
 | `PointsMovementJpaEntity` | infrastructure | Entidad de la tabla `points_movements`, con FK al usuario y al beneficio canjeado. |
 | `BenefitJpaRepository` | infrastructure | Repositorio de Spring Data sobre `benefits`. |

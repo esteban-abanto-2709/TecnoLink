@@ -28,7 +28,7 @@ public class PointsController implements PointsApi {
     @Override
     @GetMapping
     public PointsSummaryDto summary(@PathVariable String userId) {
-        return LoyaltyAssembler.toDto(loyaltyService.getSummary(userId));
+        return LoyaltyAssembler.toDto(loyaltyService.getAccount(userId));
     }
 
     @Override

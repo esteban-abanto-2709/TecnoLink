@@ -2,8 +2,8 @@ package com.tecnolink.tecnolink.loyalty.application;
 
 import com.tecnolink.tecnolink.iam.application.AuthService;
 import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.Benefit;
+import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsAccount;
 import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsMovement;
-import com.tecnolink.tecnolink.loyalty.domain.model.valueobjects.PointsSummary;
 import com.tecnolink.tecnolink.loyalty.domain.repositories.BenefitRepository;
 import com.tecnolink.tecnolink.loyalty.domain.repositories.PointsMovementRepository;
 import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
@@ -58,20 +58,20 @@ class LoyaltyServiceTest {
     }
 
     @Test
-    void summarizesTheImmutableListTheRepositoryReturns() {
+    void buildsTheAccountFromTheImmutableListTheRepositoryReturns() {
         givenAClient();
         givenMovements(OLDER, NEWER);
 
-        PointsSummary summary = service.getSummary("demo-client");
+        PointsAccount account = service.getAccount("demo-client");
 
-        assertThat(summary.movements()).containsExactly(NEWER, OLDER);
-        assertThat(summary.balance()).isEqualTo(100);
-        assertThat(summary.usedBenefits()).containsExactly("discount");
+        assertThat(account.getMovements()).containsExactly(NEWER, OLDER);
+        assertThat(account.balance()).isEqualTo(100);
+        assertThat(account.usedBenefits()).containsExactly("discount");
     }
 
     @Test
     void rejectsAUserThatIsNotAClient() {
-        assertThatThrownBy(() -> service.getSummary("someone")).isInstanceOf(NotFoundException.class);
+        assertThatThrownBy(() -> service.getAccount("someone")).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> service.awardPoints("someone", 50, "Compra")).isInstanceOf(NotFoundException.class);
 
         verifyNoInteractions(benefitRepository, movementRepository);

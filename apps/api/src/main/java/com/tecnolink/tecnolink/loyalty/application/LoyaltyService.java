@@ -2,17 +2,14 @@ package com.tecnolink.tecnolink.loyalty.application;
 
 import com.tecnolink.tecnolink.iam.application.AuthService;
 import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.Benefit;
+import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsAccount;
 import com.tecnolink.tecnolink.loyalty.domain.model.aggregates.PointsMovement;
-import com.tecnolink.tecnolink.loyalty.domain.model.valueobjects.PointsSummary;
 import com.tecnolink.tecnolink.loyalty.domain.repositories.BenefitRepository;
 import com.tecnolink.tecnolink.loyalty.domain.repositories.PointsMovementRepository;
-import com.tecnolink.tecnolink.shared.domain.exceptions.BusinessRuleException;
 import com.tecnolink.tecnolink.shared.domain.exceptions.NotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -34,47 +31,23 @@ public class LoyaltyService {
         return benefitRepository.findAll();
     }
 
-    public PointsSummary getSummary(String userId) {
+    public PointsAccount getAccount(String userId) {
         requireClient(userId);
-        List<PointsMovement> movements = new ArrayList<>(movementRepository.findByUserId(userId));
-        movements.sort(Comparator.comparing(PointsMovement::getDate).reversed());
-
-        int balance = 0;
-        List<String> usedBenefits = new ArrayList<>();
-        for (PointsMovement movement : movements) {
-            balance += movement.getPoints();
-            if (movement.getBenefitId() != null && !usedBenefits.contains(movement.getBenefitId())) {
-                usedBenefits.add(movement.getBenefitId());
-            }
-        }
-        return new PointsSummary(balance, movements, usedBenefits);
+        return new PointsAccount(userId, movementRepository.findByUserId(userId));
     }
 
     public PointsMovement redeem(String userId, String benefitId) {
         requireClient(userId);
         Benefit benefit = benefitRepository.findById(benefitId)
                 .orElseThrow(() -> new NotFoundException("Benefit " + benefitId + " not found"));
-        PointsSummary summary = getSummary(userId);
-        if (summary.usedBenefits().contains(benefitId)) {
-            throw new BusinessRuleException("Benefit " + benefitId + " was already redeemed");
-        }
-        if (summary.balance() < benefit.getCost()) {
-            throw new BusinessRuleException("Not enough points: balance " + summary.balance()
-                    + ", cost " + benefit.getCost());
-        }
-        PointsMovement movement = new PointsMovement(movementRepository.nextId(), userId, LocalDate.now(),
-                "Canje: " + benefit.getName(), -benefit.getCost(), benefit.getId());
-        return movementRepository.save(movement);
+        PointsAccount account = getAccount(userId);
+        return movementRepository.save(account.redeem(benefit, movementRepository.nextId(), LocalDate.now()));
     }
 
     public PointsMovement awardPoints(String userId, int points, String description) {
         requireClient(userId);
-        if (points <= 0) {
-            throw new BusinessRuleException("Awarded points must be greater than zero");
-        }
-        PointsMovement movement = new PointsMovement(movementRepository.nextId(), userId, LocalDate.now(),
-                description, points, null);
-        return movementRepository.save(movement);
+        return movementRepository.save(
+                PointsMovement.earn(movementRepository.nextId(), userId, LocalDate.now(), description, points));
     }
 
     private void requireClient(String userId) {

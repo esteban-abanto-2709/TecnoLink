@@ -36,6 +36,13 @@ public class PointsMovement {
         this.type = points > 0 ? MovementType.EARN : MovementType.REDEEM;
     }
 
+    public static PointsMovement earn(String id, String userId, LocalDate date, String description, int points) {
+        if (points <= 0) {
+            throw new BusinessRuleException("Awarded points must be greater than zero");
+        }
+        return new PointsMovement(id, userId, date, description, points, null);
+    }
+
     public String getId() {
         return id;
     }
