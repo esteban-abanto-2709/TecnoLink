@@ -65,7 +65,11 @@ volumen `tecnolink_mysql_data`.
 | Variable | Para qué |
 |---|---|
 | `MYSQL_DATABASE` | base que se crea al iniciar |
-| `MYSQL_ROOT_PASSWORD` | contraseña de `root`; la misma de `spring.datasource.password` |
+| `MYSQL_USER` | usuario con el que la API entra a la base |
+| `MYSQL_PASSWORD` | contraseña de ese usuario |
+| `MYSQL_ROOT_PASSWORD` | contraseña de `root`; solo para administrar la base y para los e2e |
+
+Quien ya tenía un `.env` debe agregar las variables nuevas y recrear la base con `docker compose down -v`.
 
 **No las cambies después del primer arranque.** MySQL solo las aplica al crear el
 volumen; si las cambias luego, la API ya no se conecta. Para cambiarlas, borra el
